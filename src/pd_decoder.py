@@ -7,9 +7,10 @@ from PIL import Image
 from station import ROOT,config,iso,utcnow
 from receive import atomic_json
 BINARY=ROOT/"tools/decoder-bridge/target/release/sstv-decoder-bridge"
+from pass_audio import source as pass_source
 def scan_pd(archive,final=False):
  from workers import image_details
- m=json.loads((archive/"manifest.json").read_text());wav=archive/"original.wav"
+ m=json.loads((archive/"manifest.json").read_text());wav=pass_source(archive,m)
  if not wav.exists() or "actual_start_utc" not in m:return
  sfstate=archive/"decode-state.json";state=json.loads(sfstate.read_text()) if sfstate.exists() else {"scan_offset_seconds":0,"images":[]}
  with wave.open(str(wav)) as w:total=w.getnframes()/w.getframerate()

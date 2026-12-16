@@ -15,6 +15,7 @@ decoder_module.progress_bar=lambda *a,**k: None
 from station import ROOT,config,iso,parse_time,utcnow
 from receive import atomic_json,safe_name
 
+from pass_audio import source as pass_source
 def image_details(archive,m,offset,mode,complete):
     when=parse_time(m["actual_start_utc"])+dt.timedelta(seconds=offset)
     elevation=None
@@ -24,7 +25,7 @@ def image_details(archive,m,offset,mode,complete):
         obs=wgs84.latlon(site["latitude"],site["longitude"],elevation_m=site["elevation_m"])
         elevation=float((sat-obs).at(ts.from_datetime(when)).altaz()[0].degrees)
     except Exception: pass
-    return {"satellite":m["satellite"],"norad_id":m["norad_id"],"reception_utc":iso(when),"reception_local":when.astimezone(ZoneInfo("America/Chicago")).isoformat(),"nominal_frequency_hz":m["nominal_frequency_hz"],"sstv_mode":mode,"elevation_degrees":elevation,"signal_rms_dbfs":m.get("signal_rms_dbfs"),"signal_quality_note":"Receiver RMS dBFS only; not calibrated SNR or image quality","recording_status":m["state"],"audio_offset_seconds":offset,"complete_audio_available":complete,"test":m.get("test",False),"archive":str(archive)}
+    return {"satellite":m["satellite"],"norad_id":m["norad_id"],"reception_utc":iso(when),"reception_local":when.astimezone(ZoneInfo("America/Chicago")).isoformat(),"nominal_frequency_hz":m["nominal_frequency_hz"],"sstv_mode":mode,"elevation_degrees":elevation,"signal_rms_dbfs":m.get("signal_rms_dbfs"),"signal_quality_note":"Receiver RMS dBFS only; not calibrated SNR or image quality","recording_status":m.get("recording_status",m["state"]),"audio_offset_seconds":offset,"complete_audio_available":complete and m.get("save_pass_audio",True),"test":m.get("test",False),"archive":str(archive)}
 
 def publish_preview(archive,state,decoder,vis_end,header_start,mode,available,duration,forced):
     """Render only received audio using the existing decoder; leave originals untouched."""
@@ -38,11 +39,20 @@ def publish_preview(archive,state,decoder,vis_end,header_start,mode,available,du
 
 def scan_archive(archive,final=False):
     from audio_access import audio_lock
-    with audio_lock(archive):return _scan_archive(archive,final)
+    from pass_audio import release
+    with audio_lock(archive):
+        mf=archive/"manifest.json"
+        manifest=json.loads(mf.read_text()) if mf.exists() else {}
+        transient=manifest.get("save_pass_audio") is False
+        if transient and not pass_source(archive,manifest).exists():return
+        terminal=transient and manifest.get("state") in ("recorded","partial","failed")
+        result=_scan_archive(archive,final or terminal)
+        if terminal:release(archive,manifest)
+        return result
 
 def _scan_archive(archive,final=False):
     mf=archive/"manifest.json"
-    m=json.loads(mf.read_text());wav=archive/"original.wav"
+    m=json.loads(mf.read_text());wav=pass_source(archive,m)
     if not wav.exists() or "actual_start_utc" not in m:return
     expected=str(m.get("sstv_mode","")).replace("-","").upper()
     if expected in ("PD120","PD180","PD240","BW24","ROBOT 24 B/W"):
@@ -158,7 +168,7 @@ def collect_notifications(c):
             if m.get("test") or "TEST" in m.get("satellite",""):continue
             key=str(p)
             if "actual_start_utc" in m:enqueue(c,key+":start","reception_started",m)
-            if m["state"] in ("recorded","partial","failed"):enqueue(c,key+":end","recording_"+m["state"],m)
+            if m["state"] in ("recorded","partial","failed"):enqueue(c,key+":end","recording_"+m["state"] if m.get("save_pass_audio",True) else "reception_ended",m)
             for image in (p/"images").glob("*.png"):
                 side=image.with_suffix(".json")
                 if side.exists():enqueue(c,key+":"+image.name,"image",json.loads(side.read_text()),image)

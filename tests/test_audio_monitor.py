@@ -38,6 +38,24 @@ class AudioMonitor(unittest.TestCase):
    self.assertFalse(hm.due(db,self.now))
    c.execute("INSERT INTO passes VALUES(1,'scheduled',?,?)",tuple((self.now+dt.timedelta(seconds=i)).isoformat().replace('+00:00','Z') for i in (25,500)));c.commit()
    self.assertTrue(hm.due(db,self.now))
+ def test_pass_switch_and_temporary_monitor(self):
+  import pass_audio as pa
+  (self.root/'data').mkdir()
+  self.assertTrue(pa.saving(self.root))
+  pa.set_saving(self.root,False);self.assertFalse(pa.saving(self.root))
+  original=self.wav.read_bytes()
+  with patch.object(pa,'runtime',return_value=self.root):
+   self.status.update(save_pass_audio=False);self.write()
+   temp=pa.source(self.archive,self.status);temp.write_bytes(original)
+   self.assertTrue(self.read()['pcm'])
+   pa.release(self.archive,self.status);self.assertTrue(temp.exists())
+   self.status.update(state='recorded')
+   state=self.archive/'decode-state.json'
+   state.write_text('{}');pa.release(self.archive,self.status);self.assertTrue(temp.exists())
+   state.write_text('{"finished_duration_seconds":2}');pa.release(self.archive,self.status)
+   self.assertFalse(temp.exists());self.assertEqual(original,self.wav.read_bytes())
+  pa.set_saving(self.root,True);self.assertTrue(pa.saving(self.root))
+  self.assertEqual(pa.source(self.archive,{}),self.wav)
  def test_optional_ham_recording(self):
   import ham_record as hr
   from types import SimpleNamespace

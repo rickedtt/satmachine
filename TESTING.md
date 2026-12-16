@@ -64,3 +64,6 @@ Uses temporary synthetic WAV fixtures and in-process request fakes only, without
 playing audio, accessing hardware, or connecting to the live dashboard.
 
 Run `node tests/ham_preset.cjs` in the scratch copy for ham selection, autoplay gesture and protected-pass checks. The audio suite also covers bounded post-recording PCM, playback gain and reservation priority. All inputs and audio devices are simulated.
+
+The audio and decode-window suites cover the satellite save preference, temporary listening,
+a full Robot 36 image crossing a decode window without an archived WAV, and preservation of saved audio.

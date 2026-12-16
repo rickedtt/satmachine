@@ -95,6 +95,26 @@ async function refresh(){
  box.append(action('Approve this date block',()=>post('/api/review',{id:e.id,action:'approve',...Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))})),action('Dismiss',()=>post('/api/review',{id:e.id,action:'dismiss'})));q('pending-events').append(box);
  }
 }
+const satelliteSave=q('sat-save');
+let savePass=true,changingSave=false;
+window.updatePassPreference=s=>{
+ if(changingSave||typeof s.next_pass_save_audio!=='boolean')return;
+ savePass=s.next_pass_save_audio;
+ satelliteSave.disabled=false;
+ satelliteSave.setAttribute('aria-pressed',String(savePass));
+ satelliteSave.textContent='Save satellite WAV · '+(savePass?'On':'Off')+' (next pass)';
+ satelliteSave.title='Applies from the next pass onward. Images decode either way. With saving off, audio cannot be re-decoded later.';
+};
+satelliteSave.onclick=async()=>{
+ if(changingSave)return;
+ changingSave=true;satelliteSave.disabled=true;
+ try{
+  await post('/api/satellite-audio',{enabled:!savePass});
+  const current=await (await fetch('/api/status',{cache:'no-store'})).json();
+  changingSave=false;window.updatePassPreference(current);
+ }catch(e){q('control-message').textContent=e.message;}
+ finally{changingSave=false;satelliteSave.disabled=false;}
+};
 const record=q('ham-record');
 let hamSession='',recording=false;
 window.updateHamRecord=s=>{
