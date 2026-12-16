@@ -9,7 +9,6 @@ function offset(d){const s=new Intl.DateTimeFormat('en',{timeZone:'America/Chica
 let tuning=false;
 async function tuneHam(p,mode){
  if(tuning)return;
- window.enableHamSound?.();
  tuning=true;
 
  const notice=q('control-message');
