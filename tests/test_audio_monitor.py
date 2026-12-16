@@ -56,6 +56,17 @@ class AudioMonitor(unittest.TestCase):
    self.assertFalse(temp.exists());self.assertEqual(original,self.wav.read_bytes())
   pa.set_saving(self.root,True);self.assertTrue(pa.saving(self.root))
   self.assertEqual(pa.source(self.archive,{}),self.wav)
+ def test_station_speaker_level_and_default_output(self):
+  import station_speaker as speaker,numpy as np
+  raw=np.array([40,10,70,50]*100,dtype='<i2').tobytes()
+  self.assertEqual(speaker.render(raw,0),bytes(len(raw)))
+  out=np.frombuffer(speaker.render(raw,.25),dtype='<i2')
+  self.assertGreater(out.max(),100);self.assertLessEqual(abs(out).max(),8192)
+  with patch.object(speaker,'config',return_value={'archive':{'root':str(self.root)}}),patch.object(speaker,'chunk',side_effect=[dict(state='recording',session='a',cursor=400,sample_rate=24000,pcm=base64.b64encode(raw)),dict(state='waiting')]),patch.object(speaker,'level',return_value=.25),patch.object(speaker.subprocess,'Popen') as player:
+   speaker.play()
+   self.assertNotIn('--device',' '.join(player.call_args.args[0]))
+   player.return_value.stdin.write.assert_called_once_with(out.tobytes())
+   player.return_value.terminate.assert_called_once()
  def test_optional_ham_recording(self):
   import ham_record as hr
   from types import SimpleNamespace

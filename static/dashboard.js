@@ -40,7 +40,7 @@ function queueSpectrum(data){
 }
 async function getJSON(path){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.json();}
 async function updateStatus(){
- const s=await getJSON('/api/status');statusData=s;window.updateHamRecord?.(s);window.updatePassPreference?.(s);
+ const s=await getJSON('/api/status');statusData=s;window.showStationSpeaker?.(s);window.updateHamRecord?.(s);window.updatePassPreference?.(s);
  const state=s.state||'idle';$('state').textContent=(state==='recording'&&s.save_pass_audio===false?'DECODING':state.toUpperCase());$('state').className='value '+(['tracking','recording','monitoring'].includes(state)?'live':'');
  $('gain-mode').textContent='Gain · '+(s.gain_control_mode||'—');$('satellite').textContent=s.satellite||'—';$('norad').textContent='NORAD '+(s.norad_id||'—');
  const frequency=s.tuned_frequency_hz||s.planned_frequency_hz;

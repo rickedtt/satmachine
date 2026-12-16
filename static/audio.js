@@ -74,7 +74,7 @@ function clearQueue(){for(const source of playing){try{source.stop()}catch(_){}}
 function stop(){
  enabled=false;generation++;clearTimeout(timer);request?.abort();clearQueue();
  context?.close().catch(()=>{});context=null;session='';cursor=0;
- button.textContent='Sound on';button.setAttribute('aria-pressed','false');label.textContent='Sound off';
+ button.textContent='Play in browser';button.setAttribute('aria-pressed','false');label.textContent='Browser off';
 }
 async function poll(version){
  if(!enabled||version!==generation)return;
@@ -130,12 +130,12 @@ async function poll(version){
   if(enabled&&version===generation)timer=setTimeout(()=>poll(version),400);
  }
 }
-button.textContent='Sound on';
+button.textContent='Play in browser';
 window.enableHamSound=()=>{if(!enabled)button.click();};
 button.addEventListener('click',async()=>{
  if(enabled){stop();return;}
  enabled=true;const version=++generation;
- button.textContent='Mute audio';button.setAttribute('aria-pressed','true');
+ button.textContent='Mute browser';button.setAttribute('aria-pressed','true');
  label.textContent='Starting pass audio…';
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;

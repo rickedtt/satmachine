@@ -1,0 +1,8 @@
+[Unit]
+Description=Satellite SSTV live speaker monitor
+[Service]
+Type=simple
+WorkingDirectory=%h/Satellite-SSTV
+ExecStart=%h/Satellite-SSTV/.venv/bin/python -B %h/Satellite-SSTV/src/station_speaker.py
+TimeoutStopSec=4
+KillMode=control-group

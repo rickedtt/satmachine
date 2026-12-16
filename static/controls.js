@@ -10,7 +10,7 @@ let tuning=false;
 async function tuneHam(p,mode){
  if(tuning)return;
  tuning=true;
- window.enableHamSound?.();
+
  const notice=q('control-message');
  try{
   const status=async()=>{
@@ -95,6 +95,24 @@ async function refresh(){
  box.append(action('Approve this date block',()=>post('/api/review',{id:e.id,action:'approve',...Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))})),action('Dismiss',()=>post('/api/review',{id:e.id,action:'dismiss'})));q('pending-events').append(box);
  }
 }
+const stationSound=q('station-speaker'),speakerLevel=q('station-volume');
+let nativeOn=false,changingSpeaker=false;
+window.showStationSpeaker=s=>{
+ if(changingSpeaker)return;
+ nativeOn=!!s.station_speaker;
+ stationSound.textContent=nativeOn?'Mute station speakers':'Play on station speakers';
+ stationSound.disabled=!nativeOn&&!['monitoring','recording'].includes(s.state);
+ stationSound.setAttribute('aria-pressed',String(nativeOn));
+ if(document.activeElement!==speakerLevel)speakerLevel.value=s.station_volume??.25;
+};
+async function speakerChange(body){
+ changingSpeaker=true;stationSound.disabled=true;
+ try{await post('/api/station-speaker',body);}
+ catch(e){q('control-message').textContent=e.message;}
+ finally{changingSpeaker=false;stationSound.disabled=false;}
+}
+stationSound.onclick=()=>speakerChange({enabled:!nativeOn});
+speakerLevel.onchange=()=>speakerChange({volume:Number(speakerLevel.value)});
 const satelliteSave=q('sat-save');
 let savePass=true,changingSave=false;
 window.updatePassPreference=s=>{
