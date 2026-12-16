@@ -75,6 +75,15 @@ class AudioMonitor(unittest.TestCase):
    self.assertEqual(len(speaker.stereo441(raw,48000,1)),round(len(out)*44100/48000)*8)
    self.assertEqual(speaker.stereo441(raw,24000,0),bytes(len(written)))
    player.return_value.terminate.assert_called_once()
+ def test_isolated_cliamp_receiver(self):
+  import station_speaker as speaker,cliamp_output as co
+  env=co.isolated_environment('/run/user/42','/private')
+  self.assertEqual(env['XDG_RUNTIME_DIR'],'/private')
+  self.assertEqual(env['PIPEWIRE_RUNTIME_DIR'],'/run/user/42')
+  with patch.dict('os.environ',SSTV_SPEAKER_PLAYER='cliamp'),patch.object(speaker,'config',return_value={'archive':{'root':str(self.root)}}),patch.object(speaker,'chunk',side_effect=[dict(state='recording',session='a',cursor=400,sample_rate=24000,pcm=base64.b64encode(self.pcm)),dict(state='waiting')]),patch.object(speaker,'level',return_value=.25),patch.object(co,'LocalPlayer') as player:
+   speaker.play()
+   player.return_value.write.assert_called_once_with(speaker.stereo441(self.pcm,24000,.25))
+   player.return_value.close.assert_called_once()
  def test_optional_ham_recording(self):
   import ham_record as hr
   from types import SimpleNamespace
