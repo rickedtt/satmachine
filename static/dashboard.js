@@ -115,7 +115,7 @@ function paintGlobe(){
   else{ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.stroke();}
   ctx.font='10px system-ui';ctx.strokeStyle='#04101a';ctx.lineWidth=3;ctx.strokeText(label,12,-10);ctx.fillStyle=color;ctx.fillText(label,12,-10);ctx.restore();
  }
- marker(station,'#f58cb3','KN4EWT',false);marker(sat,'#78e6ef',globeData.satellite,true);
+ marker(station,'#f58cb3',globeData.station?.call||'Station',false);marker(sat,'#78e6ef',globeData.satellite,true);
  $('follow-satellite').setAttribute('aria-pressed',String(follow));
  const far=!visible(sat)?' · Satellite on far side; choose Follow':'';
  $('globe-title').textContent=globeData.satellite+' · current position';

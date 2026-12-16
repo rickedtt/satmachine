@@ -2,7 +2,7 @@
 A receive-only SSTV ground-station controller and dark local dashboard for Linux,
 developed on an Omarchy/Arch Chromebox with an RTL-SDR and fixed antenna.
 
-**Private review snapshot — not a deployable release. Never transmit/PTT.**
+**Public source, early stage — not yet an installable release. Receive-only: never transmit/PTT.**
 
 ![Station dashboard](review/dashboard.png)
 
@@ -31,8 +31,7 @@ announcements omit times/timezones. JAMX01 identity/frequency and IO-86 fresh or
 data remain unresolved. AVT188/AVT125BW and KG-STV decoding are unsupported. A physical
 reboot was not tested. This is station-specific source, not a Linux distribution package.
 
-Third-party source licenses/notices are included. No first-party public-release license
-has been selected automatically; review licensing before making a public release.
+Licensed GPL-3.0-or-later (see License below); third-party licenses/notices are included.
 
 The original packaged snapshot's SHA256 is recorded in review/PACKAGE_PROVENANCE.md.
 Repository setup does not deploy changes or alter the operating station.
@@ -69,3 +68,19 @@ the audio client renews its session token on the next rejected request.
 
 ## Station speakers
 Ham tuning starts satellite-sstv-speaker.service for the current session using aplay and the system default ALSA output (44.1 kHz float stereo). The station speaker level starts at 25% and scales only receiver samples. Mute station speakers stops this process. It also exits at session end. Play in browser is a separate option. During satellite reception station speaker playback is opt-in. Install the speaker unit alongside the dashboard and receiver modules. The speaker service does not own the SDR or record audio.
+
+## Station identity
+Set your call sign and place (display only) in `config/station.toml`:
+```toml
+[station]
+callsign="N0CALL"
+place="Your town · fixed antenna"
+```
+
+## Status
+Receive-only. Runs today on one Linux station; installable packages for other distros and a
+Windows build are planned. See TESTING.md for offline checks.
+
+## License
+GPL-3.0-or-later (see `LICENSE`). Bundled third-party receive code keeps its own license and
+notices under `vendor/` (colaclanth/sstv GPL-3.0, Open-SSTV GPL-3.0-or-later, slowrx MIT/ISC).

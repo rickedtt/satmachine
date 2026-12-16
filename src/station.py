@@ -267,6 +267,12 @@ def tick(_: argparse.Namespace) -> None:
         launch_due(conn, row)
 
 
+def station_identity(cfg=None):
+    """Display-only station call sign and place from [station] callsign/place (both optional)."""
+    site=(cfg if cfg is not None else config()).get("station",{})
+    return str(site.get("callsign","")).strip(),str(site.get("place","")).strip()
+
+
 def daemon(_: argparse.Namespace) -> None:
     print("station controller active (receive-only)", flush=True)
     while True:

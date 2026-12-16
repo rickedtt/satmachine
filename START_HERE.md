@@ -1,6 +1,6 @@
 # SATMACHINE — Claude Code review package
-Prepared from the deployed source on 2026-12-15. This package is for private review,
-not deployment, installation or public release.
+Prepared from the deployed source on 2026-12-15 and now published under GPL-3.0-or-later
+(see LICENSE). It is still a station-specific snapshot, not yet an installable package.
 
 **Round 2 (2026-12-16):** `main` now also contains the changes merged after the first
 review (issue #1): decoder fixes (H1/H2), live station-speaker audio, optional WAV saving,

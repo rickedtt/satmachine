@@ -4,6 +4,9 @@ latitude=0.0
 longitude=0.0
 elevation_m=0.0
 location_configured=false
+# Display only (optional): shown in the dashboard header, footer and globe.
+callsign=""
+place=""
 timezone="America/Chicago"
 radio_horizon_degrees=0.0
 [receiver]

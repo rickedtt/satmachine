@@ -30,12 +30,12 @@ def position_payload():
             _cache["satellite"]=EarthSatellite(tle["line1"],tle["line2"],tle["name"],_ts);_cache["identity"]=identity
         satellite=_cache["satellite"];now=dt.datetime.now(dt.timezone.utc);t=_ts.from_datetime(now)
         point=satellite.at(t);lat,lon=wgs84.latlon_of(point);height=float(wgs84.height_of(point).km)
-        site=cfg["station"];observer=wgs84.latlon(site["latitude"],site["longitude"],elevation_m=site["elevation_m"])
+        site=cfg["station"];from station import station_identity;_call,_place=station_identity(cfg);observer=wgs84.latlon(site["latitude"],site["longitude"],elevation_m=site["elevation_m"])
         elevation,azimuth,distance=(satellite-observer).at(t).altaz()
         minimum=float(site.get("radio_horizon_degrees",0));angle=footprint_angle(height,minimum)
         name=next((s["name"] for s in cfg["satellites"] if int(s["norad_id"])==norad),tle["name"])
         age=(now-satellite.epoch.utc_datetime()).total_seconds()/3600
-        payload={"satellite":name,"norad_id":norad,"updated_utc":iso(now),"latitude_deg":float(lat.degrees),"longitude_deg":float(lon.degrees),"altitude_km":height,"footprint_angular_radius_deg":math.degrees(angle),"footprint_radius_km":RADIUS_KM*angle,"footprint_minimum_elevation_deg":minimum,"footprint_model":"Approximate geometric footprint on a mean-radius Earth","station":{"latitude_deg":site["latitude"],"longitude_deg":site["longitude"],"name":"KN4EWT · Carthage"},"station_elevation_deg":float(elevation.degrees),"station_azimuth_deg":float(azimuth.degrees),"range_km":float(distance.km),"above_station_horizon":float(elevation.degrees)>=minimum,"tle_epoch_utc":satellite.epoch.utc_iso(),"tle_age_hours":age,"tle_fresh":abs(age)<168}
+        payload={"satellite":name,"norad_id":norad,"updated_utc":iso(now),"latitude_deg":float(lat.degrees),"longitude_deg":float(lon.degrees),"altitude_km":height,"footprint_angular_radius_deg":math.degrees(angle),"footprint_radius_km":RADIUS_KM*angle,"footprint_minimum_elevation_deg":minimum,"footprint_model":"Approximate geometric footprint on a mean-radius Earth","station":{"latitude_deg":site["latitude"],"longitude_deg":site["longitude"],"name":" · ".join(x for x in (_call,_place.split("·")[0].strip()) if x) or "Station","call":_call or "Station"},"station_elevation_deg":float(elevation.degrees),"station_azimuth_deg":float(azimuth.degrees),"range_km":float(distance.km),"above_station_horizon":float(elevation.degrees)>=minimum,"tle_epoch_utc":satellite.epoch.utc_iso(),"tle_age_hours":age,"tle_fresh":abs(age)<168}
         offsets=list(range(-15*60,30*60+1,30))
         track_times=_ts.from_datetimes([now+dt.timedelta(seconds=value) for value in offsets])
         track_lat,track_lon=wgs84.latlon_of(satellite.at(track_times))
