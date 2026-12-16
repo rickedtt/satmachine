@@ -77,8 +77,11 @@ jobs:
       - name: Smoke test the frozen program
         run: |
           dist\SATMACHINE\satmachine-cli.exe --version
-          dist\SATMACHINE\satmachine-cli.exe doctor; exit 0
-        shell: cmd
+          if ($LASTEXITCODE -ne 0) { throw "frozen program failed to start" }
+          dist\SATMACHINE\satmachine-cli.exe doctor   # no dongle on the runner, so some checks fail
+          if (-not (Test-Path "$env:SATMACHINE_HOME\config\station.toml")) { throw "first-run station folder missing" }
+          exit 0
+        shell: pwsh
         env:
           SATMACHINE_HOME: ${{ runner.temp }}\satmachine-home
       - name: Build the installer
