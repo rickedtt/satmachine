@@ -127,13 +127,13 @@ class Engine:
         data={"pid":os.getpid(),"updated":time.time(),"updated_utc":iso(utcnow()),"home":str(HOME),"listening":self.listening,"children":children,
               "next_refresh_in":round(self.next_job["refresh"]-now),"next_discovery_in":round(self.next_job["discovery"]-now)}
         path=HOME/"data/engine-status.json";tmp=path.with_name(path.name+f".{os.getpid()}.tmp")
-        tmp.write_text(json.dumps(data,indent=1));tmp.replace(path)
+        tmp.write_text(json.dumps(data,indent=1),encoding="utf-8");tmp.replace(path)
 
     def shutdown(self):
         for name in ["manual","speaker","tracker",*registry.names("pass-"),*[n for n in self.children if n not in ("manual","speaker","tracker")]]:
             if self.running(name):self.halt(name,20 if name.startswith("pass-") else 10)
         path=HOME/"data/engine-status.json"
-        try:data=json.loads(path.read_text(encoding="utf-8"));data.update(updated=0,stopped_utc=iso(utcnow()));path.write_text(json.dumps(data))
+        try:data=json.loads(path.read_text(encoding="utf-8"));data.update(updated=0,stopped_utc=iso(utcnow()));path.write_text(json.dumps(data),encoding="utf-8")
         except (OSError,ValueError):pass
 
     def run(self,interval=.5):
@@ -146,7 +146,7 @@ class Engine:
 
 def main():
     ensure_home()
-    lock=(HOME/"data/engine.lock").open("a")
+    lock=(HOME/"data/engine.lock").open("a",encoding="utf-8")
     try:ps.lock(lock,blocking=False)
     except (BlockingIOError,OSError):
         print("SATMACHINE engine is already running",flush=True);return 0

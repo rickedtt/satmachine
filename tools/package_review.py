@@ -13,14 +13,14 @@ def clean(text,name):
  return text
 def put(name,data,text=False):
  path=DEST/name;path.parent.mkdir(parents=True,exist_ok=True)
- if text:path.write_text(clean(data,name))
+ if text:path.write_text(clean(data,name),encoding="utf-8")
  else:path.write_bytes(data)
 def copy(path,name=None):
  if path.is_symlink():raise RuntimeError("Refusing symlink: "+str(path))
  name=name or str(path.relative_to(ROOT))
  if name.startswith(("src/","static/","bin/","tools/")):live_hashes[name]=hashlib.sha256(path.read_bytes()).hexdigest()
  if path.suffix in (".py",".js",".cjs",".md",".toml",".json",".txt",".lock",".sql",".service",".timer",".sh",".conf") or path.name in ("LICENSE","NOTICE.md","COPYING","Cargo.lock"):
-  put(name,path.read_text(),True)
+  put(name,path.read_text(encoding="utf-8"),True)
  else:put(name,path.read_bytes())
 for p in sorted((ROOT/"src").glob("*.py")):copy(p)
 for p in sorted((ROOT/"static").rglob("*")):
@@ -33,11 +33,11 @@ for p in sorted((ROOT/"tests").glob("*")):
 # Public parsing fixtures only; no authenticated pages or browser profiles.
 for name in ["ariss.txt","r4uab-article.html"]:
  p=ROOT/"tests/discovery-live"/name
- if p.exists():put("tests/discovery-live/"+name,p.read_text(),True)
+ if p.exists():put("tests/discovery-live/"+name,p.read_text(encoding="utf-8"),True)
 logs=["compact-menu-results.log","expanded-browser-results-final.log","expanded-decoder-results-final.log","extended-header-results-final.log","drm-integration-results-final.log","manual-listen-results.log","orbit-update-tests.log","expanded-reliability-final.log","expanded-features-final.log","expanded-discovery-final.log","continuous-recording-final.log","automatic-launch-features.log","pd120-results-final.log","pd120-multi-results.log","robot-fm-feature-results.log","robot-preview-feature-results.log"]
 for name in logs:
  p=ROOT/"tests"/name
- if p.exists():put("evidence/"+name,p.read_text(),True)
+ if p.exists():put("evidence/"+name,p.read_text(encoding="utf-8"),True)
 p=ROOT/"tests/qsstv-mode-validation/results-final.json"
 if p.exists():copy(p,"evidence/qsstv-mode-results.json")
 p=ROOT/"tests/SATMACHINE_Compact_Dashboard.png"
@@ -51,7 +51,7 @@ for dirname in ["vendor/sstv","vendor/slowrx-0.9.0","vendor/open-sstv-rx"]:
    copy(p)
 units=Path("/home/kn4ewt/.config/systemd/user")
 for p in sorted(units.glob("satellite-sstv*")):
- if p.is_file() and p.suffix in (".service",".timer"):put("systemd/"+p.name,p.read_text(),True)
+ if p.is_file() and p.suffix in (".service",".timer"):put("systemd/"+p.name,p.read_text(encoding="utf-8"),True)
 example='''# REVIEW EXAMPLE ONLY — not the live station location.
 [station]
 latitude=0.0
@@ -110,19 +110,19 @@ put("review/STATION_SNAPSHOT.json",json.dumps({"captured_utc":dt.datetime.now(dt
 versions=sorted({(d.metadata.get("Name","unknown"),d.version) for d in metadata.distributions()})
 put("review/python-installed-versions.txt","\n".join(f"{n}=={v}" for n,v in versions)+"\n",True)
 for name in ["CLAUDE_REVIEW_PROMPT.md","START_HERE.md","TESTING.md","ARCHITECTURE.md"]:
- content=(ROOT/"review-handoff"/name).read_text()
+ content=(ROOT/"review-handoff"/name).read_text(encoding="utf-8")
  put(name if name!="ARCHITECTURE.md" else "review/ARCHITECTURE.md",content,True)
-put("review/init_offline_fixture.py",(ROOT/"review-handoff/init_offline_fixture.py").read_text(),True)
+put("review/init_offline_fixture.py",(ROOT/"review-handoff/init_offline_fixture.py").read_text(encoding="utf-8"),True)
 put("review/SOURCE_HASHES.json",json.dumps(live_hashes,indent=2),True)
 put("review/REDACTIONS.json",json.dumps({"changes":changes,"omitted":["Live SQLite databases and mail outbox","All original pass audio, IQ and received image archives","Credential files, live mail.toml and Desktop Commander launcher","Browser profiles, cookies, tokens and browser logs/HTML","Private station coordinates and receiver serial","Virtual environment, compiled binaries, AppImage extraction and Rust toolchains/build caches","Backups and arbitrary runtime data"],"note":"Only exported copies were sanitized. Live files were not altered."},indent=2),True)
 # Validate included code syntax without executing it.
 import ast
-for p in DEST.rglob("*.py"):ast.parse(p.read_text(),filename=str(p))
+for p in DEST.rglob("*.py"):ast.parse(p.read_text(encoding="utf-8"),filename=str(p))
 # Content inspection is confined to explicit allowlist copies, never the credential store.
 for p in DEST.rglob("*"):
  if not p.is_file():continue
  if p.suffix in (".png",):continue
- text=p.read_text(errors="replace")
+ text=p.read_text(errors="replace",encoding="utf-8")
  for marker in ("operator@example.invalid","0.0","0.0","[device identifier omitted]"):
   if marker in text:raise RuntimeError("Private marker remained in export: "+str(p.relative_to(DEST)))
  if re.search(r"-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----",text):raise RuntimeError("Private-key material in export")
@@ -142,5 +142,5 @@ with zipfile.ZipFile(archive) as z:
   if ".." in Path(item).parts or item.startswith("/"):raise RuntimeError("Unsafe archive path")
 digest=hashlib.sha256(archive.read_bytes()).hexdigest()
 receipt={"archive":str(archive),"bytes":archive.stat().st_size,"sha256":digest,"files":len(manifest)+1,"staging":str(DEST),"private_data_check":"passed","code_syntax_check":"passed","zip_crc_check":"passed"}
-(archive.with_suffix(".receipt.json")).write_text(json.dumps(receipt,indent=2))
+(archive.with_suffix(".receipt.json")).write_text(json.dumps(receipt,indent=2),encoding="utf-8")
 print(json.dumps(receipt),flush=True)

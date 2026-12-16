@@ -27,6 +27,8 @@ test_updater.py covers 'Check for updates' with an in-memory fake GitHub: versio
 SHA-256/size verification, refusal of unverified or foreign-host downloads, the pip/pipx and
 silent-installer commands (never executed) and the daily-check settings.
 
+test_text_encoding.py checks that all text file I/O names UTF-8 (Windows defaults to cp1252).
+
 test_desktop.py covers the desktop program: the engine supervisor (start, back-off, restart,
 adopting running children, ham-listening hand-off, shutdown) with dummy child processes, the
 process registry's stop file, file locks, settings/email validation, Maidenhead grid square

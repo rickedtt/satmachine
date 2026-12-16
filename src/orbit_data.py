@@ -33,7 +33,7 @@ def fetch(norad):
     index=next(i for i,l in enumerate(lines) if l.startswith("1 ") and l[2:7].strip().isdigit() and int(l[2:7])==norad)
     values=validate(norad,lines[index-1] if index else str(norad),lines[index],lines[index+1])
    cache=HOME/"data/orbit-sources";cache.mkdir(exist_ok=True)
-   (cache/(str(norad)+".json")).write_text(json.dumps({"norad_id":norad,"source_url":url,"checked_utc":utcnow().isoformat(),"name":values[0],"line1":values[1],"line2":values[2]},indent=2))
+   (cache/(str(norad)+".json")).write_text(json.dumps({"norad_id":norad,"source_url":url,"checked_utc":utcnow().isoformat(),"name":values[0],"line1":values[1],"line2":values[2]},indent=2),encoding="utf-8")
    return *values,url
   except Exception as exc:errors.append(url+": "+type(exc).__name__+" "+str(exc)[:120])
  raise RuntimeError("; ".join(errors))

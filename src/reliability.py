@@ -77,7 +77,7 @@ def tick(_):
                     m=json.loads(mf.read_text(encoding="utf-8"))
                     if m.get("state") in ("recording","starting"):
                         m["state"]="partial";m["actual_end_utc"]=m.get("heartbeat_utc",iso(now));m.setdefault("errors",[]).append("Recorder disappeared; preserved audio and queued remaining window")
-                        tmp=mf.with_suffix(".recovery.tmp");tmp.write_text(json.dumps(m,indent=2)+"\n");tmp.replace(mf)
+                        tmp=mf.with_suffix(".recovery.tmp");tmp.write_text(json.dumps(m,indent=2)+"\n",encoding="utf-8");tmp.replace(mf)
                 except Exception as exc: print("recovery metadata:",repr(exc),flush=True)
             c.execute("UPDATE passes SET status=? WHERE id=?",("retry" if parse_time(r["record_end_utc"])>now else "failed",r["id"]))
     c.execute("UPDATE passes SET status='missed' WHERE status IN ('scheduled','retry') AND record_end_utc<=?",(iso(now),));c.commit()
@@ -166,7 +166,7 @@ def redecode(args):
     out=p/("redecode-"+utcnow().strftime("%Y%m%dT%H%M%S%fZ"));out.mkdir();(out/"images").mkdir()
     (out/"original.wav").symlink_to(p/"original.wav")
     if (p/"orbital-elements.txt").exists():(out/"orbital-elements.txt").symlink_to(p/"orbital-elements.txt")
-    (out/"manifest.json").write_text(json.dumps(m,indent=2))
+    (out/"manifest.json").write_text(json.dumps(m,indent=2),encoding="utf-8")
     scan_archive(out,final=True);print(out)
 
 def refresh_tle(args):
@@ -193,7 +193,7 @@ def refresh_tle(args):
             now=iso(utcnow())
             c.execute("INSERT OR REPLACE INTO orbital_checks VALUES(?,?,?,?)",(norad,now,"updated",url))
             c.execute("INSERT INTO tle VALUES(?,?,?,?,?,?) ON CONFLICT(norad_id) DO UPDATE SET name=excluded.name,line1=excluded.line1,line2=excluded.line2,fetched_utc=excluded.fetched_utc,source_url=excluded.source_url",(norad,name,l1,l2,now,url));c.commit()
-            out=HOME/"data/tle"/f"{norad}.tle";tmp=out.with_suffix(".tmp");tmp.write_text(f"{name}\n{l1}\n{l2}\n");tmp.replace(out)
+            out=HOME/"data/tle"/f"{norad}.tle";tmp=out.with_suffix(".tmp");tmp.write_text(f"{name}\n{l1}\n{l2}\n",encoding="utf-8");tmp.replace(out)
             print("orbital data updated",norad,now,flush=True)
         except Exception as exc:
             cached=c.execute("SELECT * FROM tle WHERE norad_id=?",(norad,)).fetchone()

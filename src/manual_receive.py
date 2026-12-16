@@ -75,7 +75,7 @@ def main():
     if not preset:raise RuntimeError("Choose a ham-band preset first")
     resolve(preset["mode"])
     if due(DB_PATH,utcnow()):raise RuntimeError("Satellite reception due")
-    lock=LOCK.open("a");ps.lock(lock,blocking=False)
+    lock=LOCK.open("a",encoding="utf-8");ps.lock(lock,blocking=False)
     stopped=[False]
     def stop(*_):stopped[0]=True
     signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGINT,stop)

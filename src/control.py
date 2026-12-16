@@ -41,7 +41,7 @@ def start_engine(wait=5):
     log=process_registry.log_path("engine")
     kwargs=popen_kwargs()
     if not IS_WIN:kwargs["start_new_session"]=True
-    with log.open("a") as out:
+    with log.open("a",encoding="utf-8") as out:
         subprocess.Popen(engine_argv(),stdout=out,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,cwd=str(HOME),env=process_registry.child_env(SATMACHINE_LOG=str(log)),**kwargs)
     deadline=time.monotonic()+wait
     while time.monotonic()<deadline and not engine_running():time.sleep(.2)
@@ -179,7 +179,7 @@ def speaker(enabled=None,volume=None):
     if volume is not None:
         volume=float(volume)
         if not 0<=volume<=1:raise ValueError("Invalid speaker level")
-        level_file().write_text(str(volume))
+        level_file().write_text(str(volume),encoding="utf-8")
     if enabled is not None:
         if type(enabled) is not bool:raise ValueError("Invalid speaker setting")
         if enabled and live().get("state") not in ("monitoring","recording"):raise ValueError("Select a ham frequency or wait for a pass")

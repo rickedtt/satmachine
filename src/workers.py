@@ -79,7 +79,7 @@ def _scan_archive(archive,final=False):
         if samples.ndim>1:samples=samples.mean(axis=1)
         gcd=math.gcd(rate,24000);samples=resample_poly(samples,24000//gcd,rate//gcd)
         decoder=SSTVDecoder.__new__(SSTVDecoder);decoder._audio_file=None;decoder._samples=samples;decoder._sample_rate=24000;decoder.mode=None
-        log=(archive/"decoder.log").open("a")
+        log=(archive/"decoder.log").open("a",encoding="utf-8")
         try:
             with contextlib.redirect_stdout(log),contextlib.redirect_stderr(log):
                 header=decoder._find_header()
