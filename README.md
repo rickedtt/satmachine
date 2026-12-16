@@ -9,8 +9,8 @@ pictures (53 analog modes plus a separate DRM receiver) and shows them in a desk
 [Linux: `./install.sh`](#linux-debianubuntu-fedora-arch-opensuse) ·
 [all releases](https://github.com/rickedtt/satmachine/releases)
 
-![Station window](review/dashboard.png)
-*(Screenshot from the earlier browser dashboard; the desktop window has the same panels.)*
+![Main window: live spectrum, Doppler tracking and satellite map](docs/screenshots/main-window.png)
+*Sample data, not a real station.*
 
 ## Features
 - Continuous satellite Doppler tracking and full-pass original-audio recording.
@@ -20,6 +20,16 @@ pictures (53 analog modes plus a separate DRM receiver) and shows them in a desk
   incoming-image previews; every received image keeps its source audio.
 - Optional email outbox with retry handling and duplicate prevention.
 - Optional live pass audio (**Listen to pass**).
+
+## Screenshots
+Rendered from sample data (`tools/make_screenshots.py`); the station, call sign and images are fictional.
+
+| | |
+|---|---|
+| ![Received images](docs/screenshots/received-images.png) | ![Satellites](docs/screenshots/satellites.png) |
+| Received images | Satellite and preset selection |
+| ![Settings](docs/screenshots/settings.png) | ![Station](docs/screenshots/station.png) |
+| Settings | Station controls and checks |
 
 ## Requirements
 An RTL-SDR dongle and an antenna suited to the band. Python 3.11 or newer on Linux.
