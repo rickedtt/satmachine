@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh satellite orbital data and pass schedule
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/home/kn4ewt/Satellite-SSTV/bin/satstation refresh-sources
+ExecStart=/home/kn4ewt/Satellite-SSTV/bin/satstation refresh-tle
+ExecStart=/home/kn4ewt/Satellite-SSTV/bin/satstation rebuild-passes

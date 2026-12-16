@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:fb="http://ogp.me/ns/fb#">
+	<head>
+		<title>ARISS - Press Releases</title><meta property="og:site_name" content="ARISS" />
+<meta property="og:title" content="Press Releases" />
+<meta property="og:description" content="December 5, 2026: Amateur Radio on the International Space Station (ARISS) is pleased to announce that 9 US schools have been selected for ARISS contacts in 2027. These schools submitted proposals..." />
+<meta property="og:image" content="https://www.ariss.org/uploads/1/1/1/6/111680627/published/ariss-logo-trans.png?1557070546" />
+<meta property="og:image" content="https://www.ariss.org/uploads/1/1/1/6/111680627/published/nasa-logo-snag-trans58429400a6515b1e0ad75acc.png?1588032242" />
+<meta property="og:image" content="https://www.ariss.org/uploads/1/1/1/6/111680627/editor/test-transp_1.png?1588032274" />
+<meta property="og:image" content="https://www.ariss.org/uploads/1/1/1/6/111680627/issnl-white-trans_2_orig.png" />
+<meta property="og:image" content="https://www.ariss.org/uploads/1/1/1/6/111680627/published/youtube.png?1670710851" />
+<meta property="og:image" content="https://www.ariss.org/uploads/1/1/1/6/111680627/editor/facebook.png?1670811961" />
+<meta property="og:image" content="https://www.ariss.org/uploads/1/1/1/6/111680627/published/x-logo-white-sm.png?1750378770" />
+<meta property="og:image" content="https://www.ariss.org/uploads/1/1/1/6/111680627/editor/instagram-transparent.png?1670812072" />
+<meta property="og:image" content="https://www.ariss.org/uploads/1/1/1/6/111680627/editor/4518932-mastodon-icon.png?1670812460" />
+<meta property="og:image" content="https://www.ariss.org/uploads/1/1/1/6/111680627/published/1461696211.png?1548812667" />
+<meta property="og:url" content="https://www.ariss.org/press-releases.html" />
+<meta http-equiv='cache-control' content='no-cache' />
+
+
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+
+		
+		<link id="wsite-base-style" rel="stylesheet" type="text/css" href="//cdn11.editmysite.com/css/sites.css?buildtime=1797022716" />
+<link rel="stylesheet" type="text/css" href="//cdn11.editmysite.com/css/old/fancybox.css?buildtime=1797022716" />
+<link rel="stylesheet" type="text/css" href="/files/main_style.css?1797273843" title="wsite-theme-css" />
+<link href='//cdn2.editmysite.com/fonts/Actor/font.css?2' rel='stylesheet' type='text/css' />
+
+<style type='text/css'>
+.wsite-elements.wsite-not-footer:not(.wsite-header-elements) div.paragraph, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) p, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .product-block .product-title, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .product-description, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .wsite-form-field label, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .wsite-form-field label, #wsite-content div.paragraph, #wsite-content p, #wsite-content .product-block .product-title, #wsite-content .product-description, #wsite-content .wsite-form-field label, #wsite-content .wsite-form-field label, .blog-sidebar div.paragraph, .blog-sidebar p, .blog-sidebar .wsite-form-field label, .blog-sidebar .wsite-form-field label {font-family:"Arial" !important;}
+#wsite-content div.paragraph, #wsite-content p, #wsite-content .product-block .product-title, #wsite-content .product-description, #wsite-content .wsite-form-field label, #wsite-content .wsite-form-field label, .blog-sidebar div.paragraph, .blog-sidebar p, .blog-sidebar .wsite-form-field label, .blog-sidebar .wsite-form-field label {color:#2a2a2a !important;}
+.wsite-elements.wsite-footer div.paragraph, .wsite-elements.wsite-footer p, .wsite-elements.wsite-footer .product-block .product-title, .wsite-elements.wsite-footer .product-description, .wsite-elements.wsite-footer .wsite-form-field label, .wsite-elements.wsite-footer .wsite-form-field label{}
+.wsite-elements.wsite-not-footer:not(.wsite-header-elements) h2, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .product-long .product-title, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .product-large .product-title, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .product-small .product-title, #wsite-content h2, #wsite-content .product-long .product-title, #wsite-content .product-large .product-title, #wsite-content .product-small .product-title, .blog-sidebar h2 {font-family:"Arial" !important;}
+#wsite-content h2, #wsite-content .product-long .product-title, #wsite-content .product-large .product-title, #wsite-content .product-small .product-title, .blog-sidebar h2 {color:#333333 !important;}
+.wsite-elements.wsite-footer h2, .wsite-elements.wsite-footer .product-long .product-title, .wsite-elements.wsite-footer .product-large .product-title, .wsite-elements.wsite-footer .product-small .product-title{}
+#wsite-title {}
+.wsite-menu-default a {}
+.wsite-menu a {}
+.wsite-image div, .wsite-caption {}
+.galleryCaptionInnerText {}
+.fancybox-title {}
+.wslide-caption-text {}
+.wsite-phone {text-transform:  none !important;}
+.wsite-headline,.wsite-header-section .wsite-content-title {font-family:"Arial" !important;}
+.wsite-headline-paragraph,.wsite-header-section .paragraph {font-family:"Arial" !important;}
+.wsite-button-inner {font-weight:700 !important;text-transform:  none !important;letter-spacing: 0px !important;}
+.wsite-not-footer blockquote {}
+.wsite-footer blockquote {}
+.blog-header h2 a {}
+#wsite-content h2.wsite-product-title {}
+.wsite-product .wsite-product-price a {}
+.wsite-button-small .wsite-button-inner {font-size:15px !important;}
+.wsite-button-large .wsite-button-inner {font-size:19px !important;}
+@media screen and (min-width: 767px) {.wsite-elements.wsite-not-footer:not(.wsite-header-elements) div.paragraph, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) p, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .product-block .product-title, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .product-description, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .wsite-form-field label, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .wsite-form-field label, #wsite-content div.paragraph, #wsite-content p, #wsite-content .product-block .product-title, #wsite-content .product-description, #wsite-content .wsite-form-field label, #wsite-content .wsite-form-field label, .blog-sidebar div.paragraph, .blog-sidebar p, .blog-sidebar .wsite-form-field label, .blog-sidebar .wsite-form-field label {font-size:16px !important;}
+#wsite-content div.paragraph, #wsite-content p, #wsite-content .product-block .product-title, #wsite-content .product-description, #wsite-content .wsite-form-field label, #wsite-content .wsite-form-field label, .blog-sidebar div.paragraph, .blog-sidebar p, .blog-sidebar .wsite-form-field label, .blog-sidebar .wsite-form-field label {}
+.wsite-elements.wsite-footer div.paragraph, .wsite-elements.wsite-footer p, .wsite-elements.wsite-footer .product-block .product-title, .wsite-elements.wsite-footer .product-description, .wsite-elements.wsite-footer .wsite-form-field label, .wsite-elements.wsite-footer .wsite-form-field label{}
+.wsite-elements.wsite-not-footer:not(.wsite-header-elements) h2, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .product-long .product-title, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .product-large .product-title, .wsite-elements.wsite-not-footer:not(.wsite-header-elements) .product-small .product-title, #wsite-content h2, #wsite-content .product-long .product-title, #wsite-content .product-large .product-title, #wsite-content .product-small .product-title, .blog-sidebar h2 {font-size:28px !important;}
+#wsite-content h2, #wsite-content .product-long .product-title, #wsite-content .product-large .product-title, #wsite-content .product-small .product-title, .blog-sidebar h2 {}
+.wsite-elements.wsite-footer h2, .wsite-elements.wsite-footer .product-long .product-title, .wsite-elements.wsite-footer .product-large .product-title, .wsite-elements.wsite-footer .product-small .product-title{}
+#wsite-title {}
+.wsite-menu-default a {}
+.wsite-menu a {}
+.wsite-image div, .wsite-caption {}
+.galleryCaptionInnerText {}
+.fancybox-title {}
+.wslide-caption-text {}
+.wsite-phone {font-size:15px !important;}
+.wsite-headline,.wsite-header-section .wsite-content-title {}
+.wsite-headline-paragraph,.wsite-header-section .paragraph {}
+.wsite-button-inner {}
+.wsite-not-footer blockquote {}
+.wsite-footer blockquote {}
+.blog-header h2 a {}
+#wsite-content h2.wsite-product-title {}
+.wsite-product .wsite-product-price a {}
+}</style>
+
+		<script src='/files/templateArtifacts.js?1797273843'></script>
+<script>
+var STATIC_BASE = '//cdn1.editmysite.com/';
+var ASSETS_BASE = '//cdn11.editmysite.com/';
+var STYLE_PREFIX = 'wsite';
+</script>
+<script src='https://cdn11.editmysite.com/js/jquery-1.8.3.min.js'></script>
+
+<script type="text/javascript" src="//cdn2.editmysite.com/js/lang/en/stl.js?buildTime=1797022716&"></script>
+<script src="//cdn11.editmysite.com/js/site/main.js?buildtime=1797022716"></script><script type="text/javascript">
+		function initCustomerAccountsModels() {
+					(function(){_W.setup_rpc({"url":"\/ajax\/api\/JsonRPC\/CustomerAccounts\/","actions":{"CustomerAccounts":[{"name":"login","len":2,"multiple":false,"standalone":false},{"name":"logout","len":0,"multiple":false,"standalone":false},{"name":"getSessionDetails","len":0,"multiple":false,"standalone":false},{"name":"getAccountDetails","len":0,"multiple":false,"standalone":false},{"name":"getOrders","len":0,"multiple":false,"standalone":false},{"name":"register","len":4,"multiple":false,"standalone":false},{"name":"emailExists","len":1,"multiple":false,"standalone":false},{"name":"passwordReset","len":1,"multiple":false,"standalone":false},{"name":"passwordUpdate","len":3,"multiple":false,"standalone":false},{"name":"validateSession","len":1,"multiple":false,"standalone":false}]},"namespace":"_W.CustomerAccounts.RPC"});
+_W.setup_model_rpc({"rpc_namespace":"_W.CustomerAccounts.RPC","model_namespace":"_W.CustomerAccounts.BackboneModelData","collection_namespace":"_W.CustomerAccounts.BackboneCollectionData","bootstrap_namespace":"_W.CustomerAccounts.BackboneBootstrap","models":{"CustomerAccounts":{"_class":"CustomerAccounts.Model.CustomerAccounts","defaults":null,"validation":null,"types":null,"idAttribute":null,"keydefs":null}},"collections":{"CustomerAccounts":{"_class":"CustomerAccounts.Collection.CustomerAccounts"}},"bootstrap":[]});
+})();
+		}
+		if(document.createEvent && document.addEventListener) {
+			var initEvt = document.createEvent('Event');
+			initEvt.initEvent('customerAccountsModelsInitialized', true, false);
+			document.dispatchEvent(initEvt);
+		} else if(document.documentElement.initCustomerAccountsModels === 0){
+			document.documentElement.initCustomerAccountsModels++
+		}
+		</script>
+		<script type="text/javascript"> _W = _W || {}; _W.securePrefix='www.ariss.org'; </script><script>_W = _W || {};
+			_W.customerLocale = "en_US";
+			_W.storeName = "ARISS-USA";
+			_W.isCheckoutReskin = false;
+			_W.storeCountry = "US";
+			_W.storeCurrency = "USD";
+			_W.storeEuPrivacyPolicyUrl = "";
+			com_currentSite = "308825221614152135";
+			com_userID = "111680627";</script><script type="text/javascript">_W.configDomain = "www.weebly.com";</script><script>_W.relinquish && _W.relinquish()</script>
+<script type="text/javascript" src="//cdn2.editmysite.com/js/lang/en/stl.js?buildTime=1797022716&"></script><script> _W.themePlugins = [];</script><script type="text/javascript"> _W.recaptchaUrl = "https://www.google.com/recaptcha/api.js"; </script><script type="text/javascript"><!--
+	
+	var DISABLE_NAV_MORE = 1;
+	function initFlyouts(){
+		initPublishedFlyoutMenus(
+			[{"id":"377320742987617532","title":"Home","url":"index.html","target":"","nav_menu":false,"nonclickable":false},{"id":"961677268167362767","title":"News","url":"news.html","target":"","nav_menu":false,"nonclickable":true},{"id":"438058727324162940","title":"Intl Minutes","url":"intl-minutes.html","target":"","nav_menu":false,"nonclickable":true},{"id":"155578141798909511","title":"Educational Contacts","url":"educational-contacts.html","target":"","nav_menu":false,"nonclickable":true},{"id":"576747299389864758","title":"Educational Resources","url":"educational-resources.html","target":"","nav_menu":false,"nonclickable":true},{"id":"294954574230929467","title":"General Contacts","url":"general-contacts.html","target":"","nav_menu":false,"nonclickable":true},{"id":"280944527878897514","title":"Donate","url":"donate.html","target":"","nav_menu":false,"nonclickable":true},{"id":"867384800865796749","title":"Fram2","url":"fram2.html","target":"","nav_menu":false,"nonclickable":false},{"id":"997020754140730773","title":"Site Map","url":"site-map.html","target":"","nav_menu":false,"nonclickable":false}],
+			"225989027912819854",
+			'',
+			'active',
+			false,
+			{"navigation\/item":"<li {{#id}}id=\"{{id}}\"{{\/id}} class=\"wsite-menu-item-wrap\">\n\t<a\n\t\t{{^nonclickable}}\n\t\t\t{{^nav_menu}}\n\t\t\t\thref=\"{{url}}\"\n\t\t\t{{\/nav_menu}}\n\t\t{{\/nonclickable}}\n\t\t{{#target}}\n\t\t\ttarget=\"{{target}}\"\n\t\t{{\/target}}\n\t\t{{#membership_required}}\n\t\t\tdata-membership-required=\"{{.}}\"\n\t\t{{\/membership_required}}\n\t\tclass=\"wsite-menu-item\"\n\t\t>\n\t\t{{{title_html}}}\n\t<\/a>\n\t{{#has_children}}{{> navigation\/flyout\/list}}{{\/has_children}}\n<\/li>\n","navigation\/flyout\/list":"<div class=\"wsite-menu-wrap\" style=\"display:none\">\n\t<ul class=\"wsite-menu\">\n\t\t{{#children}}{{> navigation\/flyout\/item}}{{\/children}}\n\t<\/ul>\n<\/div>\n","navigation\/flyout\/item":"<li {{#id}}id=\"{{id}}\"{{\/id}}\n\tclass=\"wsite-menu-subitem-wrap {{#is_current}}wsite-nav-current{{\/is_current}}\"\n\t>\n\t<a\n\t\t{{^nonclickable}}\n\t\t\t{{^nav_menu}}\n\t\t\t\thref=\"{{url}}\"\n\t\t\t{{\/nav_menu}}\n\t\t{{\/nonclickable}}\n\t\t{{#target}}\n\t\t\ttarget=\"{{target}}\"\n\t\t{{\/target}}\n\t\tclass=\"wsite-menu-subitem\"\n\t\t>\n\t\t<span class=\"wsite-menu-title\">\n\t\t\t{{{title_html}}}\n\t\t<\/span>{{#has_children}}<span class=\"wsite-menu-arrow\">&gt;<\/span>{{\/has_children}}\n\t<\/a>\n\t{{#has_children}}{{> navigation\/flyout\/list}}{{\/has_children}}\n<\/li>\n"},
+			{}
+		)
+	}
+//-->
+</script>
+		
+		
+        <script>
+            (function(b,d,h,e,f,a,c){a=d.getElementsByTagName("script");c=!1;
+            var k=e.substring(e.lastIndexOf("/")+1);b.formIds=b.formIds?b.formIds:[];
+            for(var g=0;g<a.length;g++)-1<a[g].src.indexOf(k)&&(c=!0);b[f]&&(b.formIds=b.formIds.concat(b[f].form_ids));
+            b.formObject=f;b[f]=function(a){if(a.form_ids){
+                var c=b.formIds.concat(a.form_ids),d=[],e;for(e in c)c.hasOwnProperty(e)&&-1==d.indexOf(c[e])&&d.push(c[e]);
+                a.form_ids=d}b[f]=a};c||(a=d.createElement(h),c=d.getElementsByTagName(h)[0],a.async=!0,a.src=e,c.parentNode.insertBefore(a,
+                    c))})(window,document,'script', '//cdn3.editmysite.com/app/marketing/js/dist/lead-form.js','leadForm');
+            leadForm({ form_ids: ["12c3a96b-df9a-4965-97a9-b1b881a90c80"], preview: 0, asset_domain: 'cdn3.editmysite.com/app/marketing', data_domain: 'www.weebly.com/app/marketing' });
+        </script>
+	</head>
+	<body class=" no-header-page  wsite-theme-light  wsite-page-press-releases wsite-blog-index"><div id="header-wrap">
+	<div id="page">
+		<div id="header-container">
+			<table id="header">
+				<tr>
+					<td id="logo"><span class="wsite-logo">
+
+	<a href="/">
+		<img src="/uploads/1/1/1/6/111680627/published/1461696211.png?1548812667" style="margin-top:34px;margin-left:4px;" alt="ARISS" />
+	</a>
+
+</span></td>
+					<td id="header-right">
+						<table>
+							<tr>
+								<td class="phone-number"></td>
+								<td class="social"><div style="text-align:left;"><div style="height:0px;overflow:hidden"></div>
+<span class="wsite-social wsite-social-default"><a class='first-child wsite-social-item wsite-social-youtube' href='https://www.youtube.com/channel/UCxm5Ca2y0HD_NxXlZWXv11A ' target='_blank' alt='Youtube' aria-label='Youtube'><span class='wsite-social-item-inner'></span></a><a class='wsite-social-item wsite-social-facebook' href='https://www.facebook.com/Amateur-Radio-on-the-International-Space-Station-ARISS-153679794647788/' target='_blank' alt='Facebook' aria-label='Facebook'><span class='wsite-social-item-inner'></span></a><a class='last-child wsite-social-item wsite-social-twitter' href='https://x.com/ariss_intl' target='_blank' alt='Twitter' aria-label='Twitter'><span class='wsite-social-item-inner'></span></a></span>
+<div style="height:0px;overflow:hidden"></div></div></td>
+							</tr>
+						</table>
+						<div class="search"><span class="wsite-search">
+	<form id="wsite-header-search-form" action="/apps/search" method="get">
+		<input type="text" name="q" class="wsite-search-input" autocomplete="off" placeholder="Search"/><span class="wsite-search-button"><span class="wsite-search-button-inner"></span></span>
+	</form>
+</span></div>
+					</td>
+				</tr>
+			</table>
+			<div id="topnav">
+				<ul class="wsite-menu-default">
+						<li id="pg377320742987617532" class="wsite-menu-item-wrap">
+							<a
+										href="/"
+								class="wsite-menu-item"
+								>
+								Home
+							</a>
+							<div class="wsite-menu-wrap" style="display:none">
+	<ul class="wsite-menu">
+		<li id="wsite-nav-233210933212649686"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			About
+		</span><span class="wsite-menu-arrow">&gt;</span>
+	</a>
+	<div class="wsite-menu-wrap" style="display:none">
+	<ul class="wsite-menu">
+		<li id="wsite-nav-394517260440663044"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/about-ariss.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			About ARISS
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-252818018186980604"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="http://www.ariss.org/about-ariss.html#Goals"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Goals
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-297362967259881481"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/ariss-history.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			ARISS History
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-856689908640567949"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="http://www.ariss.org/about-ariss.html#Organization"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Organization
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-431448659283966123"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/other-ariss-websites.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Other ARISS Websites
+		</span>
+	</a>
+	
+</li>
+
+	</ul>
+</div>
+
+</li>
+
+	</ul>
+</div>
+
+						</li>
+						<li id="pg961677268167362767" class="wsite-menu-item-wrap">
+							<a
+								class="wsite-menu-item"
+								>
+								News
+							</a>
+							<div class="wsite-menu-wrap" style="display:none">
+	<ul class="wsite-menu">
+		<li id="wsite-nav-266398989150845733"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/upcoming-educational-contacts.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Upcoming Educational Contacts
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-897789257730781972"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/weekly-reports.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Weekly Reports
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-225989027912819854"
+	class="wsite-menu-subitem-wrap wsite-nav-current"
+	>
+	<a
+				href="/press-releases.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Press Releases
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-537587896141944977"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/current-iss-crew.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Current ISS Crew
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-108899810318192433"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/news-archive.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			News Archive
+		</span>
+	</a>
+	
+</li>
+
+	</ul>
+</div>
+
+						</li>
+						<li id="pg438058727324162940" class="wsite-menu-item-wrap">
+							<a
+								class="wsite-menu-item"
+								>
+								Intl Minutes
+							</a>
+							<div class="wsite-menu-wrap" style="display:none">
+	<ul class="wsite-menu">
+		<li id="wsite-nav-188653147773395619"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/meeting-minutes.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Meeting Minutes
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-295235230461493437"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/ariss-meetings-archive.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			ARISS Meetings Archive
+		</span>
+	</a>
+	
+</li>
+
+	</ul>
+</div>
+
+						</li>
+						<li id="pg155578141798909511" class="wsite-menu-item-wrap">
+							<a
+								class="wsite-menu-item"
+								>
+								Educational Contacts
+							</a>
+							<div class="wsite-menu-wrap" style="display:none">
+	<ul class="wsite-menu">
+		<li id="wsite-nav-730066617987559782"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/apply-to-host-an-ariss-contact.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Apply to Host an ARISS Contact
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-855100029572231597"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/about-ariss-contacts.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			About ARISS Contacts
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-171882668742720352"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/hosting-an-ariss-contact-in-the-us.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Hosting an ARISS Contact in the US
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-585196415121871958"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/forms-and-resources.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Forms and Resources
+		</span>
+	</a>
+	
+</li>
+
+	</ul>
+</div>
+
+						</li>
+						<li id="pg576747299389864758" class="wsite-menu-item-wrap">
+							<a
+								class="wsite-menu-item"
+								>
+								Educational Resources
+							</a>
+							<div class="wsite-menu-wrap" style="display:none">
+	<ul class="wsite-menu">
+		<li id="wsite-nav-268846628210897350"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/space-pioneers-amateur-radio-kit-initiative-sparki.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			SPACE Pioneers Amateur Radio Kit Initiative (SPARKI)
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-342409565818301385"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/educational-partner-lessons-arrl.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Educational Partner Lessons: ARRL
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-852327290958669025"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/educational-partner-lessons-european-space-agency.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Educational Partner Lessons: European Space Agency
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-793757725810253029"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/educational-partner-lessons-estes-rockets.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Educational Partner Lessons: Estes Rockets
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-529142836876175514"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/educational-partner-lessons-iss-national-laboratory-space-station-explorers.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Educational Partner Lessons: ISS National Laboratory Space Station Explorers
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-207436667286404356"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/educational-partner-lessons-nasa.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Educational Partner Lessons: NASA
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-989847727679666158"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/educational-videos.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Educational Videos
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-248085735546744007"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="https://ariss-usa.org/mid-altitude-ballooning/"
+			target="_blank"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Mid-Altitude Ballooning on ariss-usa website
+		</span>
+	</a>
+	
+</li>
+
+	</ul>
+</div>
+
+						</li>
+						<li id="pg294954574230929467" class="wsite-menu-item-wrap">
+							<a
+								class="wsite-menu-item"
+								>
+								General Contacts
+							</a>
+							<div class="wsite-menu-wrap" style="display:none">
+	<ul class="wsite-menu">
+		<li id="wsite-nav-450597340866246214"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/upcoming-sstv-events.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Upcoming SSTV events
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-292235264816165547"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/contact-the-iss.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Contact the ISS
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-669077687245195594"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/current-status-of-iss-stations.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Current Status of ISS Stations
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-125094445696791548"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="http://www.ariss.org/contact-the-iss.html#Packet"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Packet/APRS
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-463434382484473275"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/qsl-cards.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			QSL Cards
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-104632453228184286"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/hams-in-space.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Hams in Space
+		</span>
+	</a>
+	
+</li>
+
+	</ul>
+</div>
+
+						</li>
+						<li id="pg280944527878897514" class="wsite-menu-item-wrap">
+							<a
+								class="wsite-menu-item"
+								>
+								Donate
+							</a>
+							<div class="wsite-menu-wrap" style="display:none">
+	<ul class="wsite-menu">
+		<li id="wsite-nav-750532044943212617"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/annual-fund.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Annual Fund
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-512634628317373906"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/ariss-star.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			ARISS *STAR*
+		</span>
+	</a>
+	
+</li>
+
+	</ul>
+</div>
+
+						</li>
+						<li id="pg867384800865796749" class="wsite-menu-item-wrap">
+							<a
+										href="/fram2.html"
+								class="wsite-menu-item"
+								>
+								Fram2
+							</a>
+							<div class="wsite-menu-wrap" style="display:none">
+	<ul class="wsite-menu">
+		<li id="wsite-nav-803666236208136661"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/keps.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			KEPS
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-640881847532389943"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/doppler-correction-tables.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Doppler Correction Tables
+		</span>
+	</a>
+	
+</li>
+<li id="wsite-nav-460063236244961861"
+	class="wsite-menu-subitem-wrap "
+	>
+	<a
+				href="/tips-and-techniques.html"
+		class="wsite-menu-subitem"
+		>
+		<span class="wsite-menu-title">
+			Tips and Techniques
+		</span>
+	</a>
+	
+</li>
+
+	</ul>
+</div>
+
+						</li>
+						<li id="pg997020754140730773" class="wsite-menu-item-wrap">
+							<a
+										href="/site-map.html"
+								class="wsite-menu-item"
+								>
+								Site Map
+							</a>
+							
+						</li>
+				</ul>
+				<div style="clear:both"></div>
+			</div>
+		</div>
+	</div>
+</div>
+<div id="banner-wrap">
+	<div id="container">
+		<div id="banner-bot">
+			<div id="banner-top">
+				<div id="banner-mid">
+					<div id="banner">
+						<div class="wsite-header"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div id="main-wrap">
+	<div id="page">
+		<div id="main">
+			<div id="content"><div class="wsite-elements wsite-not-footer">
+	<table 
+	id="blogTable" 
+		class="wsite-not-footer" 
+	style="border: 0; width: 100%; table-layout: fixed" 
+>
+	<tr>
+	    <td valign="top">
+	        	<div id="225989027912819854-blog" class="blog-body" style="float: left;"> 
+		<div id="wsite-content">	<div id="blog-post-574157428496938916" class="blog-post">
+	
+	
+		<div class="blog-header">
+			<h2 class="blog-title">
+					<a class="blog-title-link blog-link" href="//www.ariss.org/press-releases/ariss-news-release-26-75-nine-us-schools-moved-forward-in-ariss-selection-process">ARISS News Release  26-75 Nine US Schools Moved Forward in ARISS Selection Process</a>
+
+			</h2>
+			<p class="blog-date">
+					<span class="date-text">
+		12/5/2026
+	</span>
+
+			</p>
+			<p class="blog-comments">
+					<a href="//www.ariss.org/press-releases/ariss-news-release-26-75-nine-us-schools-moved-forward-in-ariss-selection-process#comments" class="blog-link">
+		0 Comments
+	</a>
+
+			</p>
+		</div>
+	
+		<div class="blog-separator">&nbsp;</div>
+	
+		<div class="blog-content">
+				<div class="paragraph">December 5, 2026: Amateur Radio on the International Space Station (ARISS) is pleased to announce that 9 US schools have been selected for ARISS contacts in 2027. These schools submitted proposals during the recent proposal window and have been accepted to move forward in the processes of planning to host a scheduled amateur radio contact with crew on the ISS. The primary goal of the ARISS program is to engage young people in Science, Technology, Engineering, Arts and Math (STEAM) activities and raise their awareness of space communications, radio communications, space exploration, and related areas of study and career possibilities.<br />&nbsp;<br />ARISS USA is announcing selections for ham radio contacts with the ISS crew during the&nbsp;<br />Jan 2027 through June, 2027. They are now at work starting to implement their 4&ndash;6-month education plan which was outlined in their proposal.&nbsp; These STEAM based educational activities help prepare students for their contact as well as create an on-going exploration and interest in aerospace and amateur radio topics. They are also completing an acceptable equipment plan that demonstrates their ability to execute the ham radio contact. Once their equipment plan is approved by ARISS, the final selected schools will be scheduled as their availability and flexibility match up with the scheduling opportunities offered by NASA.<br />&nbsp;<br /><u>The schools are:</u><br />&nbsp;<br />Kehoe-France Northshore&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Covington, LA<br />&nbsp;<br />River City Science Academy Southeast&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Jacksonville, FL<br />&nbsp;<br />Broussard Middle School &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Broussard, LA<br />&nbsp;<br />Country Village Montessori&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Amherst, NH<br />&nbsp;<br />Bishop Guertin High School &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Nashua, NH<br />&nbsp;<br />Embry-Riddle Aeronautical University &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Daytona Beach, FL<br />Watson Mountain Middle School&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Leesburg, VA<br />&nbsp;<br />CAP/ Alaska Wing, Civil Air Patrol,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Alaska, (JBER, AK)<br />Arcturus Squadron (AK-017)<br />&nbsp;<br />SciAccess&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Pittsburgh, PA</div>
+
+		</div>
+	
+	
+			<div class="blog-social  ">
+		<div class="blog-social-item blog-fb-like"><fb:like href="https://www.ariss.org/6/post/2026/12/ariss-news-release-26-75-nine-us-schools-moved-forward-in-ariss-selection-process.html" width="90" layout="button_count" action="like" show_faces="false" share="false"></fb:like></div><div class="blog-social-item"><a class="twitter-share-button" href="http://twitter.com/share?url=https://www.ariss.org/6/post/2026/12/ariss-news-release-26-75-nine-us-schools-moved-forward-in-ariss-selection-process.html" data-text="ARISS News Release  26-75 Nine US Schools Moved Forward in ARISS Selection Process - ARISS" data-count="horizontal"></a></div>
+		<div style="clear:both"></div>
+	</div>
+
+	
+		<div class="blog-comments-bottom">
+				<a href="//www.ariss.org/press-releases/ariss-news-release-26-75-nine-us-schools-moved-forward-in-ariss-selection-process#comments" class="blog-link">
+		0 Comments
+	</a>
+
+		</div>
+	
+		<div class="blog-post-separator"></div>
+	</div>	<div id="blog-post-864680975276746410" class="blog-post">
+	
+	
+		<div class="blog-header">
+			<h2 class="blog-title">
+					<a class="blog-title-link blog-link" href="//www.ariss.org/press-releases/ariss-news-release-no-26-67-ariss-series-35-sstv-event-scheduled-for-november-9-16">ARISS News Release  No. 26-67 ARISS Series 35 SSTV Event Scheduled for November 9 – 16</a>
+
+			</h2>
+			<p class="blog-date">
+					<span class="date-text">
+		11/9/2026
+	</span>
+
+			</p>
+			<p class="blog-comments">
+					<a href="//www.ariss.org/press-releases/ariss-news-release-no-26-67-ariss-series-35-sstv-event-scheduled-for-november-9-16#comments" class="blog-link">
+		0 Comments
+	</a>
+
+			</p>
+		</div>
+	
+		<div class="blog-separator">&nbsp;</div>
+	
+		<div class="blog-content">
+				<div class="paragraph">&nbsp;November 9, 2026 &mdash; An ARISS Slow Scan TV (SSTV) event has been scheduled from the International Space Station (ISS). The event begins on Monday, November 9 beginning at 17:45 UTC and ends on Monday, November 16 at 08:15 UTC. The theme of this event is &ldquo;Space Memories&rdquo; with images celebrating Space Shuttle history and the NASA on the Air event.&nbsp; Images will be downlinked at 437.550 MHz (adjust for Doppler shift) and mode of operation is Robot36. Radio enthusiasts participating in the event can post their received images on the ARISS SSTV Gallery at <a href="https://ariss-usa.org/ARISS_SSTV/">https://ariss-usa.org/ARISS_SSTV/</a>. ARISS SSTV awards can be applied for at <u><a href="https://ariss.pzk.org.pl/sstv/">ARISS SSTV Award (pzk.org.pl)</a></u> .<br />&nbsp;<br /><strong>About ARISS:</strong><br></div>
+
+		</div>
+	
+	
+			<div class="blog-social  ">
+		<div class="blog-social-item blog-fb-like"><fb:like href="https://www.ariss.org/6/post/2026/11/ariss-news-release-no-26-67-ariss-series-35-sstv-event-scheduled-for-november-9-16.html" width="90" layout="button_count" action="like" show_faces="false" share="false"></fb:like></div><div class="blog-social-item"><a class="twitter-share-button" href="http://twitter.com/share?url=https://www.ariss.org/6/post/2026/11/ariss-news-release-no-26-67-ariss-series-35-sstv-event-scheduled-for-november-9-16.html" data-text="ARISS News Release  No. 26-67 ARISS Series 35 SSTV Event Scheduled for November 9 – 16 - ARISS" data-count="horizontal"></a></div>
+		<div style="clear:both"></div>
+	</div>
+
+	
+		<div class="blog-comments-bottom">
+				<a href="//www.ariss.org/press-releases/ariss-news-release-no-26-67-ariss-series-35-sstv-event-scheduled-for-november-9-16#comments" class="blog-link">
+		0 Comments
+	</a>
+
+		</div>
+	
+		<div class="blog-post-separator"></div>
+	</div>	<div id="blog-post-139954426615899966" class="blog-post">
+	
+	
+		<div class="blog-header">
+			<h2 class="blog-title">
+					<a class="blog-title-link blog-link" href="//www.ariss.org/press-releases/ariss-news-release-no-26-51-ariss-welcomes-daryl-young-as-director-of-operations">ARISS News Release No. 26-51 ARISS Welcomes Daryl Young as Director of Operations</a>
+
+			</h2>
+			<p class="blog-date">
+					<span class="date-text">
+		9/4/2026
+	</span>
+
+			</p>
+			<p class="blog-comments">
+					<a href="//www.ariss.org/press-releases/ariss-news-release-no-26-51-ariss-welcomes-daryl-young-as-director-of-operations#comments" class="blog-link">
+		0 Comments
+	</a>
+
+			</p>
+		</div>
+	
+		<div class="blog-separator">&nbsp;</div>
+	
+		<div class="blog-content">
+				<div class="paragraph">September 3, 2026&mdash;ARISS-USA is excited to introduce our new Director of Operations, Daryl Young, K4RGK. Daryl is a long-time Technical Mentor with ARISS-USA, supporting many of our direct and telebridge contacts. His responsibilities in this new role will include leading all ARISS Technical Mentors along with heading up other activities related to STEM contacts.<br /><br />Most recently, Daryl led our operations initiative to develop a consortium of ground stations around the world to track Artemis II as the Artemis crew traversed from the Earth to the moon and back. The AREx Artemis ground station consortium successfully tracked Artemis and provided Doppler data to NASA during the mission. This represents a huge first step into lunar operations, which is vitally important for our lunar future.<br /><br />Please join us in welcoming Daryl to this new position!<br /><br /></div>
+
+		</div>
+	
+	
+			<div class="blog-social  ">
+		<div class="blog-social-item blog-fb-like"><fb:like href="https://www.ariss.org/6/post/2026/09/ariss-news-release-no-26-51-ariss-welcomes-daryl-young-as-director-of-operations.html" width="90" layout="button_count" action="like" show_faces="false" share="false"></fb:like></div><div class="blog-social-item"><a class="twitter-share-button" href="http://twitter.com/share?url=https://www.ariss.org/6/post/2026/09/ariss-news-release-no-26-51-ariss-welcomes-daryl-young-as-director-of-operations.html" data-text="ARISS News Release No. 26-51 ARISS Welcomes Daryl Young as Director of Operations - ARISS" data-count="horizontal"></a></div>
+		<div style="clear:both"></div>
+	</div>
+
+	
+		<div class="blog-comments-bottom">
+				<a href="//www.ariss.org/press-releases/ariss-news-release-no-26-51-ariss-welcomes-daryl-young-as-director-of-operations#comments" class="blog-link">
+		0 Comments
+	</a>
+
+		</div>
+	
+		<div class="blog-post-separator"></div>
+	</div>	<div id="blog-post-572189130185803245" class="blog-post">
+	
+	
+		<div class="blog-header">
+			<h2 class="blog-title">
+					<a class="blog-title-link blog-link" href="//www.ariss.org/press-releases/ariss-news-release-no-26-52-ariss-ascends-with-fall-appointments-of-krenzischek-lebair-and-tucker">ARISS News Release No. 26-52  ARISS Ascends with Fall Appointments of Krenzischek, Lebair and Tucker</a>
+
+			</h2>
+			<p class="blog-date">
+					<span class="date-text">
+		9/4/2026
+	</span>
+
+			</p>
+			<p class="blog-comments">
+					<a href="//www.ariss.org/press-releases/ariss-news-release-no-26-52-ariss-ascends-with-fall-appointments-of-krenzischek-lebair-and-tucker#comments" class="blog-link">
+		0 Comments
+	</a>
+
+			</p>
+		</div>
+	
+		<div class="blog-separator">&nbsp;</div>
+	
+		<div class="blog-content">
+				<div class="paragraph">September 3, 2026&mdash;ARISS-USA is pleased to announce three &ldquo;people moves&rdquo; that will strengthen the core functions of the organization.<br /><br />Ryan Krenzischek, formerly the ARISS-USA Director of Operations, will take on the newly created role of Chief Information Officer, where he and his team will manage ARISS&rsquo;s websites and other backend systems to ensure the seamless, efficient and secure flow of information. An ARISS-USA Technical Mentor since 2013, Ryan&rsquo;s background also includes work with the Amateur Radio Relay League (ARRL), and as Training Officer for the Navy-Marine Corps Military Auxiliary Radio System (MARS) and Army MARS Federal Emergency Management Agency (FEMA) Region 4. In this capacity, he ensured that radio operators were well-prepared for emergencies, boosting community resilience during crises.<br /><br />Deborah Lebair, KC3YWM, currently the ARISS-USA Metrics Lead, will join the ARISS International Board as its secretary. She will also keep her role as Metrics Lead. Deb began her professional career as an aerospace engineer at NASA Goddard Space Flight Center in the Attitude and Control Branch. Shen then earned her teaching certificate and taught high school mathematics for two decades.<br /><br />Megan Tucker, KQ4MAM, is the new ARISS-USA Logistics Manager. A member of the ARISS-USA education team and an experienced educator focused on STEAM and aerospace education, Megan in this new role will manage the growing number of ARISS-USA public events, including participation at educational conferences and hamfests.<br />Please join us in welcoming Ryan, Deborah and Megan to these new roles!<br /><br />For the latest ARISS news and events, please check out and follow our ARISS&nbsp;<a href="https://www.facebook.com/ARISSIntl">Facebook</a>,&nbsp;<a href="https://x.com/ariss_intl">X</a>,&nbsp;<a href="https://www.instagram.com/ariss_intl/">Instagram</a>,&nbsp;<a href="https://bsky.app/profile/arissintl.bsky.social">BlueSky</a>,&nbsp;<a href="https://mastodon.hams.social/@ARISS_Intl">Mastodon</a>,&nbsp;<a href="https://www.linkedin.com/in/arissintl/">LinkedIn</a>,&nbsp;<a href="https://www.youtube.com/@ARISSlive">YouTube</a>&nbsp;and&nbsp;<a href="https://d.docs.live.net/15D4901FEC13C8C5/Documents/ARISS/Blogs/discord.gg/X8HXh8XsFh">Discord</a>&nbsp;social media channels.<br /></div>
+
+		</div>
+	
+	
+			<div class="blog-social  ">
+		<div class="blog-social-item blog-fb-like"><fb:like href="https://www.ariss.org/6/post/2026/09/ariss-news-release-no-26-52-ariss-ascends-with-fall-appointments-of-krenzischek-lebair-and-tucker.html" width="90" layout="button_count" action="like" show_faces="false" share="false"></fb:like></div><div class="blog-social-item"><a class="twitter-share-button" href="http://twitter.com/share?url=https://www.ariss.org/6/post/2026/09/ariss-news-release-no-26-52-ariss-ascends-with-fall-appointments-of-krenzischek-lebair-and-tucker.html" data-text="ARISS News Release No. 26-52  ARISS Ascends with Fall Appointments of Krenzischek, Lebair and Tucker - ARISS" data-count="horizontal"></a></div>
+		<div style="clear:both"></div>
+	</div>
+
+	
+		<div class="blog-comments-bottom">
+				<a href="//www.ariss.org/press-releases/ariss-news-release-no-26-52-ariss-ascends-with-fall-appointments-of-krenzischek-lebair-and-tucker#comments" class="blog-link">
+		0 Comments
+	</a>
+
+		</div>
+	
+		<div class="blog-post-separator"></div>
+	</div>	<div id="blog-post-752560859147238679" class="blog-post">
+	
+	
+		<div class="blog-header">
+			<h2 class="blog-title">
+					<a class="blog-title-link blog-link" href="//www.ariss.org/press-releases/ariss-news-release-no-26-45-message-to-us-educators-amateur-radio-on-the-international-space-station-contact-opportunity">ARISS News Release No. 26-45 Message to US Educators  Amateur Radio on the International Space Station Contact Opportunity</a>
+
+			</h2>
+			<p class="blog-date">
+					<span class="date-text">
+		8/25/2026
+	</span>
+
+			</p>
+			<p class="blog-comments">
+					<a href="//www.ariss.org/press-releases/ariss-news-release-no-26-45-message-to-us-educators-amateur-radio-on-the-international-space-station-contact-opportunity#comments" class="blog-link">
+		0 Comments
+	</a>
+
+			</p>
+		</div>
+	
+		<div class="blog-separator">&nbsp;</div>
+	
+		<div class="blog-content">
+				<div class="paragraph"><em>Call for Proposals <br /></em><br /><strong><em>Proposal Window Open Now through September 30, 2026</em></strong><br />&nbsp;<br />August 25, 2026 --- The Amateur Radio on the International Space Station (ARISS) Program is seeking formal and informal education institutions and organizations, individually or working together, to host an Amateur Radio contact with a crew member on board the ISS. ARISS anticipates that the contact would be held between <strong>January 1, 2027 &ndash; June 30, 2027. </strong>Crew scheduling and ISS orbits will determine the exact contact dates. To maximize these radio contact opportunities, ARISS is looking for organizations that will draw large numbers of participants and integrate the contact into a well-developed education plan.<br />&nbsp;<br /><strong>Proposals are due to ARISS by September 30, 2026, at 11:59 PM Pacific </strong>Time. To help you get started, an informative video is available at&nbsp;<u><a href="https://youtu.be/HTb-vUabSOs?si=5y3Rk-5mvQEBXefc" target="_blank">youtube.com/arisslive</a></u>. Detailed guidelines and expectations can be found at&nbsp;<u><a href="https://www.ariss.org/hosting-an-ariss-contact-in-the-us.html" target="_blank">ariss.org</a></u>, and the proposal form is available via the online&nbsp;<u><a href="https://forms.gle/uvE6LKxWDpkmB9Ni9" target="_blank">ARISS Contact Application</a></u>.<br />&nbsp;<br />The Opportunity<br />Crew members aboard the International Space Station will participate in scheduled Amateur Radio contacts. These radio contacts are approximately 10 minutes in length and allow students to interact with the astronauts through a question-and-answer session.<br />&nbsp;<br />An ARISS contact is a voice-only communication opportunity via Amateur Radio between astronauts and cosmonauts aboard the space station and classrooms and communities. ARISS contacts afford education audiences the opportunity to learn firsthand from astronauts what it is like to live and work in space and to learn about space research conducted on the ISS. Students also will have an opportunity to learn about satellite communication, wireless technology, and radio science. Because of the nature of human spaceflight and the complexity of scheduling activities aboard the ISS, organizations must demonstrate flexibility to accommodate changes in dates and times of the radio contact.<br />&nbsp;<br />Amateur Radio organizations around the world with the support of NASA and space agencies in Russia, Canada, Japan and Europe present educational organizations with this opportunity. The ham radio organizations&rsquo; volunteer efforts provide the equipment and operational support to enable communication between crew on the ISS and students around the world using Amateur Radio.&nbsp;<br />&nbsp;<br />Please direct any questions to <u><a href="/cdn-cgi/l/email-protection#7514071c06065b00065b1011001614011c1a1b351218141c195b161a18"><span class="__cf_email__" data-cfemail="98fdfcedfbf9ecf1f7f6d8f9eaf1ebebb5edebf9b6f7eaff">[email&#160;protected]</span></a> </u>.<br />&nbsp;<br /><br /></div>
+
+		</div>
+	
+	
+			<div class="blog-social  ">
+		<div class="blog-social-item blog-fb-like"><fb:like href="https://www.ariss.org/6/post/2026/08/ariss-news-release-no-26-45-message-to-us-educators-amateur-radio-on-the-international-space-station-contact-opportunity.html" width="90" layout="button_count" action="like" show_faces="false" share="false"></fb:like></div><div class="blog-social-item"><a class="twitter-share-button" href="http://twitter.com/share?url=https://www.ariss.org/6/post/2026/08/ariss-news-release-no-26-45-message-to-us-educators-amateur-radio-on-the-international-space-station-contact-opportunity.html" data-text="ARISS News Release No. 26-45 Message to US Educators  Amateur Radio on the International Space Station Contact Opportunity - ARISS" data-count="horizontal"></a></div>
+		<div style="clear:both"></div>
+	</div>
+
+	
+		<div class="blog-comments-bottom">
+				<a href="//www.ariss.org/press-releases/ariss-news-release-no-26-45-message-to-us-educators-amateur-radio-on-the-international-space-station-contact-opportunity#comments" class="blog-link">
+		0 Comments
+	</a>
+
+		</div>
+	
+		<div class="blog-post-separator"></div>
+	</div>	<div id="blog-post-208378490108510030" class="blog-post">
+	
+	
+		<div class="blog-header">
+			<h2 class="blog-title">
+					<a class="blog-title-link blog-link" href="//www.ariss.org/press-releases/ariss-news-release-no-26-44-jackie-blumer-kc9leh-appointed-as-ariss-associate-director">ARISS News Release  No. 26-44 Jackie Blumer KC9LEH Appointed as ARISS Associate Director</a>
+
+			</h2>
+			<p class="blog-date">
+					<span class="date-text">
+		8/4/2026
+	</span>
+
+			</p>
+			<p class="blog-comments">
+					<a href="//www.ariss.org/press-releases/ariss-news-release-no-26-44-jackie-blumer-kc9leh-appointed-as-ariss-associate-director#comments" class="blog-link">
+		0 Comments
+	</a>
+
+			</p>
+		</div>
+	
+		<div class="blog-separator">&nbsp;</div>
+	
+		<div class="blog-content">
+				<div class="paragraph">August 4, 2026&mdash;ARISS-USA is pleased to announce that <strong>Jackie Blumer, KC9LEH</strong>, has been appointed <strong>Associate Director of ARISS-USA (Amateur Radio on the International Space Station)</strong><strong>. </strong>Jackie is a nationally recognized science educator with an emphasis on space education.<br />&nbsp;<br />In her work as an educator, she has often incorporated amateur radio into her curriculum as a teaching tool. In addition to her many responsibilities at ARISS-USA, Jackie has recently served as&nbsp;Business Development Coordinator and Logistics Manager for ARISS-USA.<br />&nbsp;<br />In her new position as Associate Director, her focus will be on developing relations with other space-related organizations. She will also be seeking educational opportunities to collaborate on projects in conjunction with the commercial space industry.&nbsp;<br />&nbsp;<br />Please join us in congratulating <strong>Jackie Blumer, KC9LEH</strong>, on her appointment and wishing her continued success in her new role with ARISS-USA.<br /><br /></div>
+
+		</div>
+	
+	
+			<div class="blog-social  ">
+		<div class="blog-social-item blog-fb-like"><fb:like href="https://www.ariss.org/6/post/2026/08/ariss-news-release-no-26-44-jackie-blumer-kc9leh-appointed-as-ariss-associate-director.html" width="90" layout="button_count" action="like" show_faces="false" share="false"></fb:like></div><div class="blog-social-item"><a class="twitter-share-button" href="http://twitter.com/share?url=https://www.ariss.org/6/post/2026/08/ariss-news-release-no-26-44-jackie-blumer-kc9leh-appointed-as-ariss-associate-director.html" data-text="ARISS News Release  No. 26-44 Jackie Blumer KC9LEH Appointed as ARISS Associate Director - ARISS" data-count="horizontal"></a></div>
+		<div style="clear:both"></div>
+	</div>
+
+	
+		<div class="blog-comments-bottom">
+				<a href="//www.ariss.org/press-releases/ariss-news-release-no-26-44-jackie-blumer-kc9leh-appointed-as-ariss-associate-director#comments" class="blog-link">
+		0 Comments
+	</a>
+
+		</div>
+	
+		<div class="blog-post-separator"></div>
+	</div>	<div id="blog-post-439633079747659652" class="blog-post">
+	
+	
+		<div class="blog-header">
+			<h2 class="blog-title">
+					<a class="blog-title-link blog-link" href="//www.ariss.org/press-releases/may-08th-2026">ARISS News Release  No. 26-28 ARISS SSTV Event Scheduled for this Weekend</a>
+
+			</h2>
+			<p class="blog-date">
+					<span class="date-text">
+		5/8/2026
+	</span>
+
+			</p>
+			<p class="blog-comments">
+					<a href="//www.ariss.org/press-releases/may-08th-2026#comments" class="blog-link">
+		2 Comments
+	</a>
+
+			</p>
+		</div>
+	
+		<div class="blog-separator">&nbsp;</div>
+	
+		<div class="blog-content">
+				<div class="paragraph"><br />May 8, 2026&nbsp;&mdash; Amateur Radio on the International Space Station (ARISS) announces a Slow Scan TV (SSTV) event to be held this weekend. The event is scheduled to begin Friday, May 8&nbsp; at 10:30 UTC | 6:30 AM ET and end on Tuesday, May 12 at 16:30 UTC | 12:30 PM ET and using a transmit power of 10 W. Images will be transmitted at 437.55 MHz (+/- Doppler Shift) using SSTV set at Robot36 mode. The transmission sequence will be 36 seconds on and then 2 minutes off before the next image transmission begins.<br />&nbsp;<br />&nbsp;<br />&nbsp;<br /><strong><u>Submitting your received images</u></strong><br />&nbsp;<br />Please note that the Image Library at the ARISS SSTV Gallery is currently off-line.<br />Hold your decoded images for future information on restoration<br />and event certificate.<br />&nbsp;<br />Thanks to our user community for participating in ARISS.<br />&nbsp;<br></div>
+
+		</div>
+	
+	
+			<div class="blog-social  ">
+		<div class="blog-social-item blog-fb-like"><fb:like href="https://www.ariss.org/6/post/2026/05/may-08th-2026.html" width="90" layout="button_count" action="like" show_faces="false" share="false"></fb:like></div><div class="blog-social-item"><a class="twitter-share-button" href="http://twitter.com/share?url=https://www.ariss.org/6/post/2026/05/may-08th-2026.html" data-text="ARISS News Release  No. 26-28 ARISS SSTV Event Scheduled for this Weekend - ARISS" data-count="horizontal"></a></div>
+		<div style="clear:both"></div>
+	</div>
+
+	
+		<div class="blog-comments-bottom">
+				<a href="//www.ariss.org/press-releases/may-08th-2026#comments" class="blog-link">
+		2 Comments
+	</a>
+
+		</div>
+	
+		<div class="blog-post-separator"></div>
+	</div>	<div id="blog-post-695973939247716829" class="blog-post">
+	
+	
+		<div class="blog-header">
+			<h2 class="blog-title">
+					<a class="blog-title-link blog-link" href="//www.ariss.org/press-releases/ariss-news-release-no-26-15-message-to-us-educators-amateur-radio-on-the-international-space-station-contact-opportunity-call-for-proposals">ARISS News Release No. 26-15    Message to US Educators Amateur Radio on the International Space Station Contact Opportunity Call for Proposals</a>
+
+			</h2>
+			<p class="blog-date">
+					<span class="date-text">
+		4/1/2026
+	</span>
+
+			</p>
+			<p class="blog-comments">
+					<a href="//www.ariss.org/press-releases/ariss-news-release-no-26-15-message-to-us-educators-amateur-radio-on-the-international-space-station-contact-opportunity-call-for-proposals#comments" class="blog-link">
+		0 Comments
+	</a>
+
+			</p>
+		</div>
+	
+		<div class="blog-separator">&nbsp;</div>
+	
+		<div class="blog-content">
+				<div class="paragraph"><strong><span style="color:inherit; font-weight:inherit">ARISS News Release No. 26-15&nbsp;</span></strong><em><span style="color:inherit; font-weight:inherit">Message to US Educators&nbsp;</span></em><span style="color:inherit; font-weight:inherit">Amateur Radio on the International Space Station&nbsp;</span><span style="color:inherit; font-weight:inherit">Contact Opportunity&nbsp;</span><em><span style="color:inherit; font-weight:inherit">Call for Proposals</span></em><br /><br /><span style="color:inherit; font-weight:inherit">New Proposal Window is<span>&nbsp;</span></span><strong><span style="color:inherit; font-weight:inherit">April 6, 2026 &ndash; May 22, 2026</span></strong><br /><strong><span style="color:inherit">&nbsp;</span></strong><br /><span style="color:inherit; font-weight:inherit">March 31, 2026 --- The Amateur Radio on the International Space Station (ARISS) Program is seeking formal and informal education institutions and organizations, individually or working together, to host an Amateur Radio contact with a crew member on board the ISS. ARISS anticipates that the contact would be held between<span>&nbsp;</span></span><strong><span style="color:rgb(42, 42, 42); font-weight:inherit">January 1, 2027 &ndash; June 30, 2027.<span>&nbsp;</span></span></strong><span style="color:inherit; font-weight:inherit">Crew scheduling and ISS orbits will determine the exact contact dates. To maximize these radio contact opportunities, ARISS is looking for organizations that will draw large numbers of participants and integrate the contact into a well-developed education plan.</span><br /><span style="color:inherit; font-weight:inherit">&nbsp;</span><br /><strong><span style="color:rgb(42, 42, 42); font-weight:inherit">This proposal is due to ARISS by May 22nd, 2026 at 11:59 PM Pacific Time.<span>&nbsp;</span></span></strong><span style="color:inherit; font-weight:inherit">Proposal information and more details such as expectations, proposal guidelines and the proposal form can be found at&nbsp;<u><span style="color:black"><a href="http://www.ariss.org/"><span style="color:black">www.ariss.org</span></a></span></u>.<span>&nbsp;</span></span><span style="color:black; font-weight:inherit">An informational webinar will be held at<span>&nbsp;</span><strong>8pm ET on April 30th.</strong>&nbsp; Here is the zoom link for that webinar<span>&nbsp;</span></span><span style="color:inherit; font-weight:inherit">&nbsp;<a href="https://us06web.zoom.us/meeting/register/3yid9dxzRkmYfVroIP0nWA">https://us06web.zoom.us/meeting/register/3yid9dxzRkmYfVroIP0nWA</a><span>&nbsp;</span>.</span><br /><span style="color:inherit; font-weight:inherit">&nbsp;</span><br /><span style="color:inherit; font-weight:inherit">The Opportunity</span><br /><span style="color:inherit; font-weight:inherit">Crew members aboard the International Space Station will participate in scheduled Amateur Radio contacts. These radio contacts are approximately 10 minutes in length and allow students to interact with the astronauts through a question-and-answer session.</span><br /><span style="color:inherit; font-weight:inherit">&nbsp;</span><br /><span style="color:inherit; font-weight:inherit">An ARISS contact is a voice-only communication opportunity via Amateur Radio between astronauts and cosmonauts aboard the space station and classrooms and communities. ARISS contacts afford education audiences the opportunity to learn firsthand from astronauts what it is like to live and work in space and to learn about space research conducted on the ISS. Students also will have an opportunity to learn about satellite communication, wireless technology, and radio science. Because of the nature of human spaceflight and the complexity of scheduling activities aboard the ISS, organizations must demonstrate flexibility to accommodate changes in dates and times of the radio contact.</span><br /><span style="color:inherit; font-weight:inherit">&nbsp;</span><br /><span style="color:inherit; font-weight:inherit">Amateur Radio organizations around the world with the support of NASA and space agencies in Russia, Canada, Japan and Europe present educational organizations with this opportunity. The ham radio organizations&rsquo; volunteer efforts provide the equipment and operational support to enable communication between crew on the ISS and students around the world using Amateur Radio.&nbsp;</span><br /><span style="color:inherit; font-weight:inherit">&nbsp;</span><br /><span style="color:inherit; font-weight:inherit">Please direct any questions to<span>&nbsp;</span><u><span style="color:blue"><a href="/cdn-cgi/l/email-protection#39584b504a4a174c4a175c5d4c5a584d505657795e54585055175a5654"><span class="__cf_email__" data-cfemail="1f7a7b6a7c7e6b7670715f7e6d766c6c326a6c7e31706d78">[email&#160;protected]</span></a><span>&nbsp;</span></span></u>.</span><br /><span style="color:inherit; font-weight:inherit">&nbsp;</span><br /><br /></div>
+
+		</div>
+	
+	
+			<div class="blog-social  ">
+		<div class="blog-social-item blog-fb-like"><fb:like href="https://www.ariss.org/6/post/2026/04/ariss-news-release-no-26-15-message-to-us-educators-amateur-radio-on-the-international-space-station-contact-opportunity-call-for-proposals.html" width="90" layout="button_count" action="like" show_faces="false" share="false"></fb:like></div><div class="blog-social-item"><a class="twitter-share-button" href="http://twitter.com/share?url=https://www.ariss.org/6/post/2026/04/ariss-news-release-no-26-15-message-to-us-educators-amateur-radio-on-the-international-space-station-contact-opportunity-call-for-proposals.html" data-text="ARISS News Release No. 26-15    Message to US Educators Amateur Radio on the International Space Station Contact Opportunity Call for Proposals - ARISS" data-count="horizontal"></a></div>
+		<div style="clear:both"></div>
+	</div>
+
+	
+		<div class="blog-comments-bottom">
+				<a href="//www.ariss.org/press-releases/ariss-news-release-no-26-15-message-to-us-educators-amateur-radio-on-the-international-space-station-contact-opportunity-call-for-proposals#comments" class="blog-link">
+		0 Comments
+	</a>
+
+		</div>
+	
+		<div class="blog-post-separator"></div>
+	</div>	<div id="blog-post-374003302992040620" class="blog-post">
+	
+	
+		<div class="blog-header">
+			<h2 class="blog-title">
+					<a class="blog-title-link blog-link" href="//www.ariss.org/press-releases/ariss-news-release-ariss-sstv-event-scheduled-for-this-week">ARISS News Release 25-67 ARISS SSTV Event Scheduled for this Week</a>
+
+			</h2>
+			<p class="blog-date">
+					<span class="date-text">
+		11/12/2025
+	</span>
+
+			</p>
+			<p class="blog-comments">
+					<a href="//www.ariss.org/press-releases/ariss-news-release-ariss-sstv-event-scheduled-for-this-week#comments" class="blog-link">
+		14 Comments
+	</a>
+
+			</p>
+		</div>
+	
+		<div class="blog-separator">&nbsp;</div>
+	
+		<div class="blog-content">
+				<h2 class="wsite-content-title"><font size="3"><span style="color:inherit; font-weight:inherit">November 11, 2025&nbsp;&mdash; Amateur Radio on the International Space Station (ARISS) announces a Slow Scan TV (SSTV) event to be held<strong><span>&nbsp;</span></strong>this<strong><span>&nbsp;</span></strong>week in recognition of Scouting and in celebration of 25 years of the International Space Station. This event will feature 12 images that will be transmitted at 145.800 MHz using SSTV and using mode PD120. The transmissions will be the standard 2 minutes on and then 2 minutes off before the next image transmission begins.</span> <span style="color:inherit; font-weight:inherit">&nbsp;</span> <span style="color:inherit; font-weight:inherit">&nbsp;</span> <u><span style="color:inherit; font-weight:inherit">The operation times are as follows and are tentative:</span></u> <span style="color:rgb(29, 34, 40) !important; font-weight:inherit">SSTV- date/start time: Nov.12, 2025 at 17:05 UTC&nbsp;&nbsp;</span> <span style="color:rgb(29, 34, 40) !important; font-weight:inherit">&nbsp;</span><br /><span style="color:rgb(29, 34, 40) !important; font-weight:inherit">SSTV - switched off: Nov.16, 2025 at 14:30 UTC to accommodate school contact event.&nbsp;</span> <span style="color:rgb(29, 34, 40) !important; font-weight:inherit">SSTV - switched on: Nov.16, 2025 at 15:05 UTC following school contact event.</span> <span style="color:rgb(29, 34, 40) !important; font-weight:inherit">&nbsp;&nbsp;</span><br /><span style="color:rgb(29, 34, 40) !important; font-weight:inherit">SSTV - switched off: Nov. 18, 2025 at 10:05 UTC to accommodate school contact event. </span><span style="color:rgb(29, 34, 40) !important; font-weight:inherit">SSTV - switched on: Nov.&nbsp;18, 2025 at 10:30 UTC following school contact event. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <span style="color:rgb(29, 34, 40) !important; font-weight:inherit">&nbsp;</span> <span style="color:rgb(29, 34, 40) !important; font-weight:inherit">SSTV event scheduled to end on Nov.19, 2025 at 14:55 UTC&nbsp;&nbsp;</span> <span style="color:rgb(29, 34, 40) !important; font-weight:inherit">&nbsp;</span><br /><strong><span style="color:rgb(29, 34, 40) !important; font-weight:inherit">Follow ARISS Social Media for any updates in operation.</span></strong> <span style="color:inherit; font-weight:inherit">&nbsp;</span> <span style="color:rgb(29, 34, 40) !important; font-weight:inherit">&nbsp;</span><br /><br /><strong><u><span style="color:rgb(29, 34, 40) !important; font-weight:inherit">For submitting your received images</span></u></strong><br /><span style="color:rgb(29, 34, 40) !important; font-weight:inherit">Go to<span>&nbsp;</span></span><u><span style="color:rgb(25, 106, 212) !important; font-weight:inherit"><a href="https://ariss-usa.org/ARISS_SSTV/"><span style="color:rgb(25, 106, 212) !important">https://ariss-usa.org/ARISS_SSTV/</span></a></span></u><span style="color:rgb(29, 34, 40) !important; font-weight:inherit">&nbsp;to submit your received image for posting at the ARISS SSTV Gallery online. Be sure to fill in your email address while completing the ARISS SSTV Image Submission application in order to receive an Award Certificate. You must submit the application within 72 hours after the SSTV event has ended to receive the Award. The Award Certificates are delivered via email, so be sure to check your Inbox and Spam folder for delivery of your Certificate.</span> <span style="color:rgb(29, 34, 40) !important; font-weight:inherit">&nbsp;</span> <span style="color:rgb(29, 34, 40) !important; font-weight:inherit">Thanks to our user community for participating in ARISS.</span></font><br></h2>
+
+		</div>
+	
+	
+			<div class="blog-social  ">
+		<div class="blog-social-item blog-fb-like"><fb:like href="https://www.ariss.org/6/post/2025/11/ariss-news-release-ariss-sstv-event-scheduled-for-this-week.html" width="90" layout="button_count" action="like" show_faces="false" share="false"></fb:like></div><div class="blog-social-item"><a class="twitter-share-button" href="http://twitter.com/share?url=https://www.ariss.org/6/post/2025/11/ariss-news-release-ariss-sstv-event-scheduled-for-this-week.html" data-text="ARISS News Release 25-67 ARISS SSTV Event Scheduled for this Week - ARISS" data-count="horizontal"></a></div>
+		<div style="clear:both"></div>
+	</div>
+
+	
+		<div class="blog-comments-bottom">
+				<a href="//www.ariss.org/press-releases/ariss-news-release-ariss-sstv-event-scheduled-for-this-week#comments" class="blog-link">
+		14 Comments
+	</a>
+
+		</div>
+	
+		<div class="blog-post-separator"></div>
+	</div>	<div id="blog-post-336026174337776263" class="blog-post">
+	
+	
+		<div class="blog-header">
+			<h2 class="blog-title">
+					<a class="blog-title-link blog-link" href="//www.ariss.org/press-releases/ariss-news-release-no-25-66-4-us-schoolsorganizations-moved-forward-in-ariss-selection-process">ARISS News Release No. 25-66 4 US Schools/Organizations Moved Forward in ARISS Selection Process</a>
+
+			</h2>
+			<p class="blog-date">
+					<span class="date-text">
+		11/9/2025
+	</span>
+
+			</p>
+			<p class="blog-comments">
+					<a href="//www.ariss.org/press-releases/ariss-news-release-no-25-66-4-us-schoolsorganizations-moved-forward-in-ariss-selection-process#comments" class="blog-link">
+		1 Comment
+	</a>
+
+			</p>
+		</div>
+	
+		<div class="blog-separator">&nbsp;</div>
+	
+		<div class="blog-content">
+				<h2 class="wsite-content-title"><font size="3"><span style="color:inherit; font-weight:inherit">Nov. 7, 2025: Amateur Radio on the International Space Station (ARISS) is pleased to announce the US schools/host organizations newly selected for 2026 ARISS contacts. A total of 4 of the submitted proposals during the recent proposal window have been accepted to move forward in the processes of planning to host a scheduled amateur radio contact with crew on the ISS. The primary goal of the ARISS program is to engage young people in Science, Technology, Engineering, Arts and Math (STEAM) activities and raise their awareness of space communications, radio communications, space exploration, and related areas of study and career possibilities.</span> &nbsp;<span style="color:inherit; font-weight:inherit">&nbsp;</span> <span style="color:inherit; font-weight:inherit">The ARISS program anticipates that NASA will be able to provide scheduling opportunities for the 4 US host organizations during the Jan 2026 &ndash; June 2026 time period.<span>&nbsp;</span><span style="color:black !important">They are now at work starting to implement their 4&ndash;6-month education plan which was outlined in their proposal.&nbsp; These STEAM based educational activities help prepare students for their contact as well as create an on-going exploration and interest in aerospace and amateur radio topics.<span>&nbsp;</span></span>They are also completing an acceptable equipment plan that demonstrates their ability to execute the ham radio contact. Once their equipment plan is approved by ARISS, the final selected schools/organizations will be scheduled as their availability and flexibility match up with the scheduling opportunities offered by NASA.</span> <span style="color:inherit; font-weight:inherit">&nbsp;</span> <span style="color:inherit; font-weight:inherit">The schools and host organizations are:</span> <span style="color:inherit; font-weight:inherit">&nbsp;</span> <span style="color:inherit; font-weight:inherit"><br /><u>Organization</u></span> <span style="color:inherit; font-weight:inherit">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><u><span style="color:inherit; font-weight:inherit">&nbsp;Location</span></u><br /><span style="color:inherit; font-weight:inherit">Hilltop Elementary School</span> <span style="color:inherit; font-weight:inherit">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Canfield OH</span><br /><span style="color:inherit; font-weight:inherit">Walnut Grove Elementary School</span> <span style="color:inherit; font-weight:inherit">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Suwanee GA</span><br /><span style="color:inherit; font-weight:inherit">The Lewis Center for Educational Research</span> <span style="color:inherit; font-weight:inherit">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Apple Valley CA</span><br /><span style="color:inherit; font-weight:inherit">Emporia State University</span> <span style="color:inherit; font-weight:inherit">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Emporia KS</span></font><br></h2>
+
+		</div>
+	
+	
+			<div class="blog-social  ">
+		<div class="blog-social-item blog-fb-like"><fb:like href="https://www.ariss.org/6/post/2025/11/ariss-news-release-no-25-66-4-us-schoolsorganizations-moved-forward-in-ariss-selection-process.html" width="90" layout="button_count" action="like" show_faces="false" share="false"></fb:like></div><div class="blog-social-item"><a class="twitter-share-button" href="http://twitter.com/share?url=https://www.ariss.org/6/post/2025/11/ariss-news-release-no-25-66-4-us-schoolsorganizations-moved-forward-in-ariss-selection-process.html" data-text="ARISS News Release No. 25-66 4 US Schools/Organizations Moved Forward in ARISS Selection Process - ARISS" data-count="horizontal"></a></div>
+		<div style="clear:both"></div>
+	</div>
+
+	
+		<div class="blog-comments-bottom">
+				<a href="//www.ariss.org/press-releases/ariss-news-release-no-25-66-4-us-schoolsorganizations-moved-forward-in-ariss-selection-process#comments" class="blog-link">
+		1 Comment
+	</a>
+
+		</div>
+	
+		<div class="blog-post-separator"></div>
+	</div>
+	<div class="blog-page-nav-previous">
+		<a href="/press-releases/previous/2" class="blog-link">&lt;&lt;Previous</a>
+	</div>
+
+
+<!-- bid: $blog_id --></div>
+	</div>
+
+	    </td>
+	        <td class="blog-sidebar" valign="top">
+	            <div id="225989027912819854-sidebar" class="column-blog">
+	<div class="blog-sidebar-separator">
+		<ul id="225989027912819854-sidebar-list" class="columnlist-blog" style="margin:0; padding: 0;">
+			<h2 class="blog-archives-title">Press Releases<br /></h2>
+<p class="blog-archive-list">
+		<a href="/press-releases/archives/12-2026" class="blog-link">December 2026</a>
+		<br />
+		<a href="/press-releases/archives/11-2026" class="blog-link">November 2026</a>
+		<br />
+		<a href="/press-releases/archives/09-2026" class="blog-link">September 2026</a>
+		<br />
+		<a href="/press-releases/archives/08-2026" class="blog-link">August 2026</a>
+		<br />
+		<a href="/press-releases/archives/05-2026" class="blog-link">May 2026</a>
+		<br />
+		<a href="/press-releases/archives/04-2026" class="blog-link">April 2026</a>
+		<br />
+		<a href="/press-releases/archives/11-2025" class="blog-link">November 2025</a>
+		<br />
+		<a href="/press-releases/archives/10-2025" class="blog-link">October 2025</a>
+		<br />
+		<a href="/press-releases/archives/07-2025" class="blog-link">July 2025</a>
+		<br />
+		<a href="/press-releases/archives/04-2025" class="blog-link">April 2025</a>
+		<br />
+		<a href="/press-releases/archives/02-2025" class="blog-link">February 2025</a>
+		<br />
+		<a href="/press-releases/archives/01-2025" class="blog-link">January 2025</a>
+		<br />
+</p>
+
+<p class="blog-feed-link">
+	<link href=""  rel="alternate" type="application/rss+xml" title="RSS" />
+	<a href="/6/feed">
+		<img src="//cdn2.editmysite.com/images/old/bg_feed.gif" />
+		RSS Feed
+	</a>
+</p>
+		</ul>
+	</div>
+</div>
+
+	        </td>
+	</tr>
+</table>
+
+</div>
+</div>
+		</div>
+	</div>
+</div>
+<div id="footer-wrap">
+	<div id="page">
+		<div id="footer"><div class='wsite-elements wsite-footer'>
+<div><div class="wsite-multicol"><div class="wsite-multicol-table-wrap" style="margin:0 -15px;">
+	<table class="wsite-multicol-table">
+		<tbody class="wsite-multicol-tbody">
+			<tr class="wsite-multicol-tr">
+				<td class="wsite-multicol-col" style="width:66.129032258065%; padding:0 15px;">
+					
+						
+
+<h2 style="text-align:left;"><font size="2" color="#d5d5d5">About</font></h2>
+<span class='imgPusher' style='float:left;height:0px'></span><span style='position:relative;float:left;z-index:1;;clear:left;margin-top:0px;*margin-top:0px'><a><img class="wsite-image galleryImageBorder" src="/uploads/1/1/1/6/111680627/published/ariss-logo-trans.png?1557070546" style="margin-top: 5px; margin-bottom: 10px; margin-left: 0px; margin-right: 20px; none;" alt="Picture" /></a><div style="display: block; font-size: 90%; margin-top: -10px; margin-bottom: 10px; text-align: center;"></div></span>
+<div class="paragraph" style="text-align:left;display:block;"><font size="2" color="#d5d5d5">Amateur Radio on the International Space Station is a program that lets students experience the excitement of Amateur Radio by talking directly with crew members of the International Space Station.&nbsp; </font><font size="2"><strong><a href="/about-ariss.html">Learn More</a></strong></font></div>
+<hr style="clear:both;visibility:hidden;width:100%;"></hr>
+
+<div class="paragraph" style="text-align:left;"><font color="#d5d5d5">ARISS appreciates our partners and sponsors:<br />National Amateur Radio Societies and AMSAT Organizations in Canada, Europe, Japan, Russia and the USA.</font><br /></div>
+
+<div><div class="wsite-multicol"><div class="wsite-multicol-table-wrap" style="margin:0 -15px;">
+	<table class="wsite-multicol-table">
+		<tbody class="wsite-multicol-tbody">
+			<tr class="wsite-multicol-tr">
+				<td class="wsite-multicol-col" style="width:33.333333333333%; padding:0 15px;">
+					
+						
+
+<div class="paragraph"></div>
+
+
+					
+				</td>				<td class="wsite-multicol-col" style="width:24.878048780488%; padding:0 15px;">
+					
+						
+
+<div class="paragraph" style="text-align:left;"><br /><font color="#d5d5d5">Member of the Space Station Explorers consortium.</font></div>
+
+
+					
+				</td>				<td class="wsite-multicol-col" style="width:41.788617886179%; padding:0 15px;">
+					
+						
+
+<div class="paragraph" style="text-align:left;"><br /><br /><font color="#d5d5d5">Funded in part by the ISS National Lab.</font><br /></div>
+
+
+					
+				</td>			</tr>
+		</tbody>
+	</table>
+</div></div></div>
+
+<div><div class="wsite-multicol"><div class="wsite-multicol-table-wrap" style="margin:0 -15px;">
+	<table class="wsite-multicol-table">
+		<tbody class="wsite-multicol-tbody">
+			<tr class="wsite-multicol-tr">
+				<td class="wsite-multicol-col" style="width:33.333333333333%; padding:0 15px;">
+					
+						
+
+<div><div class="wsite-image wsite-image-border-none " style="padding-top:10px;padding-bottom:10px;margin-left:0px;margin-right:0px;text-align:center">
+<a>
+<img src="/uploads/1/1/1/6/111680627/published/nasa-logo-snag-trans58429400a6515b1e0ad75acc.png?1588032242" alt="Picture" style="width:132;max-width:100%" />
+</a>
+<div style="display:block;font-size:90%"></div>
+</div></div>
+
+
+					
+				</td>				<td class="wsite-multicol-col" style="width:24.878048780488%; padding:0 15px;">
+					
+						
+
+<div><div class="wsite-image wsite-image-border-none " style="padding-top:0px;padding-bottom:10px;margin-left:0px;margin-right:0px;text-align:center">
+<a href='https://www.spacestationexplorers.org/' target='_blank'>
+<img src="/uploads/1/1/1/6/111680627/editor/test-transp_1.png?1588032274" alt="Picture" style="width:123;max-width:100%" />
+</a>
+<div style="display:block;font-size:90%"></div>
+</div></div>
+
+
+					
+				</td>				<td class="wsite-multicol-col" style="width:41.788617886179%; padding:0 15px;">
+					
+						
+
+<div><div class="wsite-image wsite-image-border-none " style="padding-top:20px;padding-bottom:10px;margin-left:0px;margin-right:0px;text-align:center">
+<a href='https://www.issnationallab.org/' target='_blank'>
+<img src="/uploads/1/1/1/6/111680627/issnl-white-trans_2_orig.png" alt="Picture" style="width:auto;max-width:100%" />
+</a>
+<div style="display:block;font-size:90%"></div>
+</div></div>
+
+
+					
+				</td>			</tr>
+		</tbody>
+	</table>
+</div></div></div>
+
+
+					
+				</td>				<td class="wsite-multicol-col" style="width:33.870967741935%; padding:0 15px;">
+					
+						
+
+<h2 class="wsite-content-title" style="text-align:left;"><font color="#d5d5d5" size="2">Contact for Website issues</font></h2>
+<div class="paragraph" style="text-align:left;display:block;"><font color="#a1a1a1">carol.jackson [at] ariss-usa.org</font><br></div>
+
+<div><div class="wsite-multicol"><div class="wsite-multicol-table-wrap" style="margin:0 -15px;">
+	<table class="wsite-multicol-table">
+		<tbody class="wsite-multicol-tbody">
+			<tr class="wsite-multicol-tr">
+				<td class="wsite-multicol-col" style="width:27.663594470046%; padding:0 15px;">
+					
+						
+
+<div><div class="wsite-image wsite-image-border-none " style="padding-top:10px;padding-bottom:10px;margin-left:0px;margin-right:0px;text-align:left">
+<a href='https://www.youtube.com/channel/UCxm5Ca2y0HD_NxXlZWXv11A' target='_blank'>
+<img src="/uploads/1/1/1/6/111680627/published/youtube.png?1670710851" alt="Picture" style="width:54;max-width:100%" />
+</a>
+<div style="display:block;font-size:90%"></div>
+</div></div>
+
+
+					
+				</td>				<td class="wsite-multicol-col" style="width:21.622119815668%; padding:0 15px;">
+					
+						
+
+<div><div class="wsite-image wsite-image-border-none " style="padding-top:10px;padding-bottom:10px;margin-left:0px;margin-right:0px;text-align:right">
+<a href='https://www.facebook.com/Amateur-Radio-on-the-International-Space-Station-ARISS-153679794647788/' target='_blank'>
+<img src="/uploads/1/1/1/6/111680627/editor/facebook.png?1670811961" alt="Picture" style="width:38;max-width:100%" />
+</a>
+<div style="display:block;font-size:90%"></div>
+</div></div>
+
+
+					
+				</td>				<td class="wsite-multicol-col" style="width:24.089285714286%; padding:0 15px;">
+					
+						
+
+<div><div class="wsite-image wsite-image-border-none " style="padding-top:10px;padding-bottom:10px;margin-left:0px;margin-right:0px;text-align:left">
+<a href='https://x.com/ariss_intl' target='_blank'>
+<img src="/uploads/1/1/1/6/111680627/published/x-logo-white-sm.png?1750378770" alt="Picture" style="width:30;max-width:100%" />
+</a>
+<div style="display:block;font-size:90%"></div>
+</div></div>
+
+
+					
+				</td>				<td class="wsite-multicol-col" style="width:26.625%; padding:0 15px;">
+					
+						
+
+<div><div class="wsite-image wsite-image-border-none " style="padding-top:15px;padding-bottom:10px;margin-left:0px;margin-right:5px;text-align:right">
+<a href='https://www.instagram.com/ariss_intl' target='_blank'>
+<img src="/uploads/1/1/1/6/111680627/editor/instagram-transparent.png?1670812072" alt="Picture" style="width:auto;max-width:100%" />
+</a>
+<div style="display:block;font-size:90%"></div>
+</div></div>
+
+
+					
+				</td>			</tr>
+		</tbody>
+	</table>
+</div></div></div>
+
+<div><div class="wsite-image wsite-image-border-none " style="padding-top:10px;padding-bottom:10px;margin-left:0px;margin-right:0px;text-align:left">
+<a href='https://mastodon.hams.social/@ARISS_Intl' target='_blank'>
+<img src="/uploads/1/1/1/6/111680627/editor/4518932-mastodon-icon.png?1670812460" alt="Picture" style="width:auto;max-width:100%" />
+</a>
+<div style="display:block;font-size:90%"></div>
+</div></div>
+
+
+					
+				</td>			</tr>
+		</tbody>
+	</table>
+</div></div></div></div>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type='text/javascript'>
+//<!--
+
+if (document.cookie.match(/(^|;)\s*is_mobile=1/)) {
+	var windowHref = window.location.href || '';
+	if (windowHref.indexOf('?') > -1) {
+		windowHref += '&';
+	} else {
+		windowHref += '?';
+	}
+	windowHref = windowHref.replace(/'/g, "%27");
+	document.write(
+		"&nbsp;&nbsp;&nbsp;&nbsp;" +
+		"<a class='wsite-view-link-mobile' href='" + windowHref + "view=mobile'>Mobile Site</a>"
+	);
+}
+
+//-->
+</script></div>
+	</div>
+</div>
+    <div id="customer-accounts-app"></div>
+    <script src="//cdn2.editmysite.com/js/site/main-customer-accounts-site.js?buildtime=1797022716"></script>
+
+		<script type="text/javascript">
+	var r = [99, 104, 101, 99, 107, 111, 117, 116, 46, 40, 119, 101, 101, 98, 108, 121, 124, 101, 100, 105, 116, 109, 121, 115, 105, 116, 101, 41, 46, 99, 111, 109];
+	var snPlObR = function(arr) {
+		var s = '';
+		for (var i = 0 ; i < arr.length ; i++){
+			s = s + String.fromCharCode(arr[i]);
+		}
+		return s;
+	};
+	var s = snPlObR(r);
+
+	var regEx = new RegExp(s);
+
+	_W.Analytics = _W.Analytics || {'trackers': {}};
+	_W.Analytics.trackers.wSP = 'snowday';
+	_W.Analytics.user_id = '111680627';
+	_W.Analytics.site_id = '308825221614152135';
+
+	_W.startWeeblyTracking = function() {
+		if (_W.trackingStarted || _W.trackingStopped) return;
+
+		if (window.kingsBanner && window.kingsBanner.bannerRejectedCalled) return;
+
+		try {
+			if (Date.now() < parseInt(window.localStorage.gdpr_rejected_until, 10)) return;
+		} catch (e) {}
+
+		_W.trackingStarted = true;
+
+		// NOTE: keep the getElementsByTagName(o)**[1]** if you replace this code. Otherwise cookie banner scripts won't be first on the page
+		;(function(p,l,o,w,i,n,g){if(!p[i]){p.GlobalSnowplowNamespace=p.GlobalSnowplowNamespace||[];
+				p.GlobalSnowplowNamespace.push(i);p[i]=function(){(p[i].q=p[i].q||[]).push(arguments)
+				};p[i].q=p[i].q||[];n=l.createElement(o);g=l.getElementsByTagName(o)[1];n.async=1;
+				n.src=w;g.parentNode.insertBefore(n,g)}}(window,document,'script','//cdn2.editmysite.com/js/wsnbn/snowday262.js','snowday'));
+
+		(function(app_id, ec_hostname, discover_root_domain) {
+			var track = window[_W.Analytics.trackers.wSP];
+			if (!track) return;
+			track('newTracker', app_id, ec_hostname, {
+				appId: app_id,
+				post: true,
+				platform: 'web',
+				discoverRootDomain: discover_root_domain,
+				cookieName: '_snow_',
+				contexts: {
+					webPage: true,
+					performanceTiming: true
+				},
+				crossDomainLinker: function (linkElement) {
+					return regEx.test(linkElement.href);
+				},
+				respectDoNotTrack: true
+			});
+			track('trackPageView', _W.Analytics.user_id+':'+_W.Analytics.site_id, _W.Analytics.spContexts);
+			track('crossDomainLinker', function (linkElement) {
+				return regEx.test(linkElement.href);
+			});
+		})(
+			'_wn',
+			'ec.editmysite.com',
+			true
+		);
+	};
+
+	_W.stopWeeblyTracking = function() {
+		_W.trackingStopped = true;
+
+		var name = _W.Analytics.trackers.wSP;
+		if (window[name]) {
+			var noop = function() {};
+			noop.q = [];
+			window[name] = noop;
+		}
+
+		var stripLinkerParam = function() {
+			if (this.href && this.href.indexOf('_sp=') !== -1) {
+				this.href = this.href.replace(/([?&])_sp=[^&#]*(&?)/, function(match, separator, next) {
+					return next ? separator : '';
+				});
+			}
+		};
+		for (var l = 0; l < document.links.length; l++) {
+			var link = document.links[l];
+			if (link.spDecorationEnabled) {
+				stripLinkerParam.call(link);
+				link.addEventListener('click', stripLinkerParam, true);
+				link.addEventListener('mousedown', stripLinkerParam, true);
+			}
+		}
+
+		var host = window.location.hostname;
+		var parts = host.split('.');
+		var domains = [''];
+		for (var i = 0; i < parts.length - 1; i++) {
+			domains.push('; domain=.' + parts.slice(i).join('.'));
+		}
+		var cookies = document.cookie.split(';');
+		for (var c = 0; c < cookies.length; c++) {
+			var cookieName = cookies[c].split('=')[0].replace(/^\s+/, '');
+			if (cookieName.indexOf('_snow_') === 0) {
+				for (var d = 0; d < domains.length; d++) {
+					document.cookie = cookieName + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + domains[d];
+				}
+			}
+		}
+
+		try {
+			for (var k = window.localStorage.length - 1; k >= 0; k--) {
+				var key = window.localStorage.key(k);
+				if (key && key.indexOf('snowplowOutQueue') === 0) {
+					window.localStorage.removeItem(key);
+				}
+			}
+		} catch (e) {}
+	};
+
+	(function(hasWeeblyBanner, hasThirdPartyBanner) {
+		_W.hasCookieBanner = hasWeeblyBanner || hasThirdPartyBanner;
+		_W.hasThirdPartyCookieBanner = hasThirdPartyBanner;
+
+		if (!hasWeeblyBanner && !hasThirdPartyBanner) {
+			_W.startWeeblyTracking();
+			return;
+		}
+
+		if (!hasThirdPartyBanner) {
+			if (window.w_gdpr_not_shown || /(^|;\s*)gdpr-kb-p=/.test(document.cookie)) {
+				_W.startWeeblyTracking();
+			}
+			return;
+		}
+
+
+		var onConsent = function(granted) {
+			if (granted) {
+				_W.startWeeblyTracking();
+			} else if (_W.trackingStarted) {
+				_W.stopWeeblyTracking();
+			}
+		};
+
+		var consentMode = {seen: false, update: null, defaultGranted: false, regionDenied: false};
+		var readConsentMode = function(entry) {
+			if (!entry || entry[0] !== 'consent' || !entry[2] || !entry[2].analytics_storage) return false;
+			var granted = entry[2].analytics_storage === 'granted';
+			consentMode.seen = true;
+			if (entry[1] === 'update') {
+				consentMode.update = granted;
+			} else if (entry[1] === 'default' && entry[2].region) {
+				consentMode.regionDenied = consentMode.regionDenied || !granted;
+			} else if (entry[1] === 'default') {
+				consentMode.defaultGranted = granted;
+			}
+			return true;
+		};
+		var applyConsentMode = function() {
+			if (!consentMode.seen) return;
+			onConsent(consentMode.update !== null ? consentMode.update : consentMode.defaultGranted && !consentMode.regionDenied);
+		};
+		var dataLayer = window.dataLayer = window.dataLayer || [];
+		for (var i = 0; i < dataLayer.length; i++) {
+			readConsentMode(dataLayer[i]);
+		}
+		applyConsentMode();
+		var dataLayerPush = dataLayer.push;
+		dataLayer.push = function() {
+			var changed = false;
+			for (var j = 0; j < arguments.length; j++) {
+				changed = readConsentMode(arguments[j]) || changed;
+			}
+			var result = dataLayerPush.apply(dataLayer, arguments);
+			if (changed) applyConsentMode();
+			return result;
+		};
+	})(false, false);
+</script>
+
+
+
+
+
+<script>
+	(function(jQuery) {
+		try {
+			if (jQuery) {
+				jQuery('div.blog-social div.fb-like').attr('class', 'blog-social-item blog-fb-like');
+				var $commentFrame = jQuery('#commentArea iframe');
+				if ($commentFrame.length > 0) {
+					var frameHeight = jQuery($commentFrame[0].contentWindow.document).height() + 50;
+					$commentFrame.css('min-height', frameHeight + 'px');
+				}
+				if (jQuery('.product-button').length > 0){
+					jQuery(document).ready(function(){
+						jQuery('.product-button').parent().each(function(index, product){
+							if(jQuery(product).attr('target') == 'paypal'){
+								if (!jQuery(product).find('> [name="bn"]').length){
+									jQuery('<input>').attr({
+										type: 'hidden',
+										name: 'bn',
+										value: 'DragAndDropBuil_SP_EC'
+									}).appendTo(product);
+								}
+							}
+						});
+					});
+				}
+			}
+			else {
+				// Prototype
+				$$('div.blog-social div.fb-like').each(function(div) {
+					div.className = 'blog-social-item blog-fb-like';
+				});
+				$$('#commentArea iframe').each(function(iframe) {
+					iframe.style.minHeight = '410px';
+				});
+			}
+		}
+		catch(ex) {}
+	})(window._W && _W.jQuery);
+</script>
+
+<script>
+	window._W.isEUUser = false;
+	window._W.showCookieToAll = "";
+</script>
+
+<script>
+	(function(jQuery) {
+		try {
+			function forceShowCcLinks() {
+				var ccLinks = document.querySelector('.cc_links');
+				if (!ccLinks) {
+					return;
+				}
+
+				var ccLinksVisible = jQuery(ccLinks).is(':visible');
+				if (ccLinksVisible) {
+					return;
+				}
+
+
+				ccLinks.style.display = 'block';
+
+				var ccParent = ccLinks.parentElement;
+
+				var ccParentVisible = jQuery(ccParent).is(':visible');
+				if (ccParentVisible) {
+					return;
+				}
+
+				ccParent.style.display = 'block';
+
+				var ccGrandparent = ccParent.parentElement;
+				var ccGrandparentVisible = jQuery(ccGrandparent).is(':visible');
+				if (ccGrandparentVisible) {
+					return;
+				}
+				ccGrandparent.style.display = 'block';
+
+			}
+
+			function forceShowCcLinksForever() {
+				var tenSeconds = 10000;
+				forceShowCcLinks();
+				setTimeout(forceShowCcLinksForever, tenSeconds);
+			}
+
+			jQuery(document).ready(forceShowCcLinksForever);
+		}
+		catch(ex) {}
+	})(window._W && _W.jQuery);
+</script>
+
+
+<div id="fb-root"></div>
+<script>
+	window.fbAsyncInit = function() {
+		FB.init({
+			appId : '190291501407',
+			xfbml : true,
+			version : 'v25.0'
+		});
+
+        // Set Facebook comment plugin's colorscheme based off of theme
+		var comments = document.getElementsByClassName('facebook-comment-widget'),
+			scheme = document.body.className.match('wsite-theme-light');
+
+		for (var i = 0; i < comments.length; i++) {
+			comments[i].setAttribute('colorscheme', scheme ? 'light' : 'dark');
+		}
+
+		var fbCommentCounts;
+
+		FB.Event.subscribe('xfbml.render', function(){
+			fbCommentCounts = jQuery('.fb_comments_count');
+			for (var i = 0; i < fbCommentCounts.length; i++) {
+				var commentText = (jQuery(fbCommentCounts[i]).text() == '1' ? "Comment" : "Comments");
+				jQuery(fbCommentCounts[i]).parent().siblings('.fb_comment_count_label').text(commentText);
+			}
+		});
+
+		var comment_callback = function(res) {
+			FB.XFBML.parse(); // Refresh comment counters on page
+		}
+
+		FB.Event.subscribe('comment.create', comment_callback);
+		FB.Event.subscribe('comment.remove', comment_callback);
+
+	};
+
+	(function(d, s, id){
+		var js, fjs = d.getElementsByTagName(s)[0];
+		if (d.getElementById(id)) {return;}
+		js = d.createElement(s); js.id = id;
+		js.src = "//connect.facebook.net/"+_W.facebookLocale+"/sdk.js";
+		fjs.parentNode.insertBefore(js, fjs);
+	}(document, 'script', 'facebook-jssdk'));
+</script>
+<script type='text/javascript'>
+	(function() {
+		function j(src, id) {
+			var s = document.createElement('script');
+			s.type = 'text/javascript';
+			s.async = true;
+			s.src = src;
+			if(id) {s.id=id};
+			document.getElementsByTagName('head')[0].appendChild(s);
+		}
+		j('//platform.twi'+'tter.com/widgets.js');
+	})()
+</script>
+	</body>
+</html>

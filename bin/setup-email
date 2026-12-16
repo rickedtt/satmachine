@@ -1,0 +1,22 @@
+#!/home/kn4ewt/Satellite-SSTV/.venv/bin/python
+"""Enter a Gmail app password locally, with hidden input; never print it."""
+import getpass,os,sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from station import ROOT,iso,utcnow
+from workers import outbox,enqueue,mail_tick
+p=Path.home()/".config/satellite-sstv/smtp-password"
+password=getpass.getpass("Gmail app password (hidden; not your normal Gmail password): ").replace(" ","")
+if len(password)!=16 or not password.isalnum():raise SystemExit("Expected a 16-character Gmail app password; nothing saved.")
+p.parent.mkdir(parents=True,exist_ok=True);p.parent.chmod(0o700)
+fd=os.open(str(p),os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+os.fchmod(fd,0o600)
+with os.fdopen(fd,"w") as f:f.write(password+"\n")
+cfg=ROOT/"config/mail.toml";cfg.write_text(cfg.read_text().replace("enabled = false","enabled = true"))
+c=outbox();key="gmail-setup-test:"+iso(utcnow())
+enqueue(c,key,"email_setup_test",{"satellite":"TEST — not a satellite reception","norad_id":57172,"actual_start_utc":iso(utcnow()),"nominal_frequency_hz":437625000,"sstv_mode":"Test image","state":"email test; reception unchanged"},ROOT/"vendor/sstv/examples/m1.png")
+mail_tick(c)
+row=c.execute("SELECT state,last_error FROM messages WHERE key=?",(key,)).fetchone()
+print("Test delivery status:",row["state"])
+if row["state"]!="sent":print("Delivery not confirmed. Check account app-password settings; queued retries remain enabled.")
+else:print("Gmail accepted the test image email. Check your inbox/spam folder.")

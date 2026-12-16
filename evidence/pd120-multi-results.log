@@ -1,0 +1,1 @@
+PASS: two back-to-back PD120 images, no duplicate rescan, seconds 42.47 tests/artifacts/pd120-multi-233054

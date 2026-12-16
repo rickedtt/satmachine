@@ -1,0 +1,35 @@
+# REVIEW EXAMPLE ONLY — not the live station location.
+[station]
+latitude=0.0
+longitude=0.0
+elevation_m=0.0
+location_configured=false
+timezone="America/Chicago"
+radio_horizon_degrees=0.0
+[receiver]
+shared_stream=true
+continuous_norad_id=57172
+device_serial="REVIEW_NO_DEVICE"
+gain_mode="auto"
+gain_db=28.0
+ppm=0
+iq_sample_rate=240000
+audio_sample_rate=48000
+minimum_free_gib=2.0
+[archive]
+root="REVIEW_ARCHIVE_NOT_CONFIGURED"
+latest="REVIEW_LATEST_NOT_CONFIGURED"
+[[satellites]]
+name="UMKA-1"
+aliases=["UMKA 1","RS40S"]
+norad_id=57172
+frequency_hz=437625000
+modulation="NFM"
+sstv_mode="Robot 36"
+[[satellites]]
+name="ISS"
+aliases=["ARISS","ZARYA"]
+norad_id=25544
+frequency_hz=145800000
+modulation="NFM"
+sstv_mode="PD120"

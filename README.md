@@ -1,0 +1,38 @@
+# Satellite SSTV
+A receive-only SSTV ground-station controller and dark local dashboard for Linux,
+developed on an Omarchy/Arch Chromebox with an RTL-SDR and fixed antenna.
+
+**Private review snapshot — not a deployable release. Never transmit/PTT.**
+
+![Station dashboard](review/dashboard.png)
+
+## What is here
+- Continuous satellite Doppler tracking and full-pass original-audio recording.
+- Approval-based public event discovery, manual event entry, TLE refresh/fallback,
+  pass scheduling and recovery.
+- Separate ham-band and satellite presets, compact top menus, live spectrum,
+  globe/footprint/direction track, incoming-image previews and preserved images.
+- Existing decoder components covering 53 analog modes plus a separate DRM receiver.
+- Independent email outbox with retry handling and duplicate prevention.
+
+## Start the review
+Read [CLAUDE_REVIEW_PROMPT.md](CLAUDE_REVIEW_PROMPT.md), [START_HERE.md](START_HERE.md),
+[architecture](review/ARCHITECTURE.md), [TESTING.md](TESTING.md), and [OPERATIONS.md](OPERATIONS.md).
+
+This repository contains sanitized source/configuration examples and selected prior
+test evidence. It excludes live databases, credentials, recordings, received-image
+archives, browser state, toolchains and binary decoder bundles. Config examples are
+disabled; copy them only into an isolated scratch environment after reading TESTING.md.
+Never run bin/satstation from a review checkout: it retains the deployed absolute path.
+
+## Important limits
+File tests do not establish satellite field performance for every mode. Some event
+announcements omit times/timezones. JAMX01 identity/frequency and IO-86 fresh orbital
+data remain unresolved. AVT188/AVT125BW and KG-STV decoding are unsupported. A physical
+reboot was not tested. This is station-specific source, not a Linux distribution package.
+
+Third-party source licenses/notices are included. No first-party public-release license
+has been selected automatically; review licensing before making a public release.
+
+The original packaged snapshot's SHA256 is recorded in review/PACKAGE_PROVENANCE.md.
+Repository setup does not deploy changes or alter the operating station.

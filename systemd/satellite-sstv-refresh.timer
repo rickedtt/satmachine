@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh satellite orbital data every six hours
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=6h
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Hourly receive-only SSTV event discovery
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=1h
+Persistent=true
+RandomizedDelaySec=120
+[Install]
+WantedBy=timers.target

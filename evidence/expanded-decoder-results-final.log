@@ -1,0 +1,6 @@
+PASS PD50 automatic actual-mode routing, partial preview, complete dimensions/colors, dedup, original preserved tests/artifacts/expanded-decoders-235333/PD50
+PASS martin_m4 automatic actual-mode routing, partial preview, complete dimensions/colors, dedup, original preserved tests/artifacts/expanded-decoders-235333/martin_m4
+PASS martin_m3 automatic actual-mode routing, partial preview, complete dimensions/colors, dedup, original preserved tests/artifacts/expanded-decoders-235333/martin_m3
+PASS scottie_s3 automatic actual-mode routing, partial preview, complete dimensions/colors, dedup, original preserved tests/artifacts/expanded-decoders-235333/scottie_s3
+PASS scottie_s4 automatic actual-mode routing, partial preview, complete dimensions/colors, dedup, original preserved tests/artifacts/expanded-decoders-235333/scottie_s4
+PASS BW24 automatic actual-mode routing, partial preview, complete dimensions/colors, dedup, original preserved tests/artifacts/expanded-decoders-235333/BW24

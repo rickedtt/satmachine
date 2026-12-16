@@ -1,0 +1,20 @@
+.orbital refresh failed 57172 OSError usable cached orbit: True
+...orbital data updated 25544 2026-12-16T00:05:49.979872Z
+orbital refresh failed 40931 OSError usable cached orbit: False
+orbital data updated 57172 2026-12-16T00:05:49.985980Z
+orbital data updated 57180 2026-12-16T00:05:49.990800Z
+orbital data updated 57182 2026-12-16T00:05:49.995563Z
+orbital data updated 57189 2026-12-16T00:05:50.000393Z
+orbital data updated 57203 2026-12-16T00:05:50.005176Z
+orbital data updated 59112 2026-12-16T00:05:50.009983Z
+orbital data updated 67279 2026-12-16T00:05:50.014854Z
+orbital data updated 67284 2026-12-16T00:05:50.020442Z
+orbital data updated 67287 2026-12-16T00:05:50.025512Z
+orbital data updated 67290 2026-12-16T00:05:50.030635Z
+orbital data updated 67291 2026-12-16T00:05:50.035712Z
+Optional catalog targets remain disabled until fresh orbital data is available: [40931]
+.
+----------------------------------------------------------------------
+Ran 5 tests in 0.131s
+
+OK

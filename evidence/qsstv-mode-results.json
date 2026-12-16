@@ -1,0 +1,818 @@
+[
+  {
+    "mode": "M1",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "b9edb0d30844019ffa69c6f6deca832858219440ad38e14745313bb9c07231d1",
+    "seconds": 9.38
+  },
+  {
+    "mode": "M2",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "55fbb6f85b823e072a119eba59b9d63ef4a4850cbd25ab1e53484641b5ce9dce",
+    "seconds": 8.17
+  },
+  {
+    "mode": "S1",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "c676739fd53f370672586e0877d72e741156ff4cdcdb974667232efe01843345",
+    "seconds": 8.81
+  },
+  {
+    "mode": "S2",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "be3f9efac5a7eec3ca3652e48deeae7b50c12891869e7d09b4e22237ef7a4fd5",
+    "seconds": 8.33
+  },
+  {
+    "mode": "SDX",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "eb66135b13d9952339aad3f4cc6862c873bc6934f02b649efdad6070d623550c",
+    "seconds": 13.84
+  },
+  {
+    "mode": "SC2-60",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "c56934b9c7ce8b2cf91c5ea501d59de302f3d54096bb6a926c9c5ba32d5ef83d",
+    "seconds": 7.72
+  },
+  {
+    "mode": "SC2-120",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "5fde9d3f3587577c6be042386673e2f4864c49be8feffdcdf10f933138de8545",
+    "seconds": 9.32
+  },
+  {
+    "mode": "SC2-180",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "ed8a4342a6e0e5822138d28a9161b0bdc9ce0906b6632e4bea43e8ba0f424c3b",
+    "seconds": 9.88
+  },
+  {
+    "mode": "R24",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      160,
+      120
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "e6589e48693cb30d682573787d1270057c282e0255efa7aacf56fefbc7fc1f37",
+    "seconds": 7.5
+  },
+  {
+    "mode": "R36",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      240
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "d04d35e95687ded859406e1d5cc63dd097ef839c0463cf70f7824bf7e6814c0c",
+    "seconds": 8.32
+  },
+  {
+    "mode": "R72",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      240
+    ],
+    "color": [
+      254,
+      0,
+      1
+    ],
+    "synthetic_wav_sha256": "f76c44acfcd62983642f3a4a29c933418eb9058e9f99958aca711c5250faeb9a",
+    "seconds": 14.74
+  },
+  {
+    "mode": "P3",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      640,
+      496
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "2040cbe0bb1bac8b2ecfabfbb88cc1b24bcd6d4a87f9a4eb8c7840f398727250",
+    "seconds": 14.67
+  },
+  {
+    "mode": "P5",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      640,
+      496
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "cda05d415a264492fa58821b581b8defc99520f874396e293aa5299f80a54f96",
+    "seconds": 17.15
+  },
+  {
+    "mode": "P7",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      640,
+      496
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "3ac2b129e93c9682511e2118c8ab5844e8b55ea5676f9dadd204726db25b585c",
+    "seconds": 17.41
+  },
+  {
+    "mode": "BW8",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      160,
+      120
+    ],
+    "color": [
+      75,
+      75,
+      75
+    ],
+    "synthetic_wav_sha256": "9114fe1056e61e32a3cb6aaece6f7b9e39193dfd6c241a4640ebce13e3d0efe7",
+    "seconds": 6.8
+  },
+  {
+    "mode": "BW12",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      160,
+      120
+    ],
+    "color": [
+      75,
+      75,
+      75
+    ],
+    "synthetic_wav_sha256": "9ed6b381a9864e3aeda01f7fd9ff7aceeed9ae11d2f7a5e30b5a97bd218d05d7",
+    "seconds": 6.95
+  },
+  {
+    "mode": "PD50",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "57c98a079a9fad9e24fa11ec061c22be04b16f2d66f956533ff6df60831587eb",
+    "seconds": 7.32
+  },
+  {
+    "mode": "PD90",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "3627f3de25411a5c01a367d98cf0c12441a457026f6a5b4204b3946e3e12072b",
+    "seconds": 8.2
+  },
+  {
+    "mode": "PD120",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      640,
+      496
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "2481a1738e64e0c5fa672004dd8b5dbfd217ebe1e168e78db6a32dc49d836cd2",
+    "seconds": 9.03
+  },
+  {
+    "mode": "PD120W",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      768,
+      432
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "c9dd7327bfba3504b56e2b4a03801dffb140ce0e1789151a839c5d18b07abd89",
+    "seconds": 9.01
+  },
+  {
+    "mode": "PD160",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      512,
+      400
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "9c0a5a448140407711df9e75eb4e2691272af294c95e0951dfa515af8f2738ff",
+    "seconds": 9.49
+  },
+  {
+    "mode": "PD180",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      640,
+      496
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "c74493815e27b93e168f585e090f6300515cc5ab513e0d79ddca034b129676fd",
+    "seconds": 9.89
+  },
+  {
+    "mode": "PD240",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      640,
+      496
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "2479f53a372587e7a66a292fac7b0841f6b517a8e527a90e73f0d609db699bf7",
+    "seconds": 11.26
+  },
+  {
+    "mode": "PD290",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      800,
+      616
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "17d20e007de661db981a6a403806433a8995c5d766813fc8f01f97c779757b7c",
+    "seconds": 11.96
+  },
+  {
+    "mode": "MP73",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "c6baf652eb687353838c2a197570134fbbd73776f97af9338c8ffb4618de0c72",
+    "seconds": 7.72
+  },
+  {
+    "mode": "MP115",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "e2840461c5e104143dbbafbc012186be7a9dee19491bfe7936e79b89c7949b1d",
+    "seconds": 8.47
+  },
+  {
+    "mode": "MP140",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "b9eed5b85db6e37ebc3a86c5cca21cf0a6663776028a5af7ba2ecaf136caafa9",
+    "seconds": 9.21
+  },
+  {
+    "mode": "MP175",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "ae9214354ace5f6b080b217f9599a30095446b82331349ecd1de89af6b18aa3a",
+    "seconds": 9.45
+  },
+  {
+    "mode": "MR73",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "daa36740e8ca01ad98f85f93fabb27529a2256685ce17d9bef6e211544e2b160",
+    "seconds": 7.82
+  },
+  {
+    "mode": "MR90",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "4d744fc4699aaedbcb8e95135bc6335d0b4ba03e8e96a50e6ff032bc5169f80b",
+    "seconds": 8.14
+  },
+  {
+    "mode": "MR115",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "e8c32d17d59c3826f54cd24d554b9816a3a530b8434ca4c9d775179658f24f62",
+    "seconds": 8.73
+  },
+  {
+    "mode": "MR140",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "d54a512cec2ae61c7bef1f660d15b1c5cedeba22d121bb963e70614ff6d9b3fc",
+    "seconds": 8.92
+  },
+  {
+    "mode": "MR175",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "bc2919733f42e6df29cf5e682ad0ac8a5757e96bf9160b04bd823ab42452f53f",
+    "seconds": 9.79
+  },
+  {
+    "mode": "ML180",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      640,
+      496
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "f2f1571acd3279934b44ab82f100806a70ff02aff5d96e521b7a9326043ecec2",
+    "seconds": 12.23
+  },
+  {
+    "mode": "ML240",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      640,
+      496
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "6dda9648f322058445620c4fc485913da19495e737f393fb02e955e96ec37874",
+    "seconds": 13.1
+  },
+  {
+    "mode": "ML280",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      640,
+      496
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "c699517c0bc17f457e62bb96a994330868bcf03a2694cba26b1e1c98f58b0535",
+    "seconds": 15.96
+  },
+  {
+    "mode": "ML320",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      640,
+      496
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "958e561d156fc2bd9ec2aebe520c5e9a0f671c852b7b161d4c4e603afcdc64b0",
+    "seconds": 15.76
+  },
+  {
+    "mode": "JB60",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      640,
+      496
+    ],
+    "color": [
+      255,
+      1,
+      4
+    ],
+    "synthetic_wav_sha256": "35f5289fd5f83bf9c1fba09a66270172f00bfd0f51db5368edc9f8c147d2cf3a",
+    "seconds": 8.39
+  },
+  {
+    "mode": "FAX480",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      512,
+      500
+    ],
+    "color": [
+      88,
+      88,
+      88
+    ],
+    "synthetic_wav_sha256": "afef55127349488dd0bd098a7298e65782aa2d2212221b1a9a0969290ec67c33",
+    "seconds": 9.33
+  },
+  {
+    "mode": "AVT24",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      128,
+      120
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "23214a56366475ca2ff462dd8b755565e0c9a4f13840d37855271a0d6ac5611d",
+    "seconds": 6.98
+  },
+  {
+    "mode": "AVT90",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      240
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "5880c4e54efdb7e957d769d5927d99a3b92ec743accf520ea0f339975f97e2d8",
+    "seconds": 8.19
+  },
+  {
+    "mode": "AVT94",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      200
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "dd6f3913f3017e4dbfa01e3e4747f887bd45eacf8aeb8655037858d6d3009b20",
+    "seconds": 8.1
+  },
+  {
+    "mode": "MP73-N",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "5a89a2dd33b264f0dbe984c9dc49c49b7a3a877dc2575e06945ac6dd3f701476",
+    "seconds": 7.96
+  },
+  {
+    "mode": "MP110-N",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "41f34fab0e6c8224532abdbd4bcfbe8a392249a5fb4a228e56e98a6d20568ddb",
+    "seconds": 8.38
+  },
+  {
+    "mode": "MP140-N",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      254,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "61081568cc4981b0d4330e4a2b658543fb5c29cb89801d9881b08b03962f427a",
+    "seconds": 9.09
+  },
+  {
+    "mode": "MC110-N",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "06c748b572a6f9da8aac99328b5af55cb7ddaa91cdce96b102554623feb8cf8b",
+    "seconds": 8.46
+  },
+  {
+    "mode": "MC140-N",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "45b74deddc5334d5f8a50f853574e1a295be3e715b2993365b2170e5f247d418",
+    "seconds": 9.11
+  },
+  {
+    "mode": "MC180-N",
+    "ok": true,
+    "exit": 0,
+    "images": 1,
+    "dimensions": [
+      320,
+      256
+    ],
+    "color": [
+      255,
+      0,
+      0
+    ],
+    "synthetic_wav_sha256": "a4ee9d4cf2295048ff5a533094558731a759017d7df44d568e9d9a187d2321da",
+    "seconds": 9.87
+  }
+]

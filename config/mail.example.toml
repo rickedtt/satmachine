@@ -1,0 +1,7 @@
+# Disabled review template. No production SMTP settings or credential supplied.
+enabled=false
+sender="operator@example.invalid"
+recipient="operator@example.invalid"
+host="smtp.gmail.com"
+port=465
+password_file="REVIEW_NO_CREDENTIAL"

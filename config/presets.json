@@ -1,0 +1,700 @@
+{
+  "checked_utc": "2026-12-15T23:40:00Z",
+  "satellites": [
+    {
+      "name": "UMKA-1",
+      "norad_id": 57172,
+      "frequency_hz": 437625000,
+      "sstv_mode": "Robot 36",
+      "aliases": [
+        "UMKA 1",
+        "RS40S",
+        "UmKA-1"
+      ],
+      "notes": "Event dependent; existing approved December schedule retained",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "ISS",
+      "norad_id": 25544,
+      "frequency_hz": 145800000,
+      "sstv_mode": "PD120",
+      "aliases": [
+        "ARISS",
+        "ZARYA",
+        "International Space Station"
+      ],
+      "notes": "Classic ARISS downlink; event announcements may specify a different downlink",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "GALAPAGOS-UTE-SWSU",
+      "norad_id": 67279,
+      "frequency_hz": 437050000,
+      "sstv_mode": "Robot 36",
+      "aliases": [
+        "HC1PX"
+      ],
+      "notes": "Event-capable; activity depends on announcements",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "IO-86 / LAPAN-A2",
+      "norad_id": 40931,
+      "frequency_hz": 435880000,
+      "sstv_mode": "PD50",
+      "aliases": [
+        "IO-86",
+        "LAPAN-A2",
+        "YB0X"
+      ],
+      "notes": "Low-inclination orbit; may have no visible passes from this station",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "SAKHACUBE-CHOLBON",
+      "norad_id": 67290,
+      "frequency_hz": 437350000,
+      "sstv_mode": "Robot 36",
+      "aliases": [
+        "RS18S",
+        "SAKHA-CUBE",
+        "CHOLBON"
+      ],
+      "notes": "Event-capable; activity depends on announcements",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "UTMN-2",
+      "norad_id": 57203,
+      "frequency_hz": 436125000,
+      "sstv_mode": "Robot 36",
+      "aliases": [
+        "UTMN2",
+        "RS27S"
+      ],
+      "notes": "Event-capable; activity depends on announcements",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "VIZARD-METEO",
+      "norad_id": 57189,
+      "frequency_hz": 437825000,
+      "sstv_mode": "Robot 36",
+      "aliases": [
+        "VIZARD-meteo",
+        "RS38S"
+      ],
+      "notes": "Event-capable; activity depends on announcements",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "MONITOR-4",
+      "norad_id": 57182,
+      "frequency_hz": 436080000,
+      "sstv_mode": "Robot 36",
+      "aliases": [
+        "Monitor-4",
+        "RS57S"
+      ],
+      "notes": "Event-capable; activity depends on announcements",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "MONITOR-3",
+      "norad_id": 57180,
+      "frequency_hz": 435290000,
+      "sstv_mode": "Robot 36",
+      "aliases": [
+        "Monitor-3",
+        "RS58S"
+      ],
+      "notes": "Event-capable; activity depends on announcements",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "LOBACHEVSKY",
+      "norad_id": 67284,
+      "frequency_hz": 436320000,
+      "sstv_mode": "Auto",
+      "aliases": [
+        "Lobachevsky",
+        "RS83S"
+      ],
+      "notes": "SSTV and SSDV payloads; this station uses analog SSTV decoding",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "LUCA-1",
+      "norad_id": 67287,
+      "frequency_hz": 437180000,
+      "sstv_mode": "Robot 36",
+      "aliases": [
+        "Luca",
+        "LUCA",
+        "Luča",
+        "RS90S"
+      ],
+      "notes": "SSTV and SSDV payloads; this station uses analog SSTV decoding",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "QMR-KWT-2",
+      "norad_id": 67291,
+      "frequency_hz": 436950000,
+      "sstv_mode": "Robot 36",
+      "aliases": [
+        "QMR-KWT 2",
+        "RS95S"
+      ],
+      "notes": "Event-capable; activity depends on announcements",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "SONATE-2",
+      "norad_id": 59112,
+      "frequency_hz": 145880000,
+      "sstv_mode": "Martin 1",
+      "aliases": [
+        "DP0SNX"
+      ],
+      "notes": "Operator publishes SSTV activation schedules; FM downlink",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "SSTV-capable / event dependent",
+      "tracking_allowed": true
+    },
+    {
+      "name": "JAMX01",
+      "norad_id": null,
+      "frequency_hz": 435075000,
+      "sstv_mode": "Robot 36",
+      "aliases": [
+        "BJ1BJA"
+      ],
+      "notes": "IARU coordinates SSTV at 435.075 MHz; AMSAT lists 435.175 MHz. Orbital identity unconfirmed; tracking disabled",
+      "modulation": "NFM",
+      "source_url": "https://www.amsat.org/image-transmitting-satellites/",
+      "status": "Unconfirmed orbit / conflicting frequency",
+      "tracking_allowed": false
+    }
+  ],
+  "terrestrial": [
+    {
+      "id": "ham-0",
+      "name": "160 m",
+      "band": "160 m",
+      "frequency_hz": 1890000,
+      "modulation": "LSB",
+      "mode": "Auto",
+      "notes": "Regional calling",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-1",
+      "name": "160 m",
+      "band": "160 m",
+      "frequency_hz": 1924000,
+      "modulation": "LSB",
+      "mode": "Auto",
+      "notes": "Regional activity",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-2",
+      "name": "80 m",
+      "band": "80 m",
+      "frequency_hz": 3730000,
+      "modulation": "LSB",
+      "mode": "Auto",
+      "notes": "Region 1",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-3",
+      "name": "80 m",
+      "band": "80 m",
+      "frequency_hz": 3735000,
+      "modulation": "LSB",
+      "mode": "Auto",
+      "notes": "Region 1 image centre",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-4",
+      "name": "80 m",
+      "band": "80 m",
+      "frequency_hz": 3845000,
+      "modulation": "LSB",
+      "mode": "Auto",
+      "notes": "US/Canada · ARRL",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-5",
+      "name": "40 m",
+      "band": "40 m",
+      "frequency_hz": 7165000,
+      "modulation": "LSB",
+      "mode": "Auto",
+      "notes": "Region 1",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-6",
+      "name": "40 m",
+      "band": "40 m",
+      "frequency_hz": 7170000,
+      "modulation": "LSB",
+      "mode": "Auto",
+      "notes": "Region 1 activity",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-7",
+      "name": "40 m",
+      "band": "40 m",
+      "frequency_hz": 7171000,
+      "modulation": "LSB",
+      "mode": "Auto",
+      "notes": "US/Canada · ARRL",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-8",
+      "name": "30 m",
+      "band": "30 m",
+      "frequency_hz": 10132000,
+      "modulation": "USB",
+      "mode": "MP73-N",
+      "notes": "Narrowband",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-9",
+      "name": "30 m",
+      "band": "30 m",
+      "frequency_hz": 10144000,
+      "modulation": "USB",
+      "mode": "MP73-N",
+      "notes": "Regional narrowband",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-10",
+      "name": "20 m",
+      "band": "20 m",
+      "frequency_hz": 14227000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Analog activity",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-11",
+      "name": "20 m",
+      "band": "20 m",
+      "frequency_hz": 14230000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Worldwide / ARRL",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-12",
+      "name": "20 m",
+      "band": "20 m",
+      "frequency_hz": 14240000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Regional activity",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-13",
+      "name": "17 m",
+      "band": "17 m",
+      "frequency_hz": 18117000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Regional activity",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-14",
+      "name": "15 m",
+      "band": "15 m",
+      "frequency_hz": 21340000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Worldwide / ARRL",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-15",
+      "name": "12 m",
+      "band": "12 m",
+      "frequency_hz": 24927000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Regional activity",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-16",
+      "name": "12 m",
+      "band": "12 m",
+      "frequency_hz": 24940000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Regional activity",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-17",
+      "name": "10 m",
+      "band": "10 m",
+      "frequency_hz": 28677000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Region 1",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-18",
+      "name": "10 m",
+      "band": "10 m",
+      "frequency_hz": 28680000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Worldwide / ARRL",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-19",
+      "name": "6 m",
+      "band": "6 m",
+      "frequency_hz": 50510000,
+      "modulation": "NFM",
+      "mode": "Auto",
+      "notes": "Regional FM/AFSK",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-20",
+      "name": "6 m",
+      "band": "6 m",
+      "frequency_hz": 50680000,
+      "modulation": "NFM",
+      "mode": "Auto",
+      "notes": "Regional FM calling",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-21",
+      "name": "6 m",
+      "band": "6 m",
+      "frequency_hz": 50950000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Regional SSB calling",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-22",
+      "name": "2 m",
+      "band": "2 m",
+      "frequency_hz": 144500000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Region 1 image centre",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-23",
+      "name": "70 cm",
+      "band": "70 cm",
+      "frequency_hz": 430950000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Regional SSB",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-24",
+      "name": "70 cm",
+      "band": "70 cm",
+      "frequency_hz": 432500000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "UK activity centre",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-25",
+      "name": "70 cm",
+      "band": "70 cm",
+      "frequency_hz": 433400000,
+      "modulation": "NFM",
+      "mode": "Auto",
+      "notes": "Region 1 FM/AFSK",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-26",
+      "name": "23 cm",
+      "band": "23 cm",
+      "frequency_hz": 1296500000,
+      "modulation": "USB",
+      "mode": "Auto",
+      "notes": "Region 1 image centre",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-27",
+      "name": "80 m",
+      "band": "80 m",
+      "frequency_hz": 3733000,
+      "modulation": "LSB",
+      "mode": "DRM",
+      "notes": "Regional digital SSTV",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-28",
+      "name": "40 m",
+      "band": "40 m",
+      "frequency_hz": 7058000,
+      "modulation": "LSB",
+      "mode": "DRM",
+      "notes": "Regional digital SSTV",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-29",
+      "name": "20 m",
+      "band": "20 m",
+      "frequency_hz": 14233000,
+      "modulation": "USB",
+      "mode": "DRM",
+      "notes": "Digital SSTV / EasyPal",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-30",
+      "name": "15 m",
+      "band": "15 m",
+      "frequency_hz": 21337000,
+      "modulation": "USB",
+      "mode": "DRM",
+      "notes": "Regional digital SSTV",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    },
+    {
+      "id": "ham-31",
+      "name": "20 m",
+      "band": "20 m",
+      "frequency_hz": 14111000,
+      "modulation": "USB",
+      "mode": "KG-STV",
+      "notes": "KG-STV (decoder unavailable)",
+      "kind": "terrestrial",
+      "source_urls": [
+        "https://www.arrl.org/band-plan",
+        "https://www.pa8s.nl/knowledge-base/frequencies-for-sstv",
+        "https://www.slowscantv.com/information/sstv-frequencies.php"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,835 @@
+# Intentional deviations from slowrx
+
+Translating slowrx 1:1 in Rust isn't always the right call — a few
+behaviors are deliberately different. This file lists every deviation
+we know about, why we chose it, and the conditions under which we'd
+revisit. Future audits should consult this list before flagging any
+of these as "missing".
+
+For the parity audit reports themselves, see
+[`docs/audits/`](https://github.com/jasonherald/slowrx.rs/tree/main/docs/audits).
+
+---
+
+## VIS stop-bit boundary: precise vs. ±20 ms slop
+
+**Files:** `src/vis.rs::take_residual_buffer` ↔ slowrx `vis.c:168-170`.
+**Tracking issue:** [#39](https://github.com/jasonherald/slowrx.rs/issues/39).
+
+### What slowrx does
+
+After the VIS stop bit, slowrx unconditionally skips a fixed 20 ms
+(`readPcm(20e-3 * 44100)`) regardless of which `i` (phase-offset slot
+in the 9-iteration loop) matched. The actual stop-bit end can be
+0–20 ms before that point depending on `i`.
+
+### What we do
+
+`vis.rs` computes the **exact `i`-aware stop-bit end** as
+`stop_end_abs = (hops_completed + i) * HOP_SAMPLES`. The residual buffer
+begins precisely there.
+
+### Why we deviated
+
+For real radio capture, slowrx's slop is fine — the receiver re-locks
+on the post-burst SYNC pulse. But during Phase 1 (VIS rewrite, before
+Phase 2's FindSync existed) the synthetic round-trip needed exact
+alignment to test pixel decode without the line-zero find absorbing
+the misalignment. Computing the exact boundary keeps per-pixel image
+alignment tight without depending on FindSync to clean up.
+
+After Phase 2 landed, FindSync's Skip computation absorbs ±175 ms of
+misalignment via convolution — so technically we *could* relax to
+slowrx's slop. But there's no functional reason to: the exact-boundary
+code is simpler and more predictable, and we'd lose nothing by keeping
+it.
+
+### When to revisit
+
+If we ever observe a real-radio capture where the exact-boundary
+computation is *worse* than slowrx's slop (e.g., burst timing where
+slowrx's slop happens to land on a SYNC edge that helps Skip lock
+faster). Has not happened in the Dec-2017 ARISS validation set.
+
+---
+
+## FindSync 90° slant deadband
+
+**Files:** `src/sync.rs::find_sync` ↔ slowrx `sync.c:79`.
+**Tracking issue:** [#42](https://github.com/jasonherald/slowrx.rs/issues/42).
+
+### What slowrx does
+
+slowrx applies a Hough-derived rate correction unconditionally, even
+when the detected slant is already ~90° (i.e., no slant). The
+correction term `tan(90 - slant_angle) / line_width * Rate` is small
+near 90° but non-zero, so a clean image still gets a tiny rate nudge
+each call.
+
+### What we do
+
+We apply a 0.5° deadband around 90° — if `|slant - 90| <= 0.5°`, no
+correction is applied.
+
+### Why we deviated
+
+slowrx's "harmless" tiny correction compounds over multiple `find_sync`
+calls, eventually producing visible drift on long images. The deadband
+gives us a stable "lock" state that's a strict improvement.
+
+### When to revisit
+
+If a future test reveals a case where the 0.5° deadband prevents
+necessary corrections (extremely tilted slant near the lock window).
+Not observed.
+
+---
+
+## VIS retry behavior on parity failure
+
+**Files:** `src/vis.rs::match_vis_pattern` ↔ slowrx `vis.c:140-160`.
+**Tracking issue:** Documented inline (round-2 audit Finding 5).
+
+### What slowrx does
+
+slowrx terminates the (i, j) alignment loop on the first `(i, j)` whose
+bits decode without a parity error. If a tone-classification mistake at
+one `(i, j)` yields a parity-failing code, slowrx aborts the whole
+detection and waits for the next 10 ms hop to retry.
+
+### What we do
+
+We exhaust all 9 `(i, j)` candidates before giving up. If a later
+`(i, j)` decodes a parity-passing code, we accept it.
+
+### Why we deviated
+
+More recovery on borderline real-radio bursts. slowrx's early-exit is
+mostly an artifact of its `HedrShift`-set-before-parity-check pattern;
+the strict "first parity-passing match wins" semantics aren't
+load-bearing.
+
+### When to revisit
+
+If a real burst gives Rust a *different* valid VIS code than slowrx
+(borderline tones that pass parity at multiple `(i, j)`). Not observed.
+
+---
+
+## VIS: keep-searching for a known code; surface clean unknown bursts
+
+### What slowrx does
+
+`vis.c`'s pattern matcher tries all 9 `(i, j)` alignments. For each alignment
+that passes parity it does `VISmap[VIS]` — and if the code is unknown it
+`printf`s `"Unknown VIS %d"`, leaves `gotvis = false`, and keeps trying the
+remaining alignments. Only a *known* code stops the search (`gotvis = true`).
+If no alignment yields a known code, `GetVIS()` returns `0` and `Listen()`'s
+`do { ... } while (Mode == 0)` loop re-detects from the audio stream.
+
+### What we do
+
+`match_vis_pattern` takes an `is_known` predicate (`|c| modespec::lookup(c).is_some()`)
+and mirrors slowrx: it tries all 9 alignments and returns the **first known**
+code. If no alignment is known but at least one parity-passing alignment maps
+to an **unknown** code, it returns the first such code as a fallback. The
+decoder then emits `SstvEvent::UnknownVis { code, hedr_shift_hz, sample_offset }`
+(our equivalent of slowrx's `printf`), reseeds the VIS detector on the
+post-stop-bit residue (the `#40` re-anchor contract), and stays in
+`AwaitingVis` — the same "try again" loop as slowrx.
+
+### Why we deviated
+
+slowrx's `printf` is a console side effect with no programmatic surface; a
+library decoder should let callers observe "a burst arrived but I can't decode
+it" (stream monitors, diagnostics). Returning the unknown code as a fallback
+from `match_vis_pattern` (rather than `None`, which slowrx effectively does) is
+what makes that event possible. The keep-searching-for-a-known-code behavior
+otherwise matches slowrx's (modulo the separate `HedrShift != 0` early-exit
+quirk documented above, which we also deliberately diverge from).
+
+### When to revisit
+
+If a currently-unimplemented mode gains a `ModeSpec`, it becomes "known"
+automatically (the predicate is `lookup(...).is_some()`), and bursts for it
+stop surfacing as `UnknownVis` and start decoding. Nothing else to change —
+that is how R12BW (with its inverted parity bit) became decodable in #117.
+
+---
+
+## Lost-VIS fallback mode (opt-in; no slowrx counterpart)
+
+### What slowrx does
+
+`GetVIS()` only ever matches the trailing 450 ms of a header (the end of the
+second leader, the start bit, the 8 bits and the stop bit). If any of that is
+unreadable, no VIS is found and `Listen()` keeps waiting — the image that
+follows is never decoded, however clean it is.
+
+### What we do
+
+By default, exactly the same. When the caller opts in with
+`SstvDecoder::set_fallback_mode(Some(mode))`, the VIS detector also tracks
+*leader runs*: hops within ±25 Hz of a 1900 Hz (±150 Hz) leader, tolerating up
+to 2 off-tone hops in a row (noise, or the 10 ms break). A run of 350–750 ms
+with ≥ 70 % on-tone hops looks like the two leaders of a VIS header. If the
+real VIS has not decoded 60 ms after the image would have started, the
+decoder assumes the fallback mode, emits `SstvEvent::VisFallback`, and decodes
+the image from the start implied by the header timing: the break hop
++ 615 ms when the 10 ms break was seen, otherwise the run's first hop
++ 920 ms. `find_sync` then corrects the residual alignment as usual. While a
+fallback is armed the detector keeps the audio from the expected image start,
+so nothing is lost if it fires. A decodable VIS always wins.
+
+### Why we deviated
+
+A fade over just the ~0.3 s of VIS bits costs the whole image. On a
+2026-10-06 ISS ARISS pass a ~0.5 s fade did exactly that: both leader starts
+and the break came through, the bits did not, and a clean 37 s Robot 36 image
+(~17 dB) was lost. With the fallback set to Robot 36 the same recording
+decodes ("European Astronaut Sophie Adenot supports ARISS"). Replaying eight
+other passes from that event and the 12 ARISS Fram2 reference recordings with
+the fallback on gives pixel-identical images and no fallback events.
+Opt-in keeps the default behaviour faithful to slowrx; a wrong fallback mode
+would decode a garbled image rather than nothing, so the caller chooses
+(typically the mode the station last used).
+
+### When to revisit
+
+If transmitters start sending headers with a single leader (the detector
+needs ≥ 350 ms of leader to be confident it saw a header). The sync-rhythm
+start below covers headers lost entirely, but this fallback still matters:
+it starts the image at its first line about 60 ms in, without waiting
+~2 s for the pulses, and it measures the radio's mistuning on the leader.
+
+---
+
+## Image start from the line-sync rhythm; forced mode (opt-in; no slowrx counterpart)
+
+### What slowrx does
+
+An image starts only at a decoded VIS. With no header, or with the receiver
+joining mid-transmission, nothing is decoded. The mode always comes from
+the VIS code.
+
+### What we do
+
+By default, exactly the same. With a fallback mode
+(`SstvDecoder::set_fallback_mode`) or a forced mode (`set_forced_mode`)
+set, a second detector runs alongside the VIS detector while the decoder
+waits for an image. It probes the 1200 Hz sync band with the same probe
+`find_sync` uses, and every ~23 ms it folds the latest window, at least
+8 lines and 2 s long, at that mode's line period. It scores the window
+with the sync-quality measure. After three consecutive scores ≥ 0.6, it finds
+the first line in the window whose pulse is present and backs off to where
+that line starts as the decoder lays lines out: 0 for line-start pulses, and
+`line / 2 − skip correction` for Scottie's mid-line pulse. It then starts
+decoding two pulse widths earlier, emitting `SstvEvent::SyncStart`.
+`find_sync` aligns the rest exactly as after a VIS. There is no header,
+so no mistuning is measured (0 Hz shift).
+
+Robot 24/36 pick `Cr` or `Cb` by row parity, so a start on an odd line
+would swap the chroma for the whole image. The detector votes the standard
+even/odd separator tone (1500 Hz before `Cr`, 2300 Hz before `Cb`) over the
+window and backs off one more line when the first line is odd.
+
+A forced mode makes the decoder ignore VIS mode bits. Headers still mark
+image starts (`VisDetected` reports the forced mode), and a header with an
+unknown code is decoded instead of reported as `UnknownVis`.
+
+### Why we deviated
+
+The lost-VIS fallback needs the header's leaders; a fade over the whole
+header, or AOS mid-transmission, still lost the image (#115). Replaying 13
+2026-10 ISS passes, over 2 hours of audio, with the fallback set to Robot 36
+recovered three images the decoder used to miss. One is a complete,
+legible slide whose header never came through, on the ~158 s transmission
+cadence between two headers. The other two are mid-image joins, legible
+after the join and with the colours right.
+
+It made no false starts in noise, including two passes with no SSTV at
+all. Every header-started image was pixel-identical, apart from one VIS
+caught 3 ms earlier because the detector re-anchored after a recovered
+image. All 12 ARISS Fram2 slides are pixel-identical. A forced mode answers
+issue #113: a known mode for recordings whose headers are damaged or
+misread.
+
+### When to revisit
+
+If a non-SSTV signal with periodic 1200 Hz clicks at a mode's line period
+shows up: a start then needs ~2 s of consistent pulses, which noise has
+never produced. Or if mistuned signals need decoding without a header: the
+sync probe assumes the nominal 1200 Hz.
+
+---
+
+## Image sync-quality score (additive; no slowrx counterpart)
+
+### What slowrx does
+
+Once a VIS is accepted, slowrx decodes the following image-length of
+audio no matter what it contains. A VIS whose transmission then fades or
+ends, or a VIS matched by chance in noise, still produces a full-size
+"image", which is just noise.
+
+### What we do
+
+Decoding is unchanged. `find_sync` additionally scores how clearly the
+mode's sync pulses lined up across the image, from its column accumulator
+`x_acc`: (best pulse-wide window mean − median) ÷ radio lines (half the
+image rows for PD), clamped to `[0, 1]`.
+`SstvEvent::ImageComplete` carries the score as `sync_quality: SyncQuality`,
+and `SyncQuality::looks_like_noise()` flags scores below `NOISE_THRESHOLD`
+(0.2). `slowrx-cli --drop-noise` skips writing those images.
+
+### Why we deviated
+
+Junk images were showing up on about a third of weak ISS passes, and users
+were deleting them by hand (#116). On nine 2026-10 passes, legible images
+scored 0.43–0.95 and the three junk images 0.03–0.10. The 12 ARISS Fram2
+slides all score ~0.955, and every synthetic round-trip mode scores well
+above the threshold. Emitting the score rather than dropping images keeps
+the decoder's output complete; callers decide what to keep.
+
+### When to revisit
+
+If a mode or signal condition shows real images scoring near 0.2. The
+threshold is a constant, and the score is exposed for callers who want
+their own cut-off.
+
+---
+
+## Synthetic round-trip max_diff tolerance
+
+**Files:** `tests/roundtrip.rs`.
+**Context:** Phase 7 (PR #60).
+
+### What changed
+
+Round-trip test originally asserted `max_diff <= 25` (and `mean < 5`).
+With Phase 3 deferrals (#44 SNR-adaptive Hann, #45 channel-mask drop)
+engaged, isolated synthetic boundary pixels hit `max_diff = 234–255`.
+The `max_diff` check was dropped; only `mean < 5.0` remains.
+
+### Why
+
+The synthetic encoder produces instant frequency-step transitions at
+pixel boundaries. Real radio's FM-modulator slewing softens these.
+slowrx's behavior (which our deferral engagement matches) is correct
+on real radio — verified visually against the Dec-2017 ARISS captures
+— but the synthetic "instant step" inputs trip the SNR-adaptive
+selector + boundary FFT in ways the slewed real-audio doesn't.
+
+Mean diff stays excellent across the PD family (1.5–1.9 on PD120/PD180,
+similarly low on PD240) — the decoder is mostly fine; the `max` is
+dominated by a handful of boundary pixels per image.
+
+### When to revisit
+
+Either:
+1. Upgrade the synthetic encoder to model FM slewing (tunable risetime
+   between adjacent pixel frequencies). Then `max_diff` becomes
+   meaningful again.
+2. Add a real-audio cross-validation suite (gitignored fixtures already
+   exist in `docs/wav_files/`; the `slowrx-cli` binary covers ad-hoc
+   smokes).
+
+---
+
+## Pixel-time offset: as slowrx since #71 (resolved)
+
+**Files:** `src/demod.rs::pixel_centre_offset` / `decode_one_channel_into`
+↔ slowrx `video.c:140-142` (PD) and `:196-198` (every other mode).
+
+### What slowrx does
+
+PD pixels are sampled at `(x + 0.5) * PixelTime` from the channel start
+(`video.c:140-142`). Every other mode samples at
+`(x - 0.5) / Width * ChanLen` (`video.c:196-198`), which is `(x - 0.5)` pixel
+times, or `(x - 0.5) * 2 * PixelTime` for Robot 24/36 luminance.
+
+### What we do
+
+The same, since the #71 work. Earlier releases used the PD form `(x + 0.5)`
+for every mode, one pixel time later than slowrx outside PD. That was
+documented here as a deviation, with the trigger to revisit "if the Fram2
+comparison shows a measurable horizontal shift". The numerical comparison
+(#119) did show one: every slide aligned best 2–3 px from the reference.
+`pixel_centre_offset` now picks slowrx's offset per channel layout, for
+every mode, including the Robot 24 / 12 / 8 B/W modes (#117).
+
+### Effect
+
+This is a pure one-pixel translation of non-PD images. The aligned Fram2
+error is unchanged (8.375), and only the best shift moves from −3 to −2 px.
+The boundary effect moves with it. Under `(x + 0.5)` the last column's
+window straddled the end of the channel: on synthetic round-trips column
+319 averaged 29–51 levels of error in every Robot mode. Now, as in slowrx,
+the first column's window starts half a pixel before the channel. The
+synthetic round-trips stay within their tolerance.
+
+---
+
+## Analytic-signal pixel demod (opt-in; no slowrx counterpart)
+
+**Files:** `src/demod.rs` (`ChannelDemod::hilbert_into`, `pixel_freq_iq`),
+`SstvDecoder::set_analytic_demod`.
+**Issue:** [#71](https://github.com/jasonherald/slowrx.rs/issues/71).
+
+### What slowrx does
+
+slowrx estimates each pixel's frequency from a Hann-windowed FFT of the
+*real* audio (`video.c:369-398`). On a clean signal the SNR-adaptive
+selector picks the shortest window: 48 samples at 44.1 kHz, or 12 at our
+11025 Hz, about 1.1 ms. That holds under two cycles of a 1500 Hz tone.
+
+### The problem it causes
+
+A real signal's spectrum carries a mirror at −f. With so few cycles in the
+window, the mirror's skirt pulls the +f peak by an amount that depends on
+the tone's *phase* in the window. As the window slides from pixel to pixel
+the phase rotates, so the bias becomes a periodic pattern: the fine diagonal
+cross-hatch on real Robot 36 decodes, strongest in dark (1500 Hz) areas.
+That is the long-standing "faint vertical squiggles" (#71). On a steady
+1500 Hz tone the 12-sample estimate swings 37 Hz (about 12 luminance levels)
+over 16 one-sample shifts. The physics depends on cycles per window, not on
+sample rate, so slowrx should show the same pattern.
+
+### What we do
+
+By default, exactly what slowrx does. With
+`SstvDecoder::set_analytic_demod(true)` (CLI `--analytic-demod`), each
+channel sweep is Hilbert-transformed once (one zero-padded FFT round trip),
+and the pixel FFT windows the complex analytic signal
+`audio + j·Hilbert(audio)`, which has no mirror. Windows, thresholds, peak
+search and interpolation are unchanged.
+
+### Evidence
+
++ **Steady 1500 Hz tone:** the 16-shift swing drops from 37 Hz to 1 Hz
+  (`demod::tests::analytic_estimate_does_not_swing_with_the_tone_phase`).
++ **ARISS Fram2:** mean absolute error against the reference JPGs drops
+  from 8.375 to 6.864 (−18%). Every slide improves; see
+  `tests/ariss_fram2_baseline{,_analytic}.tsv`.
++ **By eye:** the cross-hatch in dark areas is gone, and text and edges are
+  as sharp as before. Lengthening the window also removes the texture, and
+  the 24-sample window scores 5.03 against the references, but it visibly
+  blurs text. That's a closer match to the softer reference decoder, not a
+  more faithful decode.
++ **Synthetic round-trips:** exact either way.
+
+### Why it's opt-in
+
+The port follows slowrx by default. This is a change to slowrx's demod
+algorithm, so library users choose it. rtl-sdr turns it on.
+
+---
+
+## SNR-adaptive window: as slowrx since #130 (resolved)
+
+**Files:** `src/demod.rs::window_idx_for_snr` / `pixel_window` ↔ slowrx
+`video.c:354-367`.
+**Tracking issues:** [#71](https://github.com/jasonherald/slowrx.rs/issues/71),
+[#130](https://github.com/jasonherald/slowrx.rs/issues/130).
+
+### What slowrx does
+
+slowrx picks each pixel FFT's Hann window from the current SNR estimate
+by pure thresholds (`video.c:354-367`), with Scottie DX one step longer:
+
+```c
+if      (!Adaptive)  WinIdx = 0;
+else if (SNR >=  20) WinIdx = 0;
+else if (SNR >=  10) WinIdx = 1;
+else if (SNR >=   9) WinIdx = 2;
+else if (SNR >=   3) WinIdx = 3;
+else if (SNR >=  -5) WinIdx = 4;
+else if (SNR >= -10) WinIdx = 5;
+else                 WinIdx = 6;
+```
+
+The SNR itself is sticky across the whole image and re-estimated every
+256 samples at 44.1 kHz (`video.c:302-343`).
+
+### What we do
+
+The same, since #130. Releases 0.3.2 to 0.8.0 added a 1 dB hysteresis
+band at each threshold (`window_idx_for_snr_with_hysteresis`): the window
+moved one band per FFT from the one the previous FFT used, and only once
+the SNR was 0.5 dB past the threshold. It was meant to stop the faint
+vertical "squiggles" in the Fram2 decodes, on the theory that the window
+flip-flopped while the SNR hovered near a threshold. #71 later traced the
+squiggles to the real signal's negative-frequency mirror instead (see the
+analytic-demod entry above). That was this entry's own first trigger to
+revisit: the hysteresis wasn't the root cause.
+
+Audit A4 (#130) asked a related question. slowrx keeps the SNR and window
+index across the whole image, while each channel sweep here starts cold.
+The cold SNR never reaches a pixel: the sweep starts half an FFT (512
+samples) before pixel 0 and re-estimates the SNR within 64 samples. Only
+the hysteresis carried state from one FFT to the next, and it restarted at
+the longest window in every channel. Carrying it across the image instead
+changed no Fram2 pixel and 0.18% of the pixels on 13 ISS passes. Either
+way, the window used for output pixels differed from slowrx's on 3.4% of
+FFTs, and that gap was the hysteresis itself.
+
+### Effect
+
+Removing the hysteresis lowers the Fram2 error on all 12 slides with both
+demods: the mean goes from 8.375 to 8.361 with the real-signal demod and
+from 6.864 to 6.851 with the analytic one (#119). On 13 ISS passes with
+the analytic demod, image starts and sync quality are unchanged and about
+13% of pixels change. There is no banding, and impulse speckle (pixels
+more than 60 levels from their 3×3 median) drops 0.3%, with fewer in 16
+of 21 images. The window choice now has no state, so the per-channel cold
+start doesn't matter.
+
+---
+
+## FFT frequency resolution exceeds slowrx C by 4×
+
+**Files:** `src/snr.rs::FFT_LEN`, `src/mode_pd.rs::FFT_LEN` ↔ slowrx `video.c::FFTLen`.
+**Tracking issue:** [#71](https://github.com/jasonherald/slowrx.rs/issues/71) (squiggle context).
+**Shipped in:** 0.3.3.
+
+### What slowrx does
+
+slowrx C uses `FFTLen = 1024` at `44_100` Hz, giving
+`44100 / 1024 ≈ 43.07` Hz/bin frequency resolution for the per-pixel
+demod and SNR estimator (`video.c:303-340, 369-395`).
+
+### What we do
+
+We use `FFT_LEN = 1024` at [`crate::resample::WORKING_SAMPLE_RATE_HZ`]
+= `11_025` Hz, giving `11025 / 1024 ≈ 10.77` Hz/bin —
+**4× finer than slowrx C**.
+
+The bump produces two coupled DSP changes:
+
+1. **Per-pixel demod (`mode_pd::PdDemod::pixel_freq`)**: 4× finer
+   bin density only. `HANN_LENS` is unchanged at
+   `[12, 16, 24, 32, 64, 128, 256]` (slowrx's
+   `[48, 64, 96, 128, 256, 512, 1024]` divided by 4) so the Hann is
+   applied to the first `HANN_LENS[idx]` samples of the FFT input
+   and the rest is zero-padded — time-domain support identical to
+   slowrx C, only the FFT bin density changes.
+2. **SNR estimator (`SnrEstimator::estimate`)**: the long Hann window
+   `hann_long = build_hann(FFT_LEN)` scales with `FFT_LEN`, so it
+   grows from 256 samples (~23 ms at 11_025 Hz, matching slowrx C) to
+   1024 samples (~93 ms, 4× longer than slowrx C). The SNR estimator
+   therefore integrates over a 4× longer time window. This is a
+   second, real deviation that comes "for free" with the FFT_LEN
+   bump and is desirable: the longer integration produces a cleaner
+   SNR estimate, which in turn reduces flip-flop in the
+   adaptive-Hann selector. (The 0.3.2 hysteresis also targeted that
+   flip-flop; #130 removed it.)
+
+Both effects were validated together on the parallel experiment
+branch and contribute to the "WAY clearer" visual finding on the
+12 ARISS Fram2 R36 reference WAVs. We do not attempt to decouple
+them — the longer SNR-estimator window is part of the package, not
+a regression to mitigate.
+
+### Why we deviated
+
+0.3.2 shipped a 1 dB SNR hysteresis band as a partial fix for the
+real-radio squiggle artifacts ([#71]). Hysteresis reduced but didn't
+eliminate the squiggles. While CodeRabbit reviewed PR #74, a
+parallel experiment branch tested bumping `FFT_LEN` to 1024. Result
+on the 12 ARISS Fram2 R36 reference WAVs: synthetic round-trips all
+passed at the unchanged `mean < 5.0` threshold, and visual inspection
+showed **noticeably clearer pixel content** vs. the 0.3.2 baseline
+(by-eye comparison; the user judged it "WAY clearer").
+
+The squiggle artifacts themselves were unchanged — that's a separate
+concern tracked in [#71]. The finer Hz/bin is a complementary DSP
+improvement that's worth shipping on its own.
+
+[#71]: https://github.com/jasonherald/slowrx.rs/issues/71
+
+### When to revisit
+
+1. **Squiggle root cause turns out to require coarser FFT.** Unlikely
+   given the 0.3.2 hypothesis (SNR-cadence flip-flop) was unaffected
+   by FFT_LEN. But if a future audit finds an FFT-resolution-dependent
+   artifact, this is the knob.
+2. **CPU cost becomes an issue.** The 4× FFT compute per call is
+   negligible at SSTV's per-pixel cadence. If a future profile shows
+   the per-pixel FFT dominating wall-clock time on resource-constrained
+   targets, consider reverting or adding a `cli`-feature-gated coarse
+   mode.
+3. **A future audit cross-validates pixel-by-pixel against slowrx C
+   output** and finds slowrx's `usize` bin counts matter in some
+   specific way. Unlikely — bandwidth integration is in Hz domain —
+   but possible.
+
+---
+
+## FindSync skip_samples rounding: round-to-nearest vs slowrx's truncation
+
+**Files:** `src/sync.rs::find_sync` ↔ slowrx `sync.c:120`.
+**Tracking issue:** (none — sub-sample effect, no observable behavior change).
+
+### What slowrx does
+
+`Skip = s * Rate;` is an implicit `double → int` cast, which in C
+truncates toward zero. A `s_secs * rate` of `0.6` lands at `0`.
+
+### What we do
+
+`let skip_samples = (s_secs * rate).round() as i64;` rounds to nearest.
+
+### Why we deviated
+
+Truncation in slowrx isn't a deliberate choice — it's the side effect
+of an implicit C cast idiom. Round-to-nearest minimizes the max
+sub-sample error (½ sample vs 1 sample). The difference is at most
+1 sample at our 11025 Hz working rate (~91 µs) — well below SSTV's
+per-pixel duration (~0.5 ms at PD120) and invisible in real-radio
+capture.
+
+### When to revisit
+
+If a bit-exact parity test against slowrx-C reference output ever
+requires matching to the integer sample, switch back to truncation.
+
+---
+
+## FindSync retry-exhaustion: keep last estimate vs slowrx's reset to 44100
+
+**Files:** `src/sync.rs::find_sync` ↔ slowrx `sync.c:86-90`.
+**Tracking issue:** (none).
+
+### What slowrx does
+
+After `MAX_SLANT_RETRIES` Hough passes without locking inside the
+`(89°, 91°)` window, slowrx resets `Rate` to 44100 (its working
+sample rate) — i.e. throws away all the slant-correction progress
+made over the retries.
+
+### What we do
+
+We keep the last adjusted `rate` even when the lock window isn't
+reached.
+
+### Why we deviated
+
+Re-anchoring a near-locked input is harmful: a borderline lock that
+converged to ~91.1° (one 0.5° Hough bin outside the lock window)
+would be reset back to 44100 in slowrx, discarding all the
+correction the retry loop did. Keeping the last estimate gives a
+better decode on those borderline cases.
+
+### When to revisit
+
+If a regression surfaces where rate-correction overshoots and an
+explicit reset gives a better outcome. Has not happened in the
+Dec-2017 ARISS validation set.
+
+---
+
+## Faithful-to-slowrx artifacts (deliberate bit-parity)
+
+These behaviors are technically suboptimal in slowrx C but Rust
+reproduces them for bit-exact decode parity with reference output.
+Future audits should NOT "fix" these without an intentional
+parity-break.
+
+### `Praw /= (hi - lo).max(1)` off-by-one in `SyncTracker::has_sync_at`
+
+**Files:** `src/sync.rs::SyncTracker::has_sync_at` ↔ slowrx `video.c:282-288`.
+**Tracking issue:** (none — slowrx-faithful).
+
+#### What slowrx does
+
+slowrx divides the video-band power sum by `(hi - lo)` for an
+inclusive `[lo, hi]` range — undercounting by 1.
+
+#### What we do
+
+We match exactly (`Praw /= (hi - lo).max(1)`).
+
+#### Why
+
+Bit-parity of the `p_sync > 2 × p_raw` sync-pulse decision boundary.
+
+#### When to revisit
+
+If a non-parity decision is taken to optimize sync detection
+independently of slowrx C reference output.
+
+---
+
+### Row-0 `Cb` zero-init for R36/R24
+
+**Files:** `src/mode_robot.rs::decode_r36_or_r24_line`, `src/decoder.rs::SstvEvent::LineDecoded`
+docstring ↔ slowrx `video.c::GetVideo` `calloc`-then-write pattern (lines 421-425).
+**Tracking issue:** (none — slowrx-faithful).
+
+#### What slowrx does
+
+slowrx allocates the image buffer via `calloc` (zero-init) and never
+writes row 0's `Cb` channel — the chroma-duplication writes are
+prev-row → current-row, so row 0's `Cb` slot has no source. The
+result is a transient color cast on the top row of every R36/R24
+decode.
+
+#### What we do
+
+We reproduce the artifact: row 0's `Cb` plane stays at zero-init
+(the `chroma_planes[1]` `Vec<u8>` is initialized to zeros and never
+written for `line_index == 0`).
+
+#### Why
+
+Slowrx-faithful bit-parity on the R36/R24 top row. The artifact is
+visible on the ARISS Fram2 capture set and matches slowrx's output
+exactly.
+
+#### When to revisit
+
+If a "fix row 0 to use row 1's Cb" cosmetic improvement is
+acceptable as an intentional deviation.
+
+---
+
+### `xAcc[8]` window-bound truncation in `find_falling_edge`
+
+**Files:** `src/sync.rs::falling_edge_from_x_acc` ↔ slowrx `sync.c:108`.
+**Tracking issue:** [audit A6 of #88](https://github.com/jasonherald/slowrx.rs/issues/88) — sub-finding closed; the tracking epic stays open.
+
+#### What slowrx does
+
+slowrx's falling-edge convolution loop iterates `n` from 0 to
+`X_ACC_BINS - 8 = 692` exclusive, missing position `n=692` — a
+faithful off-by-one in the loop bound.
+
+#### What we do
+
+We match slowrx via `.take(X_ACC_BINS - SYNC_EDGE_KERNEL_LEN)` — fix
+landed under #88's A6 sub-finding (audit caught Rust's native
+`.windows(8)` was giving 693 windows where slowrx C gives 692).
+
+#### Why
+
+Bit-parity on the falling-edge `xmax` position.
+
+#### When to revisit
+
+Non-parity improvements over slowrx are out of scope without an
+explicit deviation entry.
+
+---
+
+## Fidelity improvements over slowrx (UB / div-by-zero / clamp fixes)
+
+These are deliberate fixes for actual bugs in slowrx C — undefined
+behavior, divide-by-zero, missing clamps — that Rust avoids. The
+deviation is intentional; reverting would re-introduce the slowrx
+C bug.
+
+### `HedrBuf[-1]` wraparound read in VIS detector
+
+**Files:** `src/vis.rs` (wrapping `prev_idx` arithmetic in `process_hop`) ↔
+slowrx `vis.c:67`.
+**Tracking issue:** (none — slowrx UB, no upstream issue).
+
+#### What slowrx does
+
+slowrx's VIS detector reads `HedrBuf[(HedrPtr - 1) % 45]` on every
+hop — including the first, before `HedrPtr` is ever incremented. On
+the first hop `HedrPtr == 0`, and because slowrx declares `HedrPtr`
+as a signed `int` (`vis.c:67`), `(0 - 1) % 45` is `-1 % 45 == -1` in
+C99 (the `%` operator rounds toward zero on signed operands). The
+detector then dereferences `HedrBuf[-1]` — an out-of-bounds
+stack-relative read whose value is whatever happens to sit one slot
+below the array. That is undefined behavior; in practice the read
+returns garbage on first use and prior-detection state on subsequent
+images.
+
+#### What we do
+
+We use `prev_idx = (history_ptr + HISTORY_LEN - 1) % HISTORY_LEN`, which
+on the first hop (`history_ptr == 0`) evaluates to `44`. Because
+`history` is zero-initialised (`vec![0.0; HISTORY_LEN]`), this reads
+`history[44] = 0.0` — a clean, deterministic zero rather than C's
+out-of-bounds garbage. No `unsafe`, no UB, no inter-image leak.
+
+#### Why
+
+Avoid the read-garbage UB. The behavior in slowrx isn't reproducible
+across runs (depends on previous detection state), so bit-parity
+isn't a goal here.
+
+#### When to revisit
+
+If the read-garbage value ever proves to be load-bearing in a real
+slowrx reference output (extremely unlikely — slowrx's own retry
+loop should swamp any single-detection garbage).
+
+---
+
+### Gaussian-log interpolation div-by-zero guard
+
+**Files:** `src/demod.rs::ChannelDemod::pixel_freq` peak-interpolation site ↔
+slowrx `video.c:389-398`.
+**Tracking issue:** (none — slowrx NaN, no upstream issue).
+
+#### What slowrx does
+
+slowrx's peak-bin refinement uses a Gaussian-log interpolation formula
+`(P[k+1]/P[k-1]).ln() / (2 × (P[k]² / (P[k+1]·P[k-1])).ln())`. When
+the three-bin centroid is flat (silence / DC bin) the denominator is
+zero and the result is NaN or Inf.
+
+#### What we do
+
+We check two conditions before interpolating: (a) all three neighbor
+powers are positive (`p_prev > 0.0 && p_curr > 0.0 && p_next > 0.0`)
+to guard the logarithm, and (b) `denom.abs() > 1e-12` to guard the
+division. When either check fails, we return the integer peak bin
+(no sub-bin refinement).
+
+#### Why
+
+Avoid NaN propagating through the per-pixel frequency-to-luminance
+mapping.
+
+#### When to revisit
+
+If profiling shows the guards are a hot-path overhead (two fp compares
+per pixel; unlikely to matter).
+
+---
+
+### `-20 dB` SNR return paths
+
+**Files:** `src/snr.rs::SnrEstimator::estimate` ↔ slowrx `video.c:302-343`.
+**Tracking issue:** (none — slowrx-faithful behavior with a sensible-fallback improvement).
+
+#### What slowrx does
+
+slowrx returns SNR = 0 when the FFT bin sums underflow or the band
+integration is empty (no signal in the video band).
+
+#### What we do
+
+We return `-20.0` dB — the minimum meaningful value from slowrx's own
+floor (`video.c:340-341`) — so the window selector lands at the
+longest Hann window (`window_idx_for_snr(-20) == 6`). Both fallback
+paths (`noise_only_bins == 0` and `p_noise <= 0.0 || p_signal/p_noise < 0.01`)
+return `-20.0`.
+
+#### Why
+
+On real-radio captures with intermittent dropouts (lost samples,
+multipath fades), slowrx's "treat zero-SNR as 0 dB high-confidence"
+behavior would lock the shortest Hann window (sharpest time resolution,
+no noise rejection) and the next pixel decode would be wildly off.
+`-20 dB` → longest Hann gives the cleanest fallback.
+
+#### When to revisit
+
+If a slowrx reference WAV is decoded with reference output and the
+`-20` vs `0` choice produces a per-pixel difference. Currently
+verified equivalent in the ARISS Dec-2017 + Fram2 sets.

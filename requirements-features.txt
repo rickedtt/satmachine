@@ -1,0 +1,4 @@
+beautifulsoup4==4.15.0
+python-dateutil==4.0.0
+# File-only test signal encoder (never playback/transmit)
+PySSTV==0.5.7

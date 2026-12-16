@@ -1,0 +1,6 @@
+[package]
+name="sstv-decoder-bridge"
+version="0.1.0"
+edition="2021"
+[dependencies]
+slowrx={path="../../vendor/slowrx-0.9.0"}

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /home/kn4ewt/Satellite-SSTV/.venv/bin/python /home/kn4ewt/Satellite-SSTV/src/station.py "$@"

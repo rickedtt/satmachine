@@ -1,0 +1,11 @@
+{
+  "captured_utc": "2026-12-16T01:10:05.306457+00:00",
+  "running_pass_count": 0,
+  "next_pass": {
+    "satellite": "UMKA-1",
+    "aos_utc": "2026-12-16T01:15:02.224477Z",
+    "los_utc": "2026-12-16T01:21:19.407223Z",
+    "status": "scheduled"
+  },
+  "note": "Read-only packaging snapshot. No services restarted; not a readiness guarantee."
+}

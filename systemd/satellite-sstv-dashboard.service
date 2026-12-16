@@ -1,0 +1,12 @@
+[Unit]
+Description=KN4EWT local-only satellite SSTV display
+After=satellite-sstv.service
+
+[Service]
+Type=simple
+ExecStart=/home/kn4ewt/Satellite-SSTV/.venv/bin/python /home/kn4ewt/Satellite-SSTV/src/dashboard.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

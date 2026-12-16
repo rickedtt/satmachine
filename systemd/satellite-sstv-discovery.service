@@ -1,0 +1,9 @@
+[Unit]
+Description=Stage public SSTV event announcements for operator review
+[Service]
+Type=oneshot
+WorkingDirectory=/home/kn4ewt/Satellite-SSTV
+ExecStart=/home/kn4ewt/Satellite-SSTV/.venv/bin/python -B /home/kn4ewt/Satellite-SSTV/src/discovery.py
+Nice=15
+TimeoutStartSec=8min
+NoNewPrivileges=yes

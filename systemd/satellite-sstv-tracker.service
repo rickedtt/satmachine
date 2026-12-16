@@ -1,0 +1,19 @@
+[Unit]
+Description=KN4EWT continuous receive-only satellite Doppler tracking
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+NotifyAccess=main
+WorkingDirectory=/home/kn4ewt/Satellite-SSTV
+ExecStart=/home/kn4ewt/Satellite-SSTV/.venv/bin/python /home/kn4ewt/Satellite-SSTV/src/continuous.py
+Restart=always
+RestartSec=5
+TimeoutStartSec=30
+TimeoutStopSec=10
+KillMode=control-group
+
+[Install]
+WantedBy=default.target

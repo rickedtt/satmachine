@@ -1,0 +1,14 @@
+[Unit]
+Description=KN4EWT receive-only satellite SSTV controller
+After=network-online.target pipewire.service wireplumber.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/systemd-inhibit --what=sleep --who=KN4EWT-SSTV --why=Unattended_satellite_pass_reception --mode=block /home/kn4ewt/Satellite-SSTV/bin/satstation daemon
+Restart=on-failure
+RestartSec=15
+Nice=5
+
+[Install]
+WantedBy=default.target

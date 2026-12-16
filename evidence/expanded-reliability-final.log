@@ -1,0 +1,23 @@
+test_continuous_tracking_has_a_target_without_visible_passes (__main__.Checks.test_continuous_tracking_has_a_target_without_visible_passes) ... ok
+test_dead_running_pass_retried_without_touching_real_services (__main__.Checks.test_dead_running_pass_retried_without_touching_real_services) ... ok
+test_email_retry_and_local_duplicate_prevention (__main__.Checks.test_email_retry_and_local_duplicate_prevention) ... /usr/lib/python3.14/unittest/mock.py:2259: ResourceWarning: unclosed database in <__main__.TestConnection object at 0x55e685772c00>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_fragmented_header (__main__.Checks.test_fragmented_header) ... ok
+test_manual_gain_remains_available (__main__.Checks.test_manual_gain_remains_available) ... ok
+test_orbit_epoch_rejected_even_if_fetched_today (__main__.Checks.test_orbit_epoch_rejected_even_if_fetched_today) ... ok
+test_refresh_is_idempotent_and_break_excluded (__main__.Checks.test_refresh_is_idempotent_and_break_excluded) ... /home/kn4ewt/Satellite-SSTV/.venv/lib/python3.14/site-packages/skyfield/searchlib.py:224: DeprecationWarning: Setting the dtype on a NumPy array has been deprecated in NumPy 2.5.
+Instead of changing the dtype on an array x, create a new array with x.view(new_dtype)
+  y.dtype = int8
+ok
+test_shared_feed_always_starts_on_an_iq_pair (__main__.Checks.test_shared_feed_always_starts_on_an_iq_pair) ... ok
+test_tcp_odd_reads_preserve_all_iq_pairs (__main__.Checks.test_tcp_odd_reads_preserve_all_iq_pairs) ... ok
+test_tuner_auto_gain_disables_digital_agc_and_does_not_force_manual_gain (__main__.Checks.test_tuner_auto_gain_disables_digital_agc_and_does_not_force_manual_gain) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.170s
+
+OK
+schedule reconciled without deleting history
+schedule reconciled without deleting history

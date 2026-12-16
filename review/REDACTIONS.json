@@ -1,0 +1,46 @@
+{
+  "changes": [
+    {
+      "file": "OPERATIONS.md",
+      "redaction": "operator contact/location/device identity"
+    },
+    {
+      "file": "OPERATIONS.md",
+      "redaction": "operator contact/location/device identity"
+    },
+    {
+      "file": "OPERATIONS.md",
+      "redaction": "operator contact/location/device identity"
+    },
+    {
+      "file": "OPERATIONS.md",
+      "redaction": "operator contact/location/device identity"
+    },
+    {
+      "file": "tools/package_review.py",
+      "redaction": "operator contact/location/device identity"
+    },
+    {
+      "file": "tools/package_review.py",
+      "redaction": "operator contact/location/device identity"
+    },
+    {
+      "file": "tools/package_review.py",
+      "redaction": "operator contact/location/device identity"
+    },
+    {
+      "file": "tools/package_review.py",
+      "redaction": "operator contact/location/device identity"
+    }
+  ],
+  "omitted": [
+    "Live SQLite databases and mail outbox",
+    "All original pass audio, IQ and received image archives",
+    "Credential files, live mail.toml and Desktop Commander launcher",
+    "Browser profiles, cookies, tokens and browser logs/HTML",
+    "Private station coordinates and receiver serial",
+    "Virtual environment, compiled binaries, AppImage extraction and Rust toolchains/build caches",
+    "Backups and arbitrary runtime data"
+  ],
+  "note": "Only exported copies were sanitized. Live files were not altered."
+}

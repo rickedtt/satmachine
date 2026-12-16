@@ -1,0 +1,12 @@
+[Unit]
+Description=KN4EWT SSTV independent decode worker
+After=network-online.target
+[Service]
+Type=simple
+WorkingDirectory=/home/kn4ewt/Satellite-SSTV
+ExecStart=/home/kn4ewt/Satellite-SSTV/.venv/bin/python /home/kn4ewt/Satellite-SSTV/src/workers.py decode
+Restart=always
+RestartSec=10
+Nice=15
+[Install]
+WantedBy=default.target

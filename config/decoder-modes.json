@@ -1,0 +1,536 @@
+[
+  {
+    "name": "Martin 1",
+    "id": "M1",
+    "duration": 114.290176,
+    "width": 320,
+    "height": 256,
+    "vis": 172,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "Martin 2",
+    "id": "M2",
+    "duration": 58.060288,
+    "width": 320,
+    "height": 256,
+    "vis": 40,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "Scottie 1",
+    "id": "S1",
+    "duration": 109.62432,
+    "width": 320,
+    "height": 256,
+    "vis": 60,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "Scottie 2",
+    "id": "S2",
+    "duration": 71.089152,
+    "width": 320,
+    "height": 256,
+    "vis": 184,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "Scottie DX",
+    "id": "SDX",
+    "duration": 268.8768,
+    "width": 320,
+    "height": 256,
+    "vis": 204,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "SC2 60",
+    "id": "SC2-60",
+    "duration": 61.538458,
+    "width": 320,
+    "height": 256,
+    "vis": 187,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "SC2 120",
+    "id": "SC2-120",
+    "duration": 121.733755,
+    "width": 320,
+    "height": 256,
+    "vis": 63,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "SC2 180",
+    "id": "SC2-180",
+    "duration": 182.027187,
+    "width": 320,
+    "height": 256,
+    "vis": 183,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "Robot 24",
+    "id": "R24",
+    "duration": 24.0,
+    "width": 160,
+    "height": 120,
+    "vis": 132,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "Robot 36",
+    "id": "R36",
+    "duration": 36.0,
+    "width": 320,
+    "height": 240,
+    "vis": 136,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "Robot 72",
+    "id": "R72",
+    "duration": 72.0,
+    "width": 320,
+    "height": 240,
+    "vis": 12,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "P3",
+    "id": "P3",
+    "duration": 203.05,
+    "width": 640,
+    "height": 496,
+    "vis": 113,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "P5",
+    "id": "P5",
+    "duration": 304.575,
+    "width": 640,
+    "height": 496,
+    "vis": 114,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "P7",
+    "id": "P7",
+    "duration": 406.1,
+    "width": 640,
+    "height": 496,
+    "vis": 243,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "B/W 8",
+    "id": "BW8",
+    "duration": 8.027651,
+    "width": 160,
+    "height": 120,
+    "vis": 130,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "B/W 12",
+    "id": "BW12",
+    "duration": 12.0,
+    "width": 160,
+    "height": 120,
+    "vis": 134,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "PD50",
+    "id": "PD50",
+    "duration": 49.68448,
+    "width": 320,
+    "height": 256,
+    "vis": 221,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "PD90",
+    "id": "PD90",
+    "duration": 89.98912,
+    "width": 320,
+    "height": 256,
+    "vis": 99,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "PD120",
+    "id": "PD120",
+    "duration": 126.10304,
+    "width": 640,
+    "height": 496,
+    "vis": 95,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "PD120W",
+    "id": "PD120W",
+    "duration": 130.8442,
+    "width": 768,
+    "height": 432,
+    "vis": 101,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "PD160",
+    "id": "PD160",
+    "duration": 160.8832,
+    "width": 512,
+    "height": 400,
+    "vis": 226,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "PD180",
+    "id": "PD180",
+    "duration": 187.05152,
+    "width": 640,
+    "height": 496,
+    "vis": 96,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "PD240",
+    "id": "PD240",
+    "duration": 248.0,
+    "width": 640,
+    "height": 496,
+    "vis": 225,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "PD290",
+    "id": "PD290",
+    "duration": 288.68224,
+    "width": 800,
+    "height": 616,
+    "vis": 222,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MP73",
+    "id": "MP73",
+    "duration": 72.96,
+    "width": 320,
+    "height": 256,
+    "vis": 9507,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MP115",
+    "id": "MP115",
+    "duration": 115.456,
+    "width": 320,
+    "height": 256,
+    "vis": 10531,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MP140",
+    "id": "MP140",
+    "duration": 139.52,
+    "width": 320,
+    "height": 256,
+    "vis": 10787,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MP175",
+    "id": "MP175",
+    "duration": 175.36,
+    "width": 320,
+    "height": 256,
+    "vis": 11299,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MR73",
+    "id": "MR73",
+    "duration": 73.2928,
+    "width": 320,
+    "height": 256,
+    "vis": 17699,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MR90",
+    "id": "MR90",
+    "duration": 90.1888,
+    "width": 320,
+    "height": 256,
+    "vis": 17955,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MR115",
+    "id": "MR115",
+    "duration": 115.2768,
+    "width": 320,
+    "height": 256,
+    "vis": 18723,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MR140",
+    "id": "MR140",
+    "duration": 140.3648,
+    "width": 320,
+    "height": 256,
+    "vis": 18979,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MR175",
+    "id": "MR175",
+    "duration": 175.1808,
+    "width": 320,
+    "height": 256,
+    "vis": 19491,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "ML180",
+    "id": "ML180",
+    "duration": 180.1968,
+    "width": 640,
+    "height": 496,
+    "vis": 34083,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "ML240",
+    "id": "ML240",
+    "duration": 239.7168,
+    "width": 640,
+    "height": 496,
+    "vis": 34339,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "ML280",
+    "id": "ML280",
+    "duration": 280.3888,
+    "width": 640,
+    "height": 496,
+    "vis": 35107,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "ML320",
+    "id": "ML320",
+    "duration": 320.0688,
+    "width": 640,
+    "height": 496,
+    "vis": 35363,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "JB60",
+    "id": "JB60",
+    "duration": 61.26592,
+    "width": 640,
+    "height": 496,
+    "vis": 102,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "FAX480",
+    "id": "FAX480",
+    "duration": 133.632,
+    "width": 512,
+    "height": 500,
+    "vis": 85,
+    "backend": "qsstv",
+    "nominal_height": 480,
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "AVT24",
+    "id": "AVT24",
+    "duration": 22.5,
+    "width": 128,
+    "height": 120,
+    "vis": 192,
+    "backend": "qsstv",
+    "header_extra_seconds": 5.312247543750001,
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "AVT90",
+    "id": "AVT90",
+    "duration": 90.0,
+    "width": 320,
+    "height": 240,
+    "vis": 68,
+    "backend": "qsstv",
+    "header_extra_seconds": 5.312247543750001,
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "AVT94",
+    "id": "AVT94",
+    "duration": 93.75,
+    "width": 320,
+    "height": 200,
+    "vis": 72,
+    "backend": "qsstv",
+    "header_extra_seconds": 5.312247543750001,
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MP73-Narrow",
+    "id": "MP73-N",
+    "duration": 72.96,
+    "width": 320,
+    "height": 256,
+    "vis": 6038893,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MP110-Narrow",
+    "id": "MP110-N",
+    "duration": 109.824,
+    "width": 320,
+    "height": 256,
+    "vis": 4474221,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MP140-Narrow",
+    "id": "MP140-N",
+    "duration": 139.52,
+    "width": 320,
+    "height": 256,
+    "vis": 4216173,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MC110-Narrow",
+    "id": "MC110-N",
+    "duration": 109.696,
+    "width": 320,
+    "height": 256,
+    "vis": 345453,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MC140-Narrow",
+    "id": "MC140-N",
+    "duration": 140.416,
+    "width": 320,
+    "height": 256,
+    "vis": 87405,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "MC180-Narrow",
+    "id": "MC180-N",
+    "duration": 180.352,
+    "width": 320,
+    "height": 256,
+    "vis": 877933,
+    "backend": "qsstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "Martin M3",
+    "id": "martin_m3",
+    "duration": 57.14508799999999,
+    "width": 320,
+    "height": 128,
+    "vis": 36,
+    "backend": "open-sstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "Martin M4",
+    "id": "martin_m4",
+    "duration": 29.030143999999996,
+    "width": 320,
+    "height": 128,
+    "vis": 32,
+    "backend": "open-sstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "Scottie S3",
+    "id": "scottie_s3",
+    "duration": 54.812160000000006,
+    "width": 320,
+    "height": 128,
+    "vis": 52,
+    "backend": "open-sstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "name": "Scottie S4",
+    "id": "scottie_s4",
+    "duration": 35.544576,
+    "width": 320,
+    "height": 128,
+    "vis": 48,
+    "backend": "open-sstv",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  },
+  {
+    "id": "BW24",
+    "name": "Robot 24 B/W",
+    "duration": 24.0,
+    "width": 320,
+    "height": 240,
+    "vis": 10,
+    "backend": "slowrx",
+    "validation": "Synthetic file tested; satellite reception is not implied"
+  }
+]

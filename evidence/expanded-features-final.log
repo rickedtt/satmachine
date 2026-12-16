@@ -1,0 +1,13 @@
+/home/kn4ewt/Satellite-SSTV/.venv/lib/python3.14/site-packages/skyfield/searchlib.py:224: DeprecationWarning: Setting the dtype on a NumPy array has been deprecated in NumPy 2.5.
+Instead of changing the dtype on an array x, create a new array with x.view(new_dtype)
+  y.dtype = int8
+.../usr/lib/python3.14/ast.py:95: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f625bd989a0>
+  return dict(zip(map(_convert, node.keys),
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....
+----------------------------------------------------------------------
+Ran 7 tests in 0.234s
+
+OK
+schedule reconciled without deleting history
+schedule reconciled without deleting history
