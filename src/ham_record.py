@@ -3,7 +3,8 @@ import json, os, shutil, wave, tempfile
 from pathlib import Path
 
 def control_path():
-    return Path(os.environ.get('XDG_RUNTIME_DIR',f'/run/user/{os.getuid()}')) / 'sstv-ham-record.json'
+    from platform_support import runtime_dir
+    return runtime_dir() / 'sstv-ham-record.json'
 
 def request(live, session, enabled, now, path=None):
     from datetime import datetime

@@ -3,7 +3,7 @@
 Selecting another ham preset while listening retunes in place: rtl_fm restarts on the
 new frequency while this process keeps the receiver lock, so the tracker is not bounced.
 """
-import fcntl,json,os,select,signal,sqlite3,subprocess,time
+import json,os,queue,signal,sqlite3,subprocess,threading,time
 from pathlib import Path
 import numpy as np
 from station import DB_PATH,config,db,iso,utcnow
@@ -12,6 +12,7 @@ from decoder_registry import resolve
 from ham_monitor import due,publish,ring_path
 import secrets
 from ham_record import Recorder,wanted
+import platform_support as ps
 
 MODULATION={"USB":"usb","LSB":"lsb","NFM":"fm"}
 
@@ -44,17 +45,30 @@ class Session:
             receiver=dict(software="rtl_fm",modulation=preset["modulation"],audio_sample_rate=self.rate))
         self.recorder=Recorder(Path(cfg["archive"]["root"]),name,self.meta,self.rate,atomic_json)
         gain="0" if cfg["receiver"].get("gain_mode")=="auto" else str(cfg["receiver"]["gain_db"])
-        args=["rtl_fm","-d",cfg["receiver"]["device_serial"],"-f",str(preset["frequency_hz"]),"-M",modulation,
+        tool=ps.tool_path("rtl_fm")
+        if not tool:raise RuntimeError("rtl_fm not found; install the RTL-SDR tools (see README)")
+        args=[tool,"-d",cfg["receiver"]["device_serial"],"-f",str(preset["frequency_hz"]),"-M",modulation,
               "-s",str(self.rate),"-r",str(self.rate),"-g",gain,"-p",str(cfg["receiver"]["ppm"]),"-F","9","-"]
-        self.proc=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=None)
+        self.proc=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=None,**ps.popen_kwargs())
         self.data=b"";self.frames=0;self.tail=b"";self.last_audio=time.monotonic()
+        # A reader thread replaces select(), which cannot wait on pipes on Windows.
+        self.audio=queue.Queue(maxsize=64)
+        self.pump=threading.Thread(target=self._pump,daemon=True);self.pump.start()
+    def _pump(self):
+        try:
+            while block:=self.proc.stdout.read1(65536):
+                try:self.audio.put(block,timeout=5)
+                except queue.Full:pass
+        except (OSError,ValueError):pass
+        self.audio.put(None)
+    def read(self,timeout=1):
+        """Next audio block, b"" if none arrived in time, or None once rtl_fm has ended."""
+        try:return self.audio.get(timeout=timeout)
+        except queue.Empty:return b""
     def close(self):
-        proc=self.proc
-        if proc.poll() is None:
-            proc.send_signal(signal.SIGINT)
-            try:proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:proc.kill();proc.wait()
-        proc.stdout.close()
+        ps.stop_child(self.proc)
+        self.pump.join(timeout=3)
+        if not self.pump.is_alive():self.proc.stdout.close()
         self.recorder.finish(utcnow())
 
 def main():
@@ -63,7 +77,7 @@ def main():
     if not preset:raise RuntimeError("Choose a ham-band preset first")
     resolve(preset["mode"])
     if due(DB_PATH,utcnow()):raise RuntimeError("Satellite reception due")
-    lock=LOCK.open("a");fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    lock=LOCK.open("a");ps.lock(lock,blocking=False)
     stopped=[False]
     def stop(*_):stopped[0]=True
     signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGINT,stop)
@@ -79,12 +93,11 @@ def main():
                 if wanted_preset and tuning_key(wanted_preset)!=tuning_key(s.preset):
                     s.close();s=Session(cfg,wanted_preset);last=last_publish=0
                     continue
-            ready,_,_=select.select([s.proc.stdout],[],[],1)
-            if not ready:
+            raw=s.read(1)
+            if raw is None:raise RuntimeError("Monitor ended")
+            if not raw:
                 if clock-s.last_audio>5:raise RuntimeError("Monitor stalled")
                 continue
-            raw=s.proc.stdout.read1(65536)
-            if not raw:raise RuntimeError("Monitor ended")
             s.last_audio=clock;raw=s.tail+raw;n=len(raw)//2*2;s.tail=raw[n:];raw=raw[:n]
             s.frames+=n//2;s.data=(s.data+raw)[-4*s.rate:]
             if clock-last_publish>=.2:
@@ -109,6 +122,6 @@ def main():
     finally:
         s.close()
         write_live(dict(state="idle",updated_utc=iso(utcnow())))
-        lock.close()
+        ps.unlock(lock);lock.close()
 
 if __name__=="__main__":main()

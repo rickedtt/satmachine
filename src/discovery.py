@@ -4,7 +4,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 from dateutil import parser
 from features import connection,satellites
-from station import ROOT,utcnow,iso
+from station import ROOT,HOME,utcnow,iso
 SOURCES=[
  ("ARISS announcements","https://www.ariss.org/press-releases.html"),
  ("ARISS SSTV","https://www.ariss.org/upcoming-sstv-events.html"),
@@ -13,7 +13,7 @@ SOURCES=[
  ("OscarWatch","https://oscarwatch.org/sstv/events")]
 MONTHS={"january":1,"february":2,"march":3,"april":4,"may":5,"june":6,"july":7,"august":8,"september":9,"october":10,"november":11,"december":12,"января":1,"февраля":2,"марта":3,"апреля":4,"мая":5,"июня":6,"июля":7,"августа":8,"сентября":9,"октября":10,"ноября":11,"декабря":12}
 def fetch(url):
- req=urllib.request.Request(url,headers={"User-Agent":"KN4EWT-Satellite-SSTV/1.1 (receive-only event review)"})
+ req=urllib.request.Request(url,headers={"User-Agent":"SATMACHINE/0.3 (receive-only event review)"})
  with urllib.request.urlopen(req,timeout=18) as r:
   if urllib.parse.urlparse(r.url).hostname!=urllib.parse.urlparse(url).hostname:raise ValueError("Unexpected cross-site redirect")
   data=r.read(2_000_001)
@@ -119,7 +119,7 @@ def documents(data,url):
    title=node.select_one("h1,h2,.blog-title")
    yield title.get_text(" ",strip=True) if title else "SSTV announcements",url,node.get_text(" ",strip=True)
 def run():
- c=connection();cache=ROOT/"data/discovery-cache";cache.mkdir(exist_ok=True);total=0
+ c=connection();cache=HOME/"data/discovery-cache";cache.mkdir(exist_ok=True);total=0
  for name,url in SOURCES:
   try:
    data=fetch(url);(cache/(hashlib.sha256(url.encode()).hexdigest()+".html")).write_bytes(data)

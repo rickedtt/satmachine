@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
 
-from station import DB_PATH, ROOT, config
+from station import DB_PATH, ROOT,HOME, config
 import secrets
 CONTROL_TOKEN=secrets.token_urlsafe(32)
 
@@ -34,7 +34,7 @@ def page(cfg):
 
 
 def decode_payload():
-    live=ROOT/"data/live-status.json"
+    live=HOME/"data/live-status.json"
     if not live.exists():return {"status":"Waiting for reception"}
     current=json.loads(live.read_text());archive=Path(current.get("archive","/nonexistent")).resolve();base=Path(config()["archive"]["root"]).resolve()
     if current.get("state")=="monitoring":return {"status":"Listening only · start recording to decode"}
@@ -63,9 +63,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(data)
 
     def do_POST(self):
-        from features import preset,track,review,connection,guard
-        from station import utcnow
-        import hmac,subprocess
+        from features import preset,review
+        import hmac,control
         host=self.headers.get("Host","")
         if host not in ("127.0.0.1:8765","localhost:8765") or self.client_address[0]!="127.0.0.1":
             return self.send_bytes(b'{"error":"Local dashboard only"}',"application/json",403)
@@ -80,47 +79,23 @@ class Handler(BaseHTTPRequestHandler):
             body=json.loads(self.rfile.read(size) or b"{}")
             if self.path=="/api/preset":result=preset(body.get("norad_id"),body.get("preset_id"),body.get("mode"))
             elif self.path=="/api/track":
-                result=track(body["norad_id"],body.get("preset_id"),body.get("mode"))
-                subprocess.run(["systemctl","--user","start","--no-block","satellite-sstv-tracker.service"],check=True,timeout=5)
+                result=control.track(body["norad_id"],body.get("preset_id"),body.get("mode"))
             elif self.path=="/api/satellite-audio":
-                from pass_audio import set_saving
-                set_saving(ROOT,body.get("enabled"))
+                control.set_save_wav(body.get("enabled"))
                 result={"message":"Starting next pass · "+("save WAV and decode" if body["enabled"] else "decode images without saving WAV")}
             elif self.path=="/api/station-speaker":
-                from station_speaker import level_file
-                if "volume" in body:
-                    volume=float(body["volume"])
-                    if not 0<=volume<=1:raise ValueError("Invalid speaker level")
-                    level_file().write_text(str(volume))
-                if "enabled" in body:
-                    if type(body["enabled"]) is not bool:raise ValueError("Invalid speaker setting")
-                    if body["enabled"] and json.loads((ROOT/"data/live-status.json").read_text()).get("state") not in ("monitoring","recording"):
-                        raise ValueError("Select a ham frequency or wait for a pass")
-                    subprocess.run(["systemctl","--user","start" if body["enabled"] else "stop","satellite-sstv-speaker.service"],check=True,timeout=5)
-                result={"message":"Station speaker settings updated"}
+                result=control.speaker(body.get("enabled"),body.get("volume"))
             elif self.path=="/api/ham-record":
-                from ham_record import request
-                request(json.loads((ROOT/"data/live-status.json").read_text()),body.get("session"),body.get("enabled"),utcnow())
-                result={"message":"Recording change requested"}
+                result=control.set_recording(body.get("enabled"),body.get("session"))
             elif self.path=="/api/listen":
-                if subprocess.run(["systemctl","--user","is-active","--quiet","satellite-sstv-manual.service"]).returncode==0:raise RuntimeError("Ham-band reception is already active; stop it before starting another")
-                c=connection();guard(c,utcnow());chosen=c.execute("SELECT payload FROM preset_selection WHERE id=1").fetchone();c.close()
-                if not chosen or json.loads(chosen[0])["kind"]!="terrestrial":raise ValueError("Choose a ham-band preset first")
-                from decoder_registry import resolve
-                resolve(json.loads(chosen[0])["mode"])
-                subprocess.run(["systemctl","--user","start","--no-block","satellite-sstv-manual.service"],check=True,timeout=5)
-                subprocess.run(["systemctl","--user","start","--no-block","satellite-sstv-speaker.service"],timeout=5)
-                result={"message":"Starting ham reception with station speakers"}
+                result=control.listen()
             elif self.path=="/api/stop-listen":
-                subprocess.run(["systemctl","--user","stop","satellite-sstv-manual.service"],check=True,timeout=15)
-                result={"message":"Ham listening stopped. Satellite tracking resuming"}
+                result=control.stop_listen()
             elif self.path=="/api/review":result=review(body["id"],body["action"],body)
             elif self.path=="/api/refresh-orbits":
-                subprocess.run(["systemctl","--user","start","--no-block","satellite-sstv-refresh.service"],check=True,timeout=5)
-                result={"message":"Keps refresh queued for every catalog satellite and approved event; valid cache is retained on failures"}
+                result=control.refresh()
             elif self.path=="/api/discover":
-                subprocess.run(["systemctl","--user","start","--no-block","satellite-sstv-discovery.service"],check=True,timeout=5)
-                result={"message":"Discovery queued; results appear as pending review"}
+                result=control.discover()
             else:return self.send_bytes(b'{"error":"Unknown action"}',"application/json",404)
             return self.send_bytes(json.dumps(result).encode(),"application/json")
         except RuntimeError as exc:return self.send_bytes(json.dumps({"error":str(exc)}).encode(),"application/json",409)
@@ -152,7 +127,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_bytes(b'{}',"application/json",403)
             try:
                 query=parse_qs(urlsplit(self.path).query)
-                data=chunk(ROOT/"data/live-status.json",cfg["archive"]["root"],query.get("cursor",[0])[0],query.get("session",[""])[0])
+                data=chunk(HOME/"data/live-status.json",cfg["archive"]["root"],query.get("cursor",[0])[0],query.get("session",[""])[0])
                 return self.send_bytes(json.dumps(data).encode(),"application/json")
             except (ValueError,TypeError):return self.send_bytes(b'{"error":"Invalid audio request"}',"application/json",400)
             except OSError:return self.send_bytes(b'{"error":"Recording audio unavailable"}',"application/json",503)
@@ -171,45 +146,8 @@ class Handler(BaseHTTPRequestHandler):
                 print("Globe API:",type(exc).__name__,str(exc),flush=True)
                 return self.send_bytes(b'{"error":"Orbital position unavailable"}',"application/json",503)
         if self.path == "/api/status":
-            live = ROOT / "data" / "live-status.json"
-            data = json.loads(live.read_text()) if live.exists() else {"state": "idle"}
-            now=dt.datetime.now(dt.timezone.utc)
-            if data.get("state") in ("recording","tracking","monitoring"):
-                age=(now-dt.datetime.fromisoformat(data["updated_utc"].replace("Z","+00:00"))).total_seconds()
-                if age>10:data["state"]="stale — check receiver"
-            else:
-                data["last_tuned_frequency_hz"]=data.pop("tuned_frequency_hz",None)
-                data.pop("doppler_hz",None);data["state"]="idle";data["signal_rms_dbfs"]=None;data["spectrum_dbfs"]=[];data["last_capture_satellite"]=data.get("satellite");data["satellite"]="None active"
-            if data.get("satellite")=="HF 14.230 MHz USB" and data.get("state")=="recording":
-                try:
-                    with wave.open(str(Path(data["archive"])/"original.wav")) as w:
-                        w.setpos(max(0,w.getnframes()-1024));audio=np.frombuffer(w.readframes(1024),dtype="<i2").astype(float)/32768
-                    if len(audio):
-                        spectrum=20*np.log10(np.maximum(np.abs(np.fft.rfft(audio*np.hanning(len(audio))))/len(audio),1e-9))
-                        data["spectrum_dbfs"]=[float(x) for x in spectrum[::4]]
-                        data["signal_rms_dbfs"]=float(20*np.log10(max(float(np.sqrt(np.mean(audio*audio))),1e-9)))
-                        data["spectrum_kind"]="HF audio spectrum (USB)"
-                except Exception:pass
-            try:
-                c=sqlite3.connect("file:"+str(DB_PATH)+"?mode=ro",uri=True)
-                r=c.execute("SELECT e.satellite,p.aos_utc,e.frequency_hz FROM passes p JOIN events e ON e.id=p.event_id WHERE e.status='active' AND p.status IN ('scheduled','retry') AND p.record_end_utc>? ORDER BY p.aos_utc LIMIT 1",(now.isoformat().replace("+00:00","Z"),)).fetchone();c.close()
-                if r:
-                    data["next_pass_local"]=r[0]+" "+dt.datetime.fromisoformat(r[1].replace("Z","+00:00")).astimezone(ZoneInfo("America/Chicago")).strftime("%b %d %I:%M %p %Z")
-                    if data["state"]=="idle":
-                        data["state"]="armed";data["satellite"]=r[0];data["planned_frequency_hz"]=r[2]
-
-                import tomllib
-                mail=tomllib.loads((ROOT/"config/mail.toml").read_text())
-                data["email_status"]="enabled" if mail.get("enabled") and Path(mail["password_file"]).exists() else "waiting for Gmail setup"
-            except Exception:pass
-            from station_speaker import level
-            import subprocess
-            data["station_speaker"]=subprocess.run(["systemctl","--user","is-active","--quiet","satellite-sstv-speaker.service"],timeout=2).returncode==0
-            data["station_volume"]=level()
-            from pass_audio import saving
-            data["next_pass_save_audio"]=saving(ROOT)
-            data["free_gib"]=shutil.disk_usage(ROOT).free/1024**3
-            return self.send_bytes(json.dumps(data).encode(), "application/json")
+            import control
+            return self.send_bytes(json.dumps(control.status()).encode(), "application/json")
         if self.path.split("?")[0] == "/api/decode":
             payload=decode_payload();payload.pop("_path",None)
             return self.send_bytes(json.dumps(payload).encode(),"application/json")

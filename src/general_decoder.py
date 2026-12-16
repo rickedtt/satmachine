@@ -6,16 +6,16 @@ from unittest.mock import patch
 import soundfile as sf
 from scipy.signal import resample_poly
 from PIL import Image
-from station import ROOT,config,iso,utcnow
+from station import ROOT,HOME,config,iso,utcnow
 from receive import atomic_json
 from decoder_registry import modes,resolve
 from sstv.decode import SSTVDecoder
 from sstv import spec
-BINARY=ROOT/"tools/squashfs-root/AppRun"
+from platform_support import qsstv_available,qsstv_binary,sandbox_prefix,tool_path
 from pass_audio import source as pass_source
 def environment():
- env=os.environ.copy();private=ROOT/"data/qsstv-private";private.mkdir(exist_ok=True)
- env.update(QT_QPA_PLATFORM="offscreen",XDG_CONFIG_HOME=str(private/"config"),XDG_DATA_HOME=str(private/"data"),FONTCONFIG_FILE=str(ROOT/"config/decoder-fonts.conf"))
+ env=os.environ.copy();private=HOME/"data/qsstv-private";private.mkdir(exist_ok=True)
+ env.update(QT_QPA_PLATFORM="offscreen",XDG_CONFIG_HOME=str(private/"config"),XDG_DATA_HOME=str(private/"data"),XDG_CACHE_HOME=str(private/"cache"),FONTCONFIG_FILE=str(ROOT/"config/decoder-fonts.conf"))
  return env
 def headers(samples,rate):
  result=[];cursor=0
@@ -50,6 +50,12 @@ def scan_general(archive,final=False,force_auto=False):
  finished=m["state"] in ("recorded","partial","failed")
  if not final and (finished and state.get("finished_duration_seconds")==total or total-state.get("last_general_scan",-30)<20):return
  requested=resolve("Auto" if force_auto else m.get("sstv_mode","Auto"));offset=float(state["scan_offset_seconds"]);had_error=False
+ if requested["backend"]=="qsstv" and requested["id"]!="Auto" and not qsstv_available():
+  # QSSTV-only mode (or DRM) on a computer without QSSTV: say so; keep the audio.
+  state["note"]=requested["name"]+" needs the QSSTV decoder, which is not installed on this computer. The original audio is kept for decoding elsewhere."
+  state["preview"]={"mode":requested["name"],"status":"decoder not installed","progress_percent":0,"updated_utc":iso(utcnow())}
+  if finished:state["finished_duration_seconds"]=total
+  state["updated_utc"]=iso(utcnow());atomic_json(statefile,state);return
  while total-offset>1:
   with sf.SoundFile(str(wav)) as source:
    rate=source.samplerate;source.seek(min(round(offset*rate),len(source)));samples=source.read(min(round(480*rate),len(source)-source.tell()),dtype="float32")
@@ -58,13 +64,13 @@ def scan_general(archive,final=False,force_auto=False):
   with (archive/"decoder.log").open("a") as log,contextlib.redirect_stdout(log),contextlib.redirect_stderr(log):
    found=headers(samples,rate) if requested["id"]!="DRM" else []
    outputs=[]
-   with tempfile.TemporaryDirectory(prefix="general-decode-",dir=ROOT/"data") as work:
+   with tempfile.TemporaryDirectory(prefix="general-decode-",dir=HOME/"data") as work:
     work=Path(work);snapshot=work/"snapshot.wav";sf.write(str(snapshot),samples,rate,subtype="PCM_16")
-    args=[str(BINARY),"--batch","--min-complete","1","--timeout","75","--out-dir",str(work/"decoded")]
+    args=[str(qsstv_binary() or "qsstv"),"--batch","--min-complete","1","--timeout","75","--out-dir",str(work/"decoded")]
     if requested["id"]=="DRM":args.append("--drm")
     elif requested["id"]!="Auto" and requested["backend"]=="qsstv":args.extend(["--mode",requested["id"]])
-    if requested["backend"]!="open-sstv":
-     sandbox=["bwrap","--ro-bind","/","/","--dev","/dev","--unshare-net","--die-with-parent","--bind",str(work),str(work),"--bind",str(ROOT/"data/qsstv-private"),str(ROOT/"data/qsstv-private"),"--tmpfs","/tmp"]
+    if requested["backend"]!="open-sstv" and qsstv_available():
+     sandbox=sandbox_prefix(work,HOME/"data/qsstv-private")
      r=subprocess.run(sandbox+args+[str(snapshot)],env=environment(),capture_output=True,text=True,timeout=85)
      log.write(r.stdout+"\n"+r.stderr[-3000:]+"\n")
      if r.returncode not in (0,1):raise RuntimeError("QSSTV batch decode failed: "+str(r.returncode))
@@ -81,7 +87,8 @@ def scan_general(archive,final=False,force_auto=False):
     for h in found:
      mode=resolve(h["mode"])
      if mode["backend"]=="slowrx":
-      from pd_decoder import BINARY as rust_binary
+      rust_binary=tool_path("sstv-decoder-bridge")
+      if not rust_binary:log.write("PD decoder bridge not installed; skipped "+mode["id"]+"\n");continue
       rustwork=work/"slowrx";rustwork.mkdir(exist_ok=True)
       r=subprocess.run([str(rust_binary),str(rustwork),str(rate),mode["id"]],input=samples[round(h["offset"]*rate):].astype("<f4").tobytes(),capture_output=True,timeout=60)
       if r.returncode:raise RuntimeError("slowrx fallback failed")

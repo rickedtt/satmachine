@@ -80,7 +80,8 @@ class QsstvWindowEdge(Base):
         return subprocess.CompletedProcess(args,0,"","")
     def test_image_crossing_480s_window_is_complete(self):
         a=make_archive(self.root,"qsstv-420","PD120");write_wav(a/"original.wav",marker_audio(420,127.5,20,12000),12000)
-        with patch.object(general_decoder,"headers",side_effect=self.fake_headers),patch.object(general_decoder.subprocess,"run",side_effect=self.fake_qsstv):
+        with patch.object(general_decoder,"headers",side_effect=self.fake_headers),patch.object(general_decoder.subprocess,"run",side_effect=self.fake_qsstv),\
+             patch.object(general_decoder,"qsstv_available",return_value=True),patch.object(general_decoder,"sandbox_prefix",return_value=[]):
             general_decoder.scan_general(a,final=True)
         names=self.names(a);self.assertEqual(len(names),1,names);self.assertNotIn("partial",names[0])
 

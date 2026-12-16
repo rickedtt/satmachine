@@ -2,11 +2,11 @@
 import datetime as dt,json,urllib.request,time
 from pathlib import Path
 from skyfield.api import EarthSatellite,load
-from station import ROOT,utcnow
+from station import ROOT,HOME,utcnow
 CACHE={}
 def download(url):
  if url in CACHE:return CACHE[url]
- with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"KN4EWT-SSTV/1.2"}),timeout=15) as response:
+ with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"SATMACHINE/0.3 (receive-only)"}),timeout=15) as response:
   data=response.read(2_000_001)
   if len(data)>2_000_000:raise ValueError("Orbital source too large")
  CACHE[url]=data
@@ -32,7 +32,7 @@ def fetch(norad):
     lines=[line.rstrip() for line in data.decode().splitlines() if line.strip()]
     index=next(i for i,l in enumerate(lines) if l.startswith("1 ") and l[2:7].strip().isdigit() and int(l[2:7])==norad)
     values=validate(norad,lines[index-1] if index else str(norad),lines[index],lines[index+1])
-   cache=ROOT/"data/orbit-sources";cache.mkdir(exist_ok=True)
+   cache=HOME/"data/orbit-sources";cache.mkdir(exist_ok=True)
    (cache/(str(norad)+".json")).write_text(json.dumps({"norad_id":norad,"source_url":url,"checked_utc":utcnow().isoformat(),"name":values[0],"line1":values[1],"line2":values[2]},indent=2))
    return *values,url
   except Exception as exc:errors.append(url+": "+type(exc).__name__+" "+str(exc)[:120])

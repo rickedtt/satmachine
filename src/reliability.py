@@ -1,6 +1,6 @@
 """Scheduling and recovery helpers. Receive only."""
-import argparse, datetime as dt, json, subprocess, time
-from station import config, db, iso, parse_time, utcnow, ROOT
+import argparse, datetime as dt, json, time
+from station import config, db, iso, parse_time, utcnow, ROOT, HOME, local_zone,HOME
 from skyfield.api import load, wgs84, EarthSatellite
 
 def fresh(tle, now=None):
@@ -32,9 +32,8 @@ def rebuild_passes(_):
     if not cfg["station"]["location_configured"]: raise RuntimeError("station location not configured")
     c=db(); now=utcnow()
     # Same process lock serializes overlapping refresh commands.
-    import fcntl
-    with (ROOT/"data/schedule.lock").open("a") as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+    from platform_support import locked
+    with locked(HOME/"data/schedule.lock"):
         for event in c.execute("SELECT * FROM events WHERE status='active' AND end_utc>?",(iso(now),)).fetchall():
             tle=c.execute("SELECT * FROM tle WHERE norad_id=?",(event["norad_id"],)).fetchone()
             if not fresh(tle,now): print("stale/missing orbit; retained schedule",event["id"]);continue
@@ -56,8 +55,14 @@ def rebuild_passes(_):
     print("schedule reconciled without deleting history")
 
 def unit_active(pass_id):
-    r=subprocess.run(["systemctl","--user","is-active",f"satellite-sstv-pass-{pass_id}.service"],capture_output=True,text=True,timeout=5)
-    return r.stdout.strip() in ("active","activating","deactivating","reloading")
+    import process_registry
+    return process_registry.running(f"pass-{pass_id}")
+
+def launch(pass_id):
+    """Start one recorder process for the pass; returns an error string or None."""
+    import process_registry
+    try:process_registry.start(f"pass-{pass_id}","receive","--pass-id",str(pass_id));return None
+    except Exception as exc:return f"{type(exc).__name__}: {exc}"
 
 def tick(_):
     c=db(); now=utcnow()
@@ -88,15 +93,10 @@ def tick(_):
         claimed=c.execute("UPDATE passes SET status='running' WHERE id=? AND status IN ('scheduled','retry')",(r["id"],)).rowcount
         if not claimed: c.rollback();continue
         c.execute("INSERT INTO pass_attempts(pass_id,attempts,last_attempt_utc) VALUES(?,1,?) ON CONFLICT(pass_id) DO UPDATE SET attempts=attempts+1,last_attempt_utc=excluded.last_attempt_utc",(r["id"],iso(now)));c.commit()
-        unit=f"satellite-sstv-pass-{r['id']}"
-        subprocess.run(["systemctl","--user","reset-failed",unit],capture_output=True)
-        cmd=["systemd-run","--user",f"--unit={unit}","--collect","--quiet","--property=KillMode=control-group",str(ROOT/".venv/bin/python"),str(ROOT/"src/receive.py"),"--pass-id",str(r["id"])]
-        if config()["receiver"].get("shared_stream",False):
-            cmd[5:5]=["--property=Wants=satellite-sstv-tracker.service","--property=After=satellite-sstv-tracker.service"]
-        result=subprocess.run(cmd,capture_output=True,text=True,timeout=10)
-        if result.returncode:
+        error=launch(r["id"])
+        if error:
             c.execute("UPDATE passes SET status='retry' WHERE id=?",(r["id"],))
-            c.execute("UPDATE pass_attempts SET error=? WHERE pass_id=?",(result.stderr[-1000:],r["id"]));c.commit()
+            c.execute("UPDATE pass_attempts SET error=? WHERE pass_id=?",(error[-1000:],r["id"]));c.commit()
     c.close()
 
 def daemon(_):
@@ -116,18 +116,18 @@ def status(_):
             if (p/"idVendor").read_text().strip()=="0bda" and (p/"idProduct").read_text().strip() in ("2838","2832"):
                 devices.append(p.name)
         except OSError:pass
-    livepath=ROOT/"data/live-status.json";live=json.loads(livepath.read_text()) if livepath.exists() else {}
+    livepath=HOME/"data/live-status.json";live=json.loads(livepath.read_text()) if livepath.exists() else {}
     age=(now-parse_time(live["updated_utc"])).total_seconds() if live.get("updated_utc") else None
     actual_recording=live.get("state")=="recording" and age is not None and age<10
     upcoming=c.execute("SELECT p.*,e.satellite FROM passes p JOIN events e ON e.id=p.event_id WHERE e.status='active' AND p.status IN ('scheduled','retry') AND p.record_end_utc>? ORDER BY p.aos_utc LIMIT 1",(iso(now),)).fetchone()
-    result={"receive_only":True,"usb_rtl_devices":devices,"recording_heartbeat_fresh":actual_recording,"tracking_heartbeat_fresh":live.get("state")=="tracking" and age is not None and age<10,"live_age_seconds":age,"last_live_state":live,"free_gib":shutil.disk_usage(ROOT).free/1024**3,"location":cfg["station"],"next_pass":dict(upcoming) if upcoming else None}
-    if upcoming:result["next_aos_local"]=parse_time(upcoming["aos_utc"]).astimezone(ZoneInfo("America/Chicago")).isoformat()
+    result={"receive_only":True,"usb_rtl_devices":devices,"recording_heartbeat_fresh":actual_recording,"tracking_heartbeat_fresh":live.get("state")=="tracking" and age is not None and age<10,"live_age_seconds":age,"last_live_state":live,"free_gib":shutil.disk_usage(HOME).free/1024**3,"location":cfg["station"],"next_pass":dict(upcoming) if upcoming else None}
+    if upcoming:result["next_aos_local"]=parse_time(upcoming["aos_utc"]).astimezone(local_zone(cfg)).isoformat()
     for r in c.execute("SELECT norad_id,fetched_utc,line1,line2,name FROM tle"):result.setdefault("orbital_data",[]).append({"norad_id":r["norad_id"],"fresh":fresh(r),"fetched_utc":r["fetched_utc"]})
     c.close();print(json.dumps(result,indent=2))
 
 def list_passes(_):
     from zoneinfo import ZoneInfo
-    c=db();now=utcnow();z=ZoneInfo("America/Chicago")
+    c=db();now=utcnow();z=local_zone()
     for r in c.execute("SELECT p.*,e.satellite FROM passes p JOIN events e ON e.id=p.event_id WHERE e.status='active' AND p.record_end_utc>? AND p.status NOT IN ('superseded','cancelled') ORDER BY p.aos_utc",(iso(now),)):
         print(r["id"],r["status"],r["satellite"],parse_time(r["aos_utc"]).astimezone(z).strftime("%Y-%m-%d %I:%M:%S %p %Z"),"to",parse_time(r["los_utc"]).astimezone(z).strftime("%I:%M:%S %p"),f"max={r['max_elevation_deg']:.1f} deg")
     c.close()
@@ -135,7 +135,7 @@ def list_passes(_):
 def images(args):
     from pathlib import Path
     from zoneinfo import ZoneInfo
-    z=ZoneInfo("America/Chicago");today=utcnow().astimezone(z).date()
+    z=local_zone();today=utcnow().astimezone(z).date()
     results=[]
     for f in Path(config()["archive"]["root"]).glob("*/*/images/*.json"):
         try:
@@ -193,7 +193,7 @@ def refresh_tle(args):
             now=iso(utcnow())
             c.execute("INSERT OR REPLACE INTO orbital_checks VALUES(?,?,?,?)",(norad,now,"updated",url))
             c.execute("INSERT INTO tle VALUES(?,?,?,?,?,?) ON CONFLICT(norad_id) DO UPDATE SET name=excluded.name,line1=excluded.line1,line2=excluded.line2,fetched_utc=excluded.fetched_utc,source_url=excluded.source_url",(norad,name,l1,l2,now,url));c.commit()
-            out=ROOT/"data/tle"/f"{norad}.tle";tmp=out.with_suffix(".tmp");tmp.write_text(f"{name}\n{l1}\n{l2}\n");tmp.replace(out)
+            out=HOME/"data/tle"/f"{norad}.tle";tmp=out.with_suffix(".tmp");tmp.write_text(f"{name}\n{l1}\n{l2}\n");tmp.replace(out)
             print("orbital data updated",norad,now,flush=True)
         except Exception as exc:
             cached=c.execute("SELECT * FROM tle WHERE norad_id=?",(norad,)).fetchone()

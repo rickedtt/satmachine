@@ -12,7 +12,7 @@ from sstv import spec
 import sstv.decode as decoder_module
 decoder_module.log_message=lambda *a,**k: None
 decoder_module.progress_bar=lambda *a,**k: None
-from station import ROOT,config,iso,parse_time,utcnow
+from station import ROOT,HOME,DB_PATH,config,iso,parse_time,utcnow,local_zone,station_identity
 from receive import atomic_json,safe_name
 
 from pass_audio import source as pass_source
@@ -25,7 +25,7 @@ def image_details(archive,m,offset,mode,complete):
         obs=wgs84.latlon(site["latitude"],site["longitude"],elevation_m=site["elevation_m"])
         elevation=float((sat-obs).at(ts.from_datetime(when)).altaz()[0].degrees)
     except Exception: pass
-    return {"satellite":m["satellite"],"norad_id":m["norad_id"],"reception_utc":iso(when),"reception_local":when.astimezone(ZoneInfo("America/Chicago")).isoformat(),"nominal_frequency_hz":m["nominal_frequency_hz"],"sstv_mode":mode,"elevation_degrees":elevation,"signal_rms_dbfs":m.get("signal_rms_dbfs"),"signal_quality_note":"Receiver RMS dBFS only; not calibrated SNR or image quality","recording_status":m.get("recording_status",m["state"]),"audio_offset_seconds":offset,"complete_audio_available":complete and m.get("save_pass_audio",True),"test":m.get("test",False),"archive":str(archive)}
+    return {"satellite":m["satellite"],"norad_id":m["norad_id"],"reception_utc":iso(when),"reception_local":when.astimezone(local_zone()).isoformat(),"nominal_frequency_hz":m["nominal_frequency_hz"],"sstv_mode":mode,"elevation_degrees":elevation,"signal_rms_dbfs":m.get("signal_rms_dbfs"),"signal_quality_note":"Receiver RMS dBFS only; not calibrated SNR or image quality","recording_status":m.get("recording_status",m["state"]),"audio_offset_seconds":offset,"complete_audio_available":complete and m.get("save_pass_audio",True),"test":m.get("test",False),"archive":str(archive)}
 
 def publish_preview(archive,state,decoder,vis_end,header_start,mode,available,duration,forced):
     """Render only received audio using the existing decoder; leave originals untouched."""
@@ -55,10 +55,14 @@ def _scan_archive(archive,final=False):
     m=json.loads(mf.read_text());wav=pass_source(archive,m)
     if not wav.exists() or "actual_start_utc" not in m:return
     expected=str(m.get("sstv_mode","")).replace("-","").upper()
-    if expected in ("PD120","PD180","PD240","BW24","ROBOT 24 B/W"):
+    from platform_support import qsstv_available,tool_path
+    if expected in ("PD120","PD180","PD240","BW24","ROBOT 24 B/W") and tool_path("sstv-decoder-bridge"):
         from pd_decoder import scan_pd
         return scan_pd(archive,final)
-    if str(m.get("sstv_mode","")).strip().lower() not in {mode.NAME.lower() for mode in spec.VIS_MAP.values()}:
+    from decoder_registry import key
+    builtin=str(m.get("sstv_mode","")).strip().lower() in {mode.NAME.lower() for mode in spec.VIS_MAP.values()}
+    # Without QSSTV, Auto falls back to the built-in colaclanth decoder below.
+    if not builtin and not (key(m.get("sstv_mode","")) in ("auto","autodetect","eventdependent","") and not qsstv_available()):
         from general_decoder import scan_general
         return scan_general(archive,final)
     statefile=archive/"decode-state.json"
@@ -154,7 +158,7 @@ def decoder_loop(once=False,archive=None):
         time.sleep(2)
 
 def outbox():
-    p=ROOT/"data/notifications.sqlite3";c=sqlite3.connect(p,timeout=15);c.row_factory=sqlite3.Row;c.execute("PRAGMA journal_mode=WAL")
+    p=HOME/"data/notifications.sqlite3";c=sqlite3.connect(p,timeout=15);c.row_factory=sqlite3.Row;c.execute("PRAGMA journal_mode=WAL")
     c.execute("CREATE TABLE IF NOT EXISTS messages(key TEXT PRIMARY KEY,kind TEXT,payload TEXT,attachment TEXT,state TEXT DEFAULT 'pending',attempts INTEGER DEFAULT 0,next_utc TEXT,last_error TEXT,sent_utc TEXT)")
     c.commit();return c
 
@@ -174,29 +178,29 @@ def collect_notifications(c):
                 if side.exists():enqueue(c,key+":"+image.name,"image",json.loads(side.read_text()),image)
         except Exception as exc:print("notification collection:",repr(exc),flush=True)
     # Report startup failures that may not have produced an archive.
-    station=sqlite3.connect("file:"+str(ROOT/"data/station.sqlite3")+"?mode=ro",uri=True);station.row_factory=sqlite3.Row
+    station=sqlite3.connect("file:"+str(DB_PATH)+"?mode=ro",uri=True);station.row_factory=sqlite3.Row
     for r in station.execute("SELECT p.*,e.satellite,e.norad_id,e.frequency_hz nominal_frequency_hz,e.sstv_mode FROM passes p JOIN events e ON e.id=p.event_id WHERE p.status IN ('failed','missed') AND e.status='active'"):
         enqueue(c,f"pass:{r['id']}:{r['status']}","pass_"+r["status"],dict(r))
     station.close()
     import shutil
-    free=shutil.disk_usage(ROOT).free/1024**3
+    free=shutil.disk_usage(HOME).free/1024**3
     if free<3:
         enqueue(c,"storage-low:"+utcnow().strftime("%Y-%m-%d"),"storage_low",{"satellite":"STATION STORAGE","norad_id":None,"actual_start_utc":iso(utcnow()),"state":f"Only {free:.2f} GiB free; recording requires 2 GiB plus full-pass capacity. No files deleted."})
 
 def mail_config():
-    p=ROOT/"config/mail.toml"
+    p=HOME/"config/mail.toml"
     return tomllib.loads(p.read_text()) if p.exists() else {}
 class DeliveryUncertain(RuntimeError): pass
 class DeliveryRejected(RuntimeError): pass
 
 def send_message(row,cfg):
     secret=Path(cfg["password_file"]).expanduser()
-    if secret.stat().st_mode & 0o077:raise RuntimeError("SMTP password file must be mode 600")
+    if os.name=="posix" and secret.stat().st_mode & 0o077:raise RuntimeError("SMTP password file must be mode 600")
     password=secret.read_text().strip()
     if not password:raise RuntimeError("SMTP credential empty")
-    data=json.loads(row["payload"]);when=data.get("reception_utc",data.get("actual_start_utc",data.get("aos_utc",iso(utcnow()))));local=parse_time(when).astimezone(ZoneInfo("America/Chicago"))
-    msg=EmailMessage();msg["From"]=cfg["sender"];msg["To"]=cfg["recipient"];msg["Subject"]=f"KN4EWT SSTV: {row['kind']} — {data.get('satellite','station')} — {local:%b %d %I:%M %p %Z}"
-    msg["Message-ID"]="<"+hashlib.sha256(row["key"].encode()).hexdigest()+"@satmachine.kn4ewt>"
+    data=json.loads(row["payload"]);when=data.get("reception_utc",data.get("actual_start_utc",data.get("aos_utc",iso(utcnow()))));local=parse_time(when).astimezone(local_zone());call=station_identity()[0]
+    msg=EmailMessage();msg["From"]=cfg["sender"];msg["To"]=cfg["recipient"];msg["Subject"]=f"{call or 'SATMACHINE'} SSTV: {row['kind']} — {data.get('satellite','station')} — {local:%b %d %I:%M %p %Z}"
+    msg["Message-ID"]="<"+hashlib.sha256(row["key"].encode()).hexdigest()+"@satmachine.local>"
     lines=[f"Satellite: {data.get('satellite','unknown')}",f"NORAD ID: {data.get('norad_id','unknown')}",f"Reception local time: {local.isoformat()}",f"Frequency: {data.get('nominal_frequency_hz','unavailable')} Hz",f"SSTV mode: {data.get('sstv_mode','unavailable')}",f"Elevation: {data.get('elevation_degrees',data.get('current_elevation_degrees','unavailable'))}",f"Signal level RMS dBFS (not SNR): {data.get('signal_rms_dbfs','unavailable')}",f"Recording status: {data.get('recording_status',data.get('state',data.get('status','unavailable')))}",f"Archive: {data.get('archive',data.get('archive_path','see station archive'))}"]
     if data.get("event_notes"):lines.append("Event caveats: "+data["event_notes"])
     if data.get("errors"):lines.append("Errors: "+str(data["errors"]))
@@ -245,10 +249,7 @@ def mail_loop(once=False):
     while True:
         try:
             collect_notifications(c)
-            # The local credential wizard owns the first SMTP test; avoid a race.
-            import subprocess
-            wizard=subprocess.run(["systemctl","--user","is-active","sstv-email-setup.service"],capture_output=True,text=True,timeout=3)
-            if wizard.stdout.strip()!="active":mail_tick(c)
+            mail_tick(c)
         except Exception as exc:print("mail worker:",type(exc).__name__,flush=True)
         if once:return
         time.sleep(5)

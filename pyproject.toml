@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "satmachine"
+version = "0.3.0"
+description = "Receive-only satellite SSTV ground station (RTL-SDR) with a desktop window"
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26", "scipy>=1.11", "skyfield>=1.48", "soundfile>=0.12", "pillow>=10",
+  "beautifulsoup4>=4.12", "python-dateutil>=2.8", "tzdata", "PySide6>=6.6", "sounddevice>=0.4.6",
+]
+classifiers = ["Programming Language :: Python :: 3", "Operating System :: POSIX :: Linux", "Operating System :: Microsoft :: Windows", "Topic :: Communications :: Ham Radio"]
+
+[project.optional-dependencies]
+test = ["PySSTV==0.5.7"]
+
+[project.scripts]
+satmachine = "satmachine.__main__:main"
+
+[project.gui-scripts]
+satmachine-gui = "satmachine.gui.app:main"
+
+[project.urls]
+Source = "https://github.com/rickedtt/satmachine"
+
+[tool.setuptools]
+packages = ["satmachine", "satmachine.gui"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+"satmachine.gui" = ["icon.png"]
