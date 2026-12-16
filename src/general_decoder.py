@@ -61,7 +61,7 @@ def scan_general(archive,final=False,force_auto=False):
    rate=source.samplerate;source.seek(min(round(offset*rate),len(source)));samples=source.read(min(round(480*rate),len(source)-source.tell()),dtype="float32")
   if samples.ndim>1:samples=samples.mean(axis=1)
   gcd=math.gcd(rate,12000);samples=resample_poly(samples,12000//gcd,rate//gcd);rate=12000;scanned=len(samples)/rate
-  with (archive/"decoder.log").open("a") as log,contextlib.redirect_stdout(log),contextlib.redirect_stderr(log):
+  with (archive/"decoder.log").open("a",encoding="utf-8") as log,contextlib.redirect_stdout(log),contextlib.redirect_stderr(log):
    found=headers(samples,rate) if requested["id"]!="DRM" else []
    outputs=[]
    with tempfile.TemporaryDirectory(prefix="general-decode-",dir=HOME/"data") as work:
@@ -71,7 +71,7 @@ def scan_general(archive,final=False,force_auto=False):
     elif requested["id"]!="Auto" and requested["backend"]=="qsstv":args.extend(["--mode",requested["id"]])
     if requested["backend"]!="open-sstv" and qsstv_available():
      sandbox=sandbox_prefix(work,HOME/"data/qsstv-private")
-     r=subprocess.run(sandbox+args+[str(snapshot)],env=environment(),capture_output=True,text=True,timeout=85)
+     r=subprocess.run(sandbox+args+[str(snapshot)],env=environment(),capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=85)
      log.write(r.stdout+"\n"+r.stderr[-3000:]+"\n")
      if r.returncode not in (0,1):raise RuntimeError("QSSTV batch decode failed: "+str(r.returncode))
      for index,path in enumerate(sorted((work/"decoded").glob("*"),key=lambda p:int(re.search(r"_(\d+)_",p.name)[1]) if re.search(r"_(\d+)_",p.name) else 0)):

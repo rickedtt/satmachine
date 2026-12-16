@@ -12,8 +12,8 @@ TMP=tempfile.TemporaryDirectory();HOME=Path(TMP.name);os.environ["SATMACHINE_HOM
 sys.path[:0]=[str(REPO),str(REPO/"src"),str(REPO/"vendor/sstv")]
 import station
 station.ensure_home()
-cfg=HOME/"config/station.toml";txt=cfg.read_text() if cfg.exists() else ""
-cfg.write_text('[station]\ncallsign="N0CALL"\nplace="Sample station · fixed antenna"\nlatitude=45.0\nlongitude=-100.0\nlocation_configured=true\n'+txt[txt.find("[receiver]"):] if "[receiver]" in txt else '[station]\ncallsign="N0CALL"\nplace="Sample station · fixed antenna"\nlatitude=45.0\nlongitude=-100.0\nlocation_configured=true\n')
+cfg=HOME/"config/station.toml";txt=cfg.read_text(encoding="utf-8") if cfg.exists() else ""
+cfg.write_text('[station]\ncallsign="N0CALL"\nplace="Sample station · fixed antenna"\nlatitude=45.0\nlongitude=-100.0\nlocation_configured=true\n'+txt[txt.find("[receiver]"):] if "[receiver]" in txt else '[station]\ncallsign="N0CALL"\nplace="Sample station · fixed antenna"\nlatitude=45.0\nlongitude=-100.0\nlocation_configured=true\n',encoding="utf-8")
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QColor,QImage,QPainter
 from PySide6.QtWidgets import QApplication

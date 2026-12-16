@@ -149,7 +149,7 @@ def install(info,progress=None,log=print):
         subprocess.Popen(windows_command(path),close_fds=True,creationflags=flags)
         log("Installer started; SATMACHINE will reopen when it finishes");return "exit"
     log("Installing "+name+"…")
-    done=subprocess.run(pip_command(path,kind),capture_output=True,text=True)
+    done=subprocess.run(pip_command(path,kind),capture_output=True,text=True,encoding="utf-8",errors="replace")
     if done.returncode:
         if was_running:_restart_engine()
         raise UpdateError("pip failed:\n"+(done.stderr or done.stdout)[-2000:])
@@ -172,7 +172,7 @@ def settings():
 
 def save_settings(**changes):
     data=settings();data.update(changes);p=_settings_path()
-    p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(data,indent=1));return data
+    p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(data,indent=1),encoding="utf-8");return data
 
 def due(now=None):
     if os.environ.get("SATMACHINE_NO_UPDATE_CHECK"):return False

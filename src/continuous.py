@@ -97,7 +97,7 @@ def select_target(c,cfg,now):
     return norad,int(sat["frequency_hz"]),sat["name"]
 
 def main():
-    cfg=config();lock=LOCK.open("a");ps.lock(lock,blocking=False)
+    cfg=config();lock=LOCK.open("a",encoding="utf-8");ps.lock(lock,blocking=False)
     lock.write("continuous tracker pid="+str(os.getpid())+"\n");lock.flush()
     bridge=Bridge();rtl=sock=log=None
     signal.signal(signal.SIGTERM,lambda *a:STOP.set());signal.signal(signal.SIGINT,lambda *a:STOP.set())
@@ -105,7 +105,7 @@ def main():
     ts=load.timescale(builtin=True);site=cfg["station"];observer=wgs84.latlon(site["latitude"],site["longitude"],elevation_m=site["elevation_m"])
     try:
         norad,nominal,name=select_target(c,cfg,utcnow())
-        log=(HOME/"data/radio.log").open("a")
+        log=(HOME/"data/radio.log").open("a",encoding="utf-8")
         # One receive-only IQ server (rtl_tcp, or the SoapySDR bridge for other receivers) owns the hardware. Never transmit.
         rtl=sdr.start_iq_server(cfg,nominal,log)
         deadline=time.monotonic()+8

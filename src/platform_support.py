@@ -45,7 +45,7 @@ def unlock(handle):
 
 @contextlib.contextmanager
 def locked(path,exclusive=True,blocking=True):
-    with open(path,"a") as handle:
+    with open(path,"a",encoding="utf-8") as handle:
         lock(handle,exclusive,blocking)
         try:yield handle
         finally:unlock(handle)
@@ -131,7 +131,7 @@ def stream_server(path):
     path=Path(path)
     if IS_WIN:
         listener=socket.socket();listener.bind(("127.0.0.1",0));token=secrets.token_hex(16)
-        tmp=_info(path).with_suffix(".tmp");tmp.write_text(json.dumps({"port":listener.getsockname()[1],"token":token}));tmp.replace(_info(path))
+        tmp=_info(path).with_suffix(".tmp");tmp.write_text(json.dumps({"port":listener.getsockname()[1],"token":token}),encoding="utf-8");tmp.replace(_info(path))
     else:
         if path.exists():path.unlink()
         listener=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);listener.bind(str(path));os.chmod(path,0o600);token=None

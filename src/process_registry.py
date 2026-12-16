@@ -77,7 +77,7 @@ def start(name,module,*args,env=None):
         proc=subprocess.Popen(command(module,*args),stdout=out,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,env=environment,cwd=str(HOME),**popen_kwargs())
     _procs[name]=proc
     tmp=pid_file(name).with_suffix(".tmp")
-    tmp.write_text(json.dumps({"pid":proc.pid,"module":module,"args":list(args),"started":time.time()}));tmp.replace(pid_file(name))
+    tmp.write_text(json.dumps({"pid":proc.pid,"module":module,"args":list(args),"started":time.time()}),encoding="utf-8");tmp.replace(pid_file(name))
     return proc
 
 def forget(name):
@@ -91,7 +91,7 @@ def stop(name,timeout=10):
     if proc is not None and proc.poll() is not None:proc=None
     if not data or (proc is None and not _matches(data)):
         forget(name);return False
-    stop_file(name).write_text("stop")
+    stop_file(name).write_text("stop",encoding="utf-8")
     deadline=time.monotonic()+timeout
     while time.monotonic()<deadline:
         if proc is not None and proc.poll() is not None:break

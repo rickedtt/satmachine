@@ -102,6 +102,13 @@ jobs:
           python -c "import sys,subprocess;r=subprocess.run([r'dist\SATMACHINE\satmachine-cli.exe','doctor'],capture_output=True,text=True);print(r.stdout);sys.exit('NO  Station settings' in r.stdout)"
           if ($LASTEXITCODE -ne 0) { throw "station settings unreadable on Windows" }
           if (-not (Test-Path "$env:SATMACHINE_HOME\config\station.toml")) { throw "first-run station folder missing" }
+          # Non-ASCII settings must load (v0.3.1 crashed reading UTF-8 station.toml as cp1252).
+          $cfg = "$env:SATMACHINE_HOME\config\station.toml"
+          $text = [IO.File]::ReadAllText($cfg).Replace('place=""', 'place="Z' + [char]0xFC + 'rich ' + [char]0xB7 + ' ' + [char]0x041C + [char]0x043E + [char]0x0441 + [char]0x043A + [char]0x0432 + [char]0x0430 + '"')
+          [IO.File]::WriteAllText($cfg, $text, (New-Object Text.UTF8Encoding $false))
+          $out = dist\SATMACHINE\satmachine-cli.exe doctor | Out-String
+          Write-Output $out
+          if ($out -notmatch "ok\s+Station settings") { throw "station.toml with non-ASCII text did not load" }
           exit 0
         shell: pwsh
         env:

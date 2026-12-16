@@ -17,6 +17,8 @@ ICON=os.path.join(SPECPATH,"satmachine.ico")
 
 a=Analysis([os.path.join(SPECPATH,"entry.py")],pathex=PATHEX,datas=datas,hiddenimports=hidden,excludes=["tkinter","matplotlib","IPython"],noarchive=False)
 pyz=PYZ(a.pure)
-gui=EXE(pyz,a.scripts,[],exclude_binaries=True,name="SATMACHINE",icon=ICON,console=False,upx=False)
-cli=EXE(pyz,a.scripts,[],exclude_binaries=True,name="satmachine-cli",icon=ICON,console=True,upx=False)
+# UTF-8 mode: text files and pipes default to UTF-8, not the Windows code page (cp1252).
+UTF8=[("X utf8_mode=1",None,"OPTION")]
+gui=EXE(pyz,a.scripts,UTF8,exclude_binaries=True,name="SATMACHINE",icon=ICON,console=False,upx=False)
+cli=EXE(pyz,a.scripts,UTF8,exclude_binaries=True,name="satmachine-cli",icon=ICON,console=True,upx=False)
 COLLECT(gui,cli,a.binaries,a.datas,name="SATMACHINE",upx=False)

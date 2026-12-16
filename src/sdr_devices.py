@@ -75,7 +75,7 @@ def soapy_devices(timeout=20):
     """SoapySDR.Device.enumerate() as dicts (empty if SoapySDR is missing or fails)."""
     cmd=bridge_command("list")
     if not cmd:return []
-    try:r=subprocess.run(cmd,capture_output=True,text=True,timeout=timeout,**ps.popen_kwargs())
+    try:r=subprocess.run(cmd,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=timeout,**ps.popen_kwargs())
     except (OSError,subprocess.SubprocessError):return []
     try:found=json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode==0 and r.stdout.strip() else []
     except (ValueError,IndexError):return []

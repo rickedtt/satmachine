@@ -23,12 +23,12 @@ def enable():
     if _systemd():
         unit=_config()/"systemd/user"/UNIT;unit.parent.mkdir(parents=True,exist_ok=True)
         unit.write_text("[Unit]\nDescription=SATMACHINE receive-only satellite SSTV station\nAfter=network-online.target sound.target\n\n"
-                        "[Service]\n"+(f"Environment={env}\n" if env else "")+"ExecStart="+" ".join(_quote(c) for c in cmd)+"\nRestart=on-failure\nRestartSec=15\n\n[Install]\nWantedBy=default.target\n")
+                        "[Service]\n"+(f"Environment={env}\n" if env else "")+"ExecStart="+" ".join(_quote(c) for c in cmd)+"\nRestart=on-failure\nRestartSec=15\n\n[Install]\nWantedBy=default.target\n",encoding="utf-8")
         subprocess.run(["systemctl","--user","daemon-reload"],check=False)
         subprocess.run(["systemctl","--user","enable","--now",UNIT],check=True)
         return "SATMACHINE engine enabled as systemd user unit "+UNIT
     entry=_config()/"autostart/satmachine-engine.desktop";entry.parent.mkdir(parents=True,exist_ok=True)
-    entry.write_text("[Desktop Entry]\nType=Application\nName=SATMACHINE station engine\nNoDisplay=true\nExec="+("env "+env+" " if env else "")+" ".join(_quote(c) for c in cmd)+"\nX-GNOME-Autostart-enabled=true\n")
+    entry.write_text("[Desktop Entry]\nType=Application\nName=SATMACHINE station engine\nNoDisplay=true\nExec="+("env "+env+" " if env else "")+" ".join(_quote(c) for c in cmd)+"\nX-GNOME-Autostart-enabled=true\n",encoding="utf-8")
     return "SATMACHINE engine will start at desktop login ("+str(entry)+")"
 
 def disable():

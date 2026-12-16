@@ -27,7 +27,7 @@ def range_rate_km_s(sat,observer,ts,when):
     p=(sat-observer).at(ts.from_datetime(when));return float(np.dot(p.position.km,p.velocity.km_per_s)/np.linalg.norm(p.position.km))
 def safe_name(s): return "".join(c if c.isalnum() or c in "-_" else "_" for c in s).strip("_")
 def atomic_json(path,value):
-    tmp=path.with_name(path.name+f".{os.getpid()}.tmp");tmp.write_text(json.dumps(value,indent=2)+"\n");tmp.replace(path)
+    tmp=path.with_name(path.name+f".{os.getpid()}.tmp");tmp.write_text(json.dumps(value,indent=2)+"\n",encoding="utf-8");tmp.replace(path)
 def write_live(p): atomic_json(HOME/"data/live-status.json",p)
 def recv_exact(sock,n):
     out=b""
@@ -79,7 +79,7 @@ def main(pass_id,simulate_seconds=None):
     from pass_audio import saving,source,check_capacity
     save=saving(ROOT)
     check_capacity(ar,needed,cfg["receiver"]["minimum_free_gib"]*1024**3,save)
-    lock=(HOME/"data/recording.lock" if shared else LOCK).open("a");ps.lock(lock,blocking=False)
+    lock=(HOME/"data/recording.lock" if shared else LOCK).open("a",encoding="utf-8");ps.lock(lock,blocking=False)
     archive=ar/start.strftime("%Y-%m-%d")/f"{safe_name(row['satellite'])}_{row['norad_id']}_{start.strftime('%Y%m%dT%H%M%SZ')}"
     if archive.exists(): archive=archive.with_name(archive.name+"_"+utcnow().strftime("%H%M%S%f"))
     archive.mkdir(parents=True,exist_ok=False);(archive/"images").mkdir()
@@ -89,7 +89,7 @@ def main(pass_id,simulate_seconds=None):
         m.update(original_audio_available=False,recording_status="Audio saving off · live decoding only")
     wavpath=source(archive,m)
     atomic_json(archive/"manifest.json",m)
-    (archive/"orbital-elements.txt").write_text(f"{tle['name']}\n{tle['line1']}\n{tle['line2']}\n")
+    (archive/"orbital-elements.txt").write_text(f"{tle['name']}\n{tle['line1']}\n{tle['line2']}\n",encoding="utf-8")
     atomic_json(archive/"event-sources.json",m["event_sources"]);atomic_json(archive/"receiver-settings.json",cfg["receiver"])
     c.execute("UPDATE passes SET archive_path=? WHERE id=?",(str(archive),pass_id));c.commit()
     ts=load.timescale(builtin=True);site=cfg["station"];observer=wgs84.latlon(site["latitude"],site["longitude"],elevation_m=site["elevation_m"]);sat=EarthSatellite(tle["line1"],tle["line2"],tle["name"],ts);nominal=int(row["frequency_hz"])
@@ -99,7 +99,7 @@ def main(pass_id,simulate_seconds=None):
     try:
         initial=round(nominal*(1-range_rate_km_s(sat,observer,ts,utcnow())/C_KM_S))
         if shared:
-            log=(archive/"reception.log").open("a")
+            log=(archive/"reception.log").open("a",encoding="utf-8")
             log.write("Recording continuous tracker feed; hardware/Doppler remain owned by satellite-sstv-tracker.service\n");log.flush()
             sock,token=ps.stream_connect(HOME/"data/receiver-stream.sock")
             hello={"pass_id":pass_id,"norad_id":row["norad_id"],"frequency_hz":nominal}
@@ -114,7 +114,7 @@ def main(pass_id,simulate_seconds=None):
                 probe.bind(("127.0.0.1",12345))
             finally: probe.close()
             initial=round(nominal*(1-range_rate_km_s(sat,observer,ts,utcnow())/C_KM_S))
-            log=(archive/"reception.log").open("a")
+            log=(archive/"reception.log").open("a",encoding="utf-8")
             choice=sdr.choose(cfg);m["receiver_device"]=choice["label"];m["receiver_backend"]=choice["backend"]
             rtl=sdr.start_iq_server(cfg,initial,log,choice=choice)
             deadline=time.monotonic()+8
@@ -141,7 +141,7 @@ def main(pass_id,simulate_seconds=None):
         sr=cfg["receiver"]["iq_sample_rate"];arate=cfg["receiver"]["audio_sample_rate"]
         demod=FMDemodulator(sr,arate,row["bandwidth_hz"])
         pairs=IQPairs();last_tune=last_check=0;frames=0;started_mono=time.monotonic()
-        tuning_file=(archive/"tuning.csv").open("w",newline="");tuning=csv.writer(tuning_file);tuning.writerow(["utc","range_rate_km_s","doppler_hz","tuned_frequency_hz","elevation_deg","signal_rms_dbfs","gain_control_mode"])
+        tuning_file=(archive/"tuning.csv").open("w",newline="",encoding="utf-8");tuning=csv.writer(tuning_file);tuning.writerow(["utc","range_rate_km_s","doppler_hz","tuned_frequency_hz","elevation_deg","signal_rms_dbfs","gain_control_mode"])
         m.update(state="recording",actual_start_utc=iso(utcnow()));atomic_json(archive/"manifest.json",m)
         with wave.open(str(wavpath),"wb") as wav:
             wav.setnchannels(1);wav.setsampwidth(2);wav.setframerate(arate)
