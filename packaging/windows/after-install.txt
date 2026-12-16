@@ -4,14 +4,16 @@ Before the first pass:
 
 1. RTL-SDR driver: plug in the dongle, run Zadig (https://zadig.akeo.ie), choose
    "Bulk-In, Interface (Interface 0)" (Options > List All Devices) and install the WinUSB driver.
+   Other receivers (Airspy, HackRF, LimeSDR, SDRplay, ...): install the maker's driver
+   (SDRplay: the SDRplay API). SATMACHINE finds the receiver itself; Settings shows which.
 2. Station location: if you entered a grid square during setup it is already set.
    Otherwise SATMACHINE asks for your Maidenhead grid square when it first starts
    (or enter latitude/longitude in Settings, tick "Location is set" and Save).
-3. Station tab > Run checks to confirm rtl_tcp, the dongle and audio output.
+3. Station tab > Run checks to confirm the receiver and audio output.
 
 Your settings, recordings and images are kept in %LOCALAPPDATA%\SATMACHINE.
 QSSTV and DRM decoding are not available on Windows; the built-in decoders cover
 Robot, Martin, Scottie and PD modes.
 
 The bundled rtl_tcp/rtl_fm come from rtl-sdr-blog (GPL-2.0); see tools\ in the
-program folder.
+program folder. SoapySDR and its modules (conda-forge) are in soapy\.

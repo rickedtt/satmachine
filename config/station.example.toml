@@ -14,6 +14,8 @@ radio_horizon_degrees=0.0
 [receiver]
 shared_stream=true
 continuous_norad_id=57172
+sdr_driver="auto"
+sdr_args=""
 device_serial="REVIEW_NO_DEVICE"
 gain_mode="auto"
 gain_db=28.0

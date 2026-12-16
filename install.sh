@@ -44,6 +44,18 @@ if [ "$SYSTEM" = 1 ]; then
     *) echo "Unknown distribution '$ID': install Python 3.11+, pipx, rtl-sdr, PortAudio, libsndfile, bubblewrap and xcb-util-cursor yourself, then rerun with --no-system." >&2; exit 1;;
   esac
 
+  # Other receivers (Airspy, HackRF, SDRplay, LimeSDR, bladeRF, PlutoSDR, ...) through SoapySDR.
+  # Best effort, one package at a time: names differ between releases and none is required for RTL-SDR.
+  say "Adding SoapySDR support for receivers other than RTL-SDR (optional)"
+  case "$FAMILY" in
+    *" debian "*|*" ubuntu "*) SOAPY="soapysdr-tools python3-soapysdr python3-numpy soapysdr-module-all soapysdr0.8-module-all"; PM="$SUDO apt-get install -y";;
+    *" fedora "*|*" rhel "*) SOAPY="SoapySDR python3-SoapySDR python3-numpy soapy-rtlsdr soapy-airspy soapy-hackrf soapy-lms7 soapy-uhd"; PM="$SUDO dnf install -y";;
+    *" arch "*) SOAPY="soapysdr python-numpy soapyrtlsdr soapyhackrf soapyairspy soapylms7 soapyuhd"; PM="$SUDO pacman -S --needed --noconfirm";;
+    *" suse "*|*" opensuse "*) SOAPY="soapy-sdr python3-SoapySDR python3-numpy soapysdr0.8-module-rtlsdr soapysdr0.8-module-airspy soapysdr0.8-module-hackrf soapysdr0.8-module-lms7"; PM="$SUDO zypper --non-interactive install";;
+  esac
+  for pkg in $SOAPY; do $PM "$pkg" >/dev/null 2>&1 || echo "  (package $pkg not available here; skipped)"; done
+  echo "  SDRplay receivers also need the SDRplay API from sdrplay.com (not redistributable)."
+
   if ! ls /etc/udev/rules.d/*rtl* /usr/lib/udev/rules.d/*rtl* /lib/udev/rules.d/*rtl* >/dev/null 2>&1; then
     say "Adding RTL-SDR udev rule (lets your user open the dongle)"
     printf 'SUBSYSTEM=="usb", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="2838", MODE="0660", TAG+="uaccess"\nSUBSYSTEM=="usb", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="2832", MODE="0660", TAG+="uaccess"\n' | $SUDO tee /etc/udev/rules.d/20-rtlsdr.rules >/dev/null
@@ -113,6 +125,8 @@ if [ -n "$QSSTV" ]; then
 fi
 
 "$BIN" doctor || true
+say "Detecting SDR receivers"
+"$BIN" sdr || true
 if [ "$AUTOSTART" = 1 ]; then say "Starting the station engine at login"; "$BIN" autostart on; fi
 say "Done. Open SATMACHINE from the menu (or run: satmachine). Set your station location in the Settings tab."
 [ "$SYSTEM" = 1 ] && echo "If the dongle was plugged in before installing, unplug and replug it once."

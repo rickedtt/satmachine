@@ -11,7 +11,7 @@ def _child_output():
 def run_module(module,args):
     """Internal: how the engine starts its children (`satmachine run <module> ...`)."""
     import runpy,process_registry
-    allowed={"continuous","receive","manual_receive","workers","station_speaker","refresh","discovery","engine","dashboard"}
+    allowed={"continuous","receive","manual_receive","workers","station_speaker","refresh","discovery","engine","dashboard","soapy_bridge"}
     if module not in allowed:raise SystemExit("unknown station module: "+module)
     process_registry.watch_stop_file()
     sys.argv=[module,*args]
@@ -40,6 +40,7 @@ def main(argv=None):
     sub.add_parser("stop",help="stop the station engine and all station processes")
     sub.add_parser("status",help="show engine and receiver status")
     sub.add_parser("doctor",help="check the installation (never opens the radio)")
+    sub.add_parser("sdr",help="list the SDR receivers found and the one that will be used")
     a=sub.add_parser("autostart",help="start the engine at login");a.add_argument("state",choices=["on","off","status"])
     s=sub.add_parser("station",help="old satstation commands (list-passes, add-event, ...)");s.add_argument("args",nargs=argparse.REMAINDER)
     sub.add_parser("web",help="legacy browser dashboard on http://127.0.0.1:8765")
@@ -77,6 +78,8 @@ def main(argv=None):
         import control;results=control.doctor()
         for name,ok,detail in results:print(f"{'ok ' if ok else 'NO '} {name:30} {detail}")
         return 0 if all(ok for name,ok,_ in results if "optional" not in name) else 1
+    if cmd=="sdr":
+        import sdr_devices;return sdr_devices.main()
     if cmd=="autostart":
         from satmachine import autostart
         if args.state=="status":print("on" if autostart.enabled() else "off");return 0

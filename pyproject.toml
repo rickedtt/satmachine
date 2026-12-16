@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "satmachine"
-version = "0.3.1"
-description = "Receive-only satellite SSTV ground station (RTL-SDR) with a desktop window"
+version = "0.4.0"
+description = "Receive-only satellite SSTV ground station (RTL-SDR, or any SoapySDR receiver) with a desktop window"
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }
 requires-python = ">=3.11"

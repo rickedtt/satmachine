@@ -42,7 +42,8 @@ class Retune(unittest.TestCase):
              patch.object(mr,"config",return_value=cfg),patch.object(mr,"selected",side_effect=fake_selected),\
              patch.object(mr,"due",side_effect=fake_due),patch.object(mr,"LOCK",root/"lock"),\
              patch.object(mr,"write_live",side_effect=lives.append),patch.object(mr.subprocess,"Popen",side_effect=fake_popen),\
-             patch.object(mr.signal,"signal"),patch.object(mr.ps,"tool_path",return_value="rtl_fm"):
+             patch.object(mr.signal,"signal"),patch.object(mr.ps,"tool_path",return_value="rtl_fm"),\
+             patch.object(mr.sdr,"choose",return_value=dict(backend="rtl",label="RTL-SDR",driver="rtlsdr",args="",reason="test")):
             mr.main()
         return procs,lives
     def freq(self,proc):return int(proc.args[proc.args.index("-f")+1])

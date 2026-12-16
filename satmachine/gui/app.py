@@ -124,20 +124,26 @@ class MainWindow(QMainWindow):
     def tab_settings(self):
         w=QWidget();v=QVBoxLayout(w);self.fields={}
         labels={"location_configured":"Location is set","grid_square":"Grid square (sets lat/lon)","radio_horizon_degrees":"Radio horizon (°)","elevation_m":"Elevation (m)","timezone":"Time zone (blank = computer's)",
-                "shared_stream":"Shared tracker feed","continuous_norad_id":"Track when idle (NORAD)","device_serial":"Dongle serial or index","gain_db":"Gain (dB)","ppm":"Frequency correction (ppm)"}
+                "shared_stream":"Shared tracker feed","continuous_norad_id":"Track when idle (NORAD)","device_serial":"Receiver serial (RTL-SDR: serial or index)","sdr_driver":"SDR receiver type","sdr_args":"Extra SoapySDR arguments","gain_db":"Gain (dB)","ppm":"Frequency correction (ppm)"}
         for table,keys in control.SETTINGS.items():
             box=QGroupBox(table.title());form=QFormLayout(box)
             for key,(kind,*_) in keys.items():
-                widget=QCheckBox() if kind is bool else QComboBox() if key=="gain_mode" else QLineEdit()
+                widget=QCheckBox() if kind is bool else QComboBox() if key in ("gain_mode","sdr_driver") else QLineEdit()
                 if key=="gain_mode":widget.addItems(["auto","manual"])
+                if key=="sdr_driver":
+                    import sdr_devices;widget.addItems(sdr_devices.DRIVERS);widget.setEditable(True)
+                    widget.setToolTip("auto picks the receiver that is plugged in (RTL-SDR first). Other types need SoapySDR and its module.")
                 self.fields[(table,key)]=widget;form.addRow(labels.get(key,key.replace("_"," ").capitalize()),widget)
+            if table=="receiver":
+                row=QHBoxLayout();self.sdr_info=QLabel("Receiver: detecting…");self.sdr_info.setWordWrap(True)
+                b=QPushButton("Detect receivers");b.clicked.connect(self.detect_sdr);row.addWidget(self.sdr_info,1);row.addWidget(b);form.addRow(row)
             v.addWidget(box)
         save=QPushButton("Save settings");save.clicked.connect(self.save_settings);v.addWidget(save,0,Qt.AlignLeft)
         mail=QGroupBox("Email notices");f=QFormLayout(mail);self.mail={k:QLineEdit() for k in ("sender","recipient","host","port","password")}
         self.mail["password"].setEchoMode(QLineEdit.Password);self.mail["password"].setPlaceholderText("leave blank to keep the saved password");self.mail_on=QCheckBox("Send email notices")
         for k,wid in self.mail.items():f.addRow(k.title() if k!="password" else "App password",wid)
         f.addRow(self.mail_on);b=QPushButton("Save email settings");b.clicked.connect(self.save_email);f.addRow(b);v.addWidget(mail);v.addStretch()
-        self.load_settings();return scroll(w)
+        self.load_settings();self.detect_sdr();return scroll(w)
     def tab_station(self):
         w=QWidget();v=QVBoxLayout(w)
         buttons=[];self.autostart=QCheckBox("Start station at login");self.save_wav=QCheckBox("Save satellite WAV (original pass audio)")
@@ -175,7 +181,7 @@ class MainWindow(QMainWindow):
         self.cards["rms"].set("—" if s.get("signal_rms_dbfs") is None else f"{s['signal_rms_dbfs']:.1f}")
         self.spectrum.set_data(s.get("spectrum_dbfs"),s.get("spectrum_span_hz"),s.get("spectrum_kind",""))
         self.statusline.setText(f"Next pass: {s.get('next_pass_local','none scheduled')}   ·   engine {'running' if s.get('engine_running') else 'STOPPED'}   ·   "
-                                f"email {s.get('email_status')}   ·   {s.get('free_gib',0):.1f} GiB free   ·   time zone {s.get('timezone')}")
+                                f"receiver {getattr(self,'sdr_receiver','…')}   ·   email {s.get('email_status')}   ·   {s.get('free_gib',0):.1f} GiB free   ·   time zone {s.get('timezone')}")
         self.record_btn.setChecked(state=="recording" and bool(s.get("terrestrial")));self.record_btn.setText("Stop recording" if self.record_btn.isChecked() else "Start recording")
         self.save_wav.blockSignals(True);self.save_wav.setChecked(bool(s.get("next_pass_save_audio")));self.save_wav.blockSignals(False)
         if not self.speaker_level.isSliderDown():self.speaker_level.setValue(round(100*s.get("station_volume",.7)))
@@ -260,14 +266,23 @@ class MainWindow(QMainWindow):
         mail=control.email_settings()
         for k in ("sender","recipient","host","port"):self.mail[k].setText(str(mail.get(k,"")))
         self.mail_on.setChecked(bool(mail.get("enabled")))
+    def detect_sdr(self):
+        """Runs at start (first run included) and on demand; never opens the radio."""
+        self.sdr_info.setText("Receiver: detecting…")
+        self.act(control.sdr_receivers,then=self.show_sdr,quiet=True)
+    def show_sdr(self,s):
+        c=s["choice"];found=", ".join(d["label"] for d in s["devices"]) or "none plugged in"
+        self.sdr_receiver=c["label"]
+        note="" if c["backend"]=="rtl" or s["soapysdr"] else "  ·  SoapySDR is not installed: see README"
+        self.sdr_info.setText(f"Using: {c['label']} ({c['reason']})\nFound: {found}{note}")
     def save_settings(self):
         updates={}
         for (table,key),w in self.fields.items():
             updates.setdefault(table,{})[key]=w.isChecked() if isinstance(w,QCheckBox) else w.currentText() if isinstance(w,QComboBox) else w.text()
         grid=updates.get("station",{}).get("grid_square","").strip()
         if grid and grid.lower()!=getattr(self,"loaded_grid","").lower():   # a new grid square replaces lat/lon
-            self.act(lambda:(control.save_settings(updates),control.set_grid(grid))[1],then=lambda r:self.load_settings())
-        else:self.act(control.save_settings,(updates,),then=lambda r:self.load_settings())
+            self.act(lambda:(control.save_settings(updates),control.set_grid(grid))[1],then=lambda r:(self.load_settings(),self.detect_sdr()))
+        else:self.act(control.save_settings,(updates,),then=lambda r:(self.load_settings(),self.detect_sdr()))
     def ask_location(self):
         """First start with no location: ask for a grid square (Cancel skips until next start)."""
         try:

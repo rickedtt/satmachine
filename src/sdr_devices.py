@@ -1,0 +1,180 @@
+"""Find the SDR receiver and decide how to drive it. Never opens or streams from a device.
+
+RTL-SDR dongles keep the original path (rtl_tcp / rtl_fm). Any other receiver that has a
+SoapySDR module (Airspy, Airspy HF+, HackRF, SDRplay, LimeSDR, bladeRF, PlutoSDR, ...) is driven
+through soapy_bridge.py, which speaks the rtl_tcp protocol and rtl_fm's audio output, so the
+rest of the station is unchanged.
+
+[receiver] settings:
+  sdr_driver = "auto"   auto | rtlsdr | any SoapySDR driver name (airspy, hackrf, sdrplay, lime, ...)
+  sdr_args   = ""       extra SoapySDR device arguments, e.g. "serial=1234" (optional)
+  device_serial         RTL-SDR serial or index; for other receivers a serial (an index is ignored)
+"""
+import json,os,shutil,subprocess,sys
+from pathlib import Path
+import platform_support as ps
+
+# USB vendor:product -> (SoapySDR driver, label). Used for a fast, hardware-free scan.
+USB_IDS={
+    ("0bda","2838"):("rtlsdr","RTL-SDR (RTL2838)"),("0bda","2832"):("rtlsdr","RTL-SDR (RTL2832U)"),
+    ("1d50","60a1"):("airspy","Airspy R2 / Mini"),("03eb","800c"):("airspyhf","Airspy HF+"),
+    ("1d50","6089"):("hackrf","HackRF One"),("1d50","cc15"):("hackrf","HackRF (rad1o)"),
+    ("1df7","2500"):("sdrplay","SDRplay RSP1"),("1df7","3000"):("sdrplay","SDRplay RSP1A/RSP2"),
+    ("1df7","3010"):("sdrplay","SDRplay RSP2"),("1df7","3020"):("sdrplay","SDRplay RSPduo"),
+    ("1df7","3050"):("sdrplay","SDRplay RSPdx"),("1df7","3060"):("sdrplay","SDRplay RSP1B"),
+    ("1df7","3070"):("sdrplay","SDRplay RSPdx-R2"),
+    ("0403","601f"):("lime","LimeSDR Mini"),("1d50","6108"):("lime","LimeSDR USB"),("04b4","00f1"):("lime","LimeSDR USB (FX3)"),
+    ("2cf0","5246"):("bladerf","bladeRF 2.0"),("2cf0","5250"):("bladerf","bladeRF"),
+    ("0456","b673"):("plutosdr","ADALM-PLUTO"),
+}
+DRIVERS=["auto","rtlsdr","airspy","airspyhf","hackrf","sdrplay","lime","bladerf","plutosdr","uhd"]
+LABELS={d:l.split(" (")[0].split(" /")[0] for (_,_),(d,l) in reversed(list(USB_IDS.items()))}
+LABELS.update(rtlsdr="RTL-SDR",sdrplay="SDRplay",lime="LimeSDR",uhd="USRP (UHD)")
+BRIDGE=Path(__file__).with_name("soapy_bridge.py")
+
+def usb_devices(root=Path("/sys/bus/usb/devices")):
+    """Known receivers on USB (Linux sysfs; empty elsewhere). Reads files only."""
+    out=[]
+    if not root.is_dir():return out
+    for p in sorted(root.glob("*")):
+        try:
+            key=((p/"idVendor").read_text().strip().lower(),(p/"idProduct").read_text().strip().lower())
+        except OSError:continue
+        if key not in USB_IDS:continue
+        driver,label=USB_IDS[key];serial=""
+        try:serial=(p/"serial").read_text().strip()
+        except OSError:pass
+        out.append(dict(driver=driver,label=label,serial=serial,source="usb"))
+    return out
+
+# ---- SoapySDR (run out of process: a vendor driver can hang or crash) ---------
+_interp=None
+def bridge_command(*args):
+    """argv running soapy_bridge with an interpreter that has SoapySDR, or None."""
+    global _interp
+    if getattr(sys,"frozen",False):
+        # The console exe, so the bridge's stdout (device list, audio) reaches the pipe.
+        here=Path(sys.executable).parent;cli=here/"satmachine-cli.exe"
+        return [str(cli if cli.exists() else sys.executable),"run","soapy_bridge",*args] if (here/"soapy").is_dir() else None
+    if _interp is None:
+        _interp=""
+        # The distribution's SoapySDR bindings are built for its own Python, which may not be the
+        # one running SATMACHINE (pipx venv, a newer python3), so try the system interpreters too.
+        system=sorted(Path("/usr/bin").glob("python3.[0-9]*"),key=lambda p:p.name,reverse=True) if os.name!="nt" else []
+        cands=[sys.executable]+[str(c) for c in (shutil.which("python3"),"/usr/bin/python3",*system) if c and not str(c).endswith("-config")]
+        for c in dict.fromkeys(cands):
+            try:
+                if subprocess.run([c,"-c","import SoapySDR,numpy"],capture_output=True,timeout=20,**ps.popen_kwargs()).returncode==0:
+                    _interp=c;break
+            except (OSError,subprocess.SubprocessError):pass
+    return [_interp,str(BRIDGE),*args] if _interp else None
+
+def soapy_available():return bridge_command() is not None
+
+def soapy_devices(timeout=20):
+    """SoapySDR.Device.enumerate() as dicts (empty if SoapySDR is missing or fails)."""
+    cmd=bridge_command("list")
+    if not cmd:return []
+    try:r=subprocess.run(cmd,capture_output=True,text=True,timeout=timeout,**ps.popen_kwargs())
+    except (OSError,subprocess.SubprocessError):return []
+    try:found=json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode==0 and r.stdout.strip() else []
+    except (ValueError,IndexError):return []
+    out=[]
+    for kw in found:
+        driver=kw.get("driver","")
+        if not driver or driver in ("audio","remote"):continue      # sound cards and network proxies are not receivers here
+        label=kw.get("label") or kw.get("product") or LABELS.get(driver,driver)
+        out.append(dict(driver=driver,label=label,serial=kw.get("serial",""),source="soapysdr"))
+    return out
+
+def detect(usb=usb_devices,soapy=soapy_devices):
+    """Every receiver found, USB scan first, SoapySDR enumeration merged in without duplicates."""
+    found=list(usb());seen={(d["driver"],d["serial"]) for d in found}
+    for d in soapy():
+        same=[f for f in found if f["driver"]==d["driver"] and (f["serial"]==d["serial"] or not f["serial"] or not d["serial"])]
+        if same:
+            same[0].setdefault("label",d["label"]);same[0]["source"]+="+soapysdr";continue
+        if (d["driver"],d["serial"]) not in seen:found.append(d);seen.add((d["driver"],d["serial"]))
+    return found
+
+def receiver_settings(cfg):
+    rx=cfg.get("receiver",{})
+    return (str(rx.get("sdr_driver","auto") or "auto").strip().lower(),str(rx.get("sdr_args","") or "").strip())
+
+_cache={}
+def choose(cfg,devices=None):
+    """Cached for a minute per settings, so a ham-band retune does not rescan."""
+    import time
+    key=(receiver_settings(cfg),str(cfg.get("receiver",{}).get("device_serial","")))
+    if devices is not None:return _choose(cfg,devices)
+    hit=_cache.get(key)
+    if hit and time.monotonic()-hit[0]<60:return dict(hit[1])
+    result=_choose(cfg,None);_cache[key]=(time.monotonic(),result);return dict(result)
+
+def _choose(cfg,devices):
+    """The receiver to use: {driver, backend ('rtl'|'soapy'), label, args, reason}.
+
+    auto keeps RTL-SDR whenever a dongle is present or nothing is found, so existing stations
+    behave exactly as before; it picks another receiver only when that is all that is plugged in."""
+    driver,extra=receiver_settings(cfg)
+    if driver=="auto":
+        if devices is None:
+            devices=usb_devices()          # fast path: a USB scan settles it without starting SoapySDR
+            if not devices:devices=detect(usb=lambda:[])
+        rtl=[d for d in devices if d["driver"]=="rtlsdr"];other=[d for d in devices if d["driver"]!="rtlsdr"]
+        if rtl or not other:
+            label=rtl[0]["label"] if rtl else "RTL-SDR (none detected)"
+            return dict(driver="rtlsdr",backend="rtl",label=label,args="",reason="auto: "+("RTL-SDR found" if rtl else "no receiver found, using the RTL-SDR default"))
+        pick=other[0];driver=pick["driver"];label=pick["label"];serial=pick.get("serial","")
+        reason="auto: "+pick["label"]+" found"
+    else:
+        label=LABELS.get(driver,driver);serial="";reason="set in Settings"
+    if driver=="rtlsdr":return dict(driver="rtlsdr",backend="rtl",label="RTL-SDR",args="",reason=reason)
+    dev_serial=str(cfg.get("receiver",{}).get("device_serial","")).strip()
+    if dev_serial and not dev_serial.isdigit() and dev_serial!="REVIEW_NO_DEVICE":serial=dev_serial
+    parts=["driver="+driver]+(["serial="+serial] if serial and "serial=" not in extra else [])+([extra] if extra else [])
+    return dict(driver=driver,backend="soapy",label=label,args=",".join(parts),reason=reason)
+
+def gain_arg(receiver):
+    return 0 if receiver.get("gain_mode")=="auto" else receiver["gain_db"]
+
+def start_iq_server(cfg,frequency,log,port=12345,choice=None):
+    """Start an rtl_tcp-protocol IQ server on 127.0.0.1:port (rtl_tcp itself for RTL-SDR)."""
+    rx=cfg["receiver"];choice=choice or choose(cfg)
+    if choice["backend"]=="rtl":
+        tool=ps.tool_path("rtl_tcp")
+        if not tool:raise RuntimeError("rtl_tcp not found; install the RTL-SDR tools (see README)")
+        cmd=[tool,"-a","127.0.0.1","-p",str(port),"-d",str(rx["device_serial"]),"-f",str(frequency),"-s",str(rx["iq_sample_rate"]),
+             "-g",str(gain_arg(rx)),"-P",str(rx["ppm"])]
+    else:
+        cmd=bridge_command("tcp","--device",choice["args"],"-a","127.0.0.1","-p",str(port),"-f",str(frequency),
+                           "-s",str(rx["iq_sample_rate"]),"-g",str(gain_arg(rx)),"-P",str(rx["ppm"]))
+        if not cmd:raise RuntimeError(f"{choice['label']} needs SoapySDR and its {choice['driver']} module; install them (see README)")
+    return subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT,**ps.popen_kwargs())
+
+def audio_command(cfg,frequency,modulation,rate,choice=None):
+    """argv of a receiver writing s16le mono audio to stdout (rtl_fm for RTL-SDR)."""
+    rx=cfg["receiver"];choice=choice or choose(cfg)
+    if choice["backend"]=="rtl":
+        tool=ps.tool_path("rtl_fm")
+        if not tool:raise RuntimeError("rtl_fm not found; install the RTL-SDR tools (see README)")
+        return [tool,"-d",rx["device_serial"],"-f",str(frequency),"-M",modulation,"-s",str(rate),"-r",str(rate),
+                "-g",str(gain_arg(rx)),"-p",str(rx["ppm"]),"-F","9","-"]
+    cmd=bridge_command("audio","--device",choice["args"],"-f",str(frequency),"-M",modulation,"-s",str(rate),
+                       "-g",str(gain_arg(rx)),"-p",str(rx["ppm"]))
+    if not cmd:raise RuntimeError(f"{choice['label']} needs SoapySDR and its {choice['driver']} module; install them (see README)")
+    return cmd
+
+def summary(cfg):
+    """For the window, the doctor and `satmachine sdr`: what was found and what will be used."""
+    devices=detect();choice=choose(cfg,devices)
+    return dict(devices=devices,choice=choice,soapysdr=soapy_available())
+
+def main(argv=None):
+    from station import config
+    s=summary(config())
+    print("Receivers found:" if s["devices"] else "No receiver found (plug it in, then run `satmachine sdr` again).")
+    for d in s["devices"]:print(f"  {d['label']:28} driver={d['driver']:9} serial={d['serial'] or '-':18} via {d['source']}")
+    c=s["choice"];print(f"Using: {c['label']} ({'rtl_tcp/rtl_fm' if c['backend']=='rtl' else 'SoapySDR '+c['args']}) - {c['reason']}")
+    print("SoapySDR:", "available" if s["soapysdr"] else "not installed (only needed for receivers other than RTL-SDR)")
+    return 0
