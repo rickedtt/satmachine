@@ -7,6 +7,9 @@ def _child_output():
     if log and (sys.stdout is None or sys.stderr is None):
         stream=open(log,"a",buffering=1,encoding="utf-8",errors="replace")
         sys.stdout=sys.stdout or stream;sys.stderr=sys.stderr or stream
+    # A redirected Windows console uses cp1252: replace characters it lacks (→, ·) instead of crashing.
+    for s in (sys.stdout,sys.stderr):
+        if s is not None and hasattr(s,"reconfigure"):s.reconfigure(errors="replace")
 
 def run_module(module,args):
     """Internal: how the engine starts its children (`satmachine run <module> ...`)."""
