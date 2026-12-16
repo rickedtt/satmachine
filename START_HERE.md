@@ -1,6 +1,8 @@
-# SATMACHINE — Claude Code review package
+# SATMACHINE — code review guide
+> Reviewers only. To install and use the program, see [README.md](README.md).
+
 Prepared from the deployed source on 2026-12-15 and now published under GPL-3.0-or-later
-(see LICENSE). It is still a station-specific snapshot, not yet an installable package.
+(see LICENSE). It now also installs as a desktop program (see README); the review material below is from the original station snapshot.
 
 **Round 2 (2026-12-16):** `main` now also contains the changes merged after the first
 review: decoder fixes (H1/H2), live station-speaker audio, optional WAV saving,
