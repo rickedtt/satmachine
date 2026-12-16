@@ -72,6 +72,11 @@ def scan_archive(archive,final=False):
                     if scanned<299:break
                     continue
                 header_start=offset+header/24000-spec.HDR_SIZE
+                # The read window is bounded. If the file holds audio past this window,
+                # re-read from the header so an image is never judged against a truncated
+                # window (finished recordings would otherwise get a false partial).
+                if header_start>offset+1 and offset+len(samples)/24000<total-.01:
+                    offset=header_start-.5;continue
                 vis_end=header+round(spec.VIS_BIT_SIZE*9*24000)
                 forced=False;vis_error=None
                 try:mode=decoder._decode_vis(header)
@@ -168,6 +173,7 @@ def mail_config():
     p=ROOT/"config/mail.toml"
     return tomllib.loads(p.read_text()) if p.exists() else {}
 class DeliveryUncertain(RuntimeError): pass
+class DeliveryRejected(RuntimeError): pass
 
 def send_message(row,cfg):
     secret=Path(cfg["password_file"]).expanduser()
@@ -188,6 +194,15 @@ def send_message(row,cfg):
     try:
         smtp.login(cfg["sender"],password)
         try: smtp.send_message(msg)
+        # smtplib errors subclass OSError, so a server *reply* must be classified
+        # before the broad clause: 5xx is a definite rejection, 4xx is retried.
+        except smtplib.SMTPRecipientsRefused as exc:
+            codes=[code for code,_ in exc.recipients.values()]
+            if codes and all(500<=code<600 for code in codes):raise DeliveryRejected("SMTP server rejected all recipients: "+str(codes)) from exc
+            raise
+        except smtplib.SMTPResponseException as exc:
+            if 500<=exc.smtp_code<600:raise DeliveryRejected(f"SMTP server rejected the message ({exc.smtp_code})") from exc
+            raise
         except (smtplib.SMTPServerDisconnected,TimeoutError,OSError) as exc:
             raise DeliveryUncertain("SMTP submission outcome unknown; review Message-ID before retry") from exc
     finally: smtp.close()
@@ -204,6 +219,8 @@ def mail_tick(c,transport=send_message):
             c.execute("UPDATE messages SET state='sent',sent_utc=?,last_error=NULL WHERE key=?",(iso(utcnow()),row["key"]))
         except DeliveryUncertain:
             c.execute("UPDATE messages SET state='uncertain',last_error='SMTP submission outcome unknown; review before retry to avoid duplicates' WHERE key=?",(row["key"],))
+        except DeliveryRejected as exc:
+            c.execute("UPDATE messages SET state='rejected',last_error=? WHERE key=?",(str(exc)[:500],row["key"]))
         except Exception as exc:
             delay=min(3600,30*2**min(row["attempts"],7));c.execute("UPDATE messages SET state='pending',next_utc=?,last_error=? WHERE key=?",(iso(utcnow()+dt.timedelta(seconds=delay)),type(exc).__name__+": delivery failed; see provider/account setup",row["key"]))
         c.commit()

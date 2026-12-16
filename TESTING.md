@@ -15,6 +15,11 @@ From the scratch package root:
     PYTHONPATH=src:vendor/sstv python tests/test_features.py
     PYTHONPATH=src:vendor/sstv python tests/test_discovery_sources.py
     PYTHONPATH=src:vendor/sstv python tests/test_orbit_updates.py
+    PYTHONPATH=src:vendor/sstv python tests/test_decode_windows.py
+
+test_decode_windows.py writes synthetic FILE audio to a temporary directory and replaces
+the slowrx/QSSTV binaries and SMTP server with in-process fakes. Its Robot 36 case uses
+PySSTV (file-only) and is skipped when PySSTV is not installed.
 
 The initializer creates ONLY local synthetic database/config state using the included
 schema and public TLE snapshot. It refuses the production path and refuses to overwrite

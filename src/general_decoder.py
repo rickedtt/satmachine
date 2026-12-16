@@ -92,13 +92,17 @@ def scan_general(archive,final=False,force_auto=False):
      if mode["backend"]!="open-sstv":continue
      image,complete=open_decode(samples[round(h["offset"]*rate):round((h["offset"]+.91+mode["duration"]+1)*rate)],rate,mode)
      if image is not None:outputs.append({"image":image,"mode":mode,"header":h["offset"],"index":len(outputs)+1,"open_complete":complete})
-    pending=[]
+    pending=[];reanchor=None
     for out in outputs:
      mode=out["mode"];header=out["header"];known=header is not None;relative=header if known else 0.;absolute=offset+relative
      available=max(0,scanned-relative-.91-mode.get("header_extra_seconds",0));duration=mode.get("duration")
      complete=known and duration is not None and available>=duration+.02
      if "open_complete" in out:complete=complete and out["open_complete"]
      progress=min(100,available/duration*100) if known and duration else 0
+     # Cut off by the bounded read window while the file continues: re-read from
+     # the header rather than storing a false partial.
+     if not complete and known and duration is not None and available<duration+.02 and relative>1 and offset+scanned<total-.01:
+      reanchor=absolute if reanchor is None else min(reanchor,absolute);continue
      if not complete and not finished:
       pending.append(absolute)
       path=archive/"live-preview.png";tmp=path.with_suffix(".tmp");out["image"].save(tmp,format="PNG");tmp.replace(path)
@@ -118,12 +122,13 @@ def scan_general(archive,final=False,force_auto=False):
      latest=Path(config()["archive"]["latest"]);link=latest/(archive.name+"-"+name)
      if (not m.get("test",False) or m.get("display_test_images",False)) and not link.exists() and not link.is_symlink():link.symlink_to(path.resolve())
      state["preview"]={"path":str(path.resolve()),"mode":mode["name"],"status":"complete" if complete else "partial / offset unverified","progress_percent":round(progress,1) if known else None,"updated_utc":iso(utcnow())}
-    if pending:offset=max(offset,min(pending)-.1)
+    if reanchor is not None:offset=reanchor-.5
+    elif pending:offset=max(offset,min(pending)-.1)
     elif found:
      last=found[-1];mode=resolve(last["mode"]);offset=max(offset,offset+last["offset"]+.91+mode.get("header_extra_seconds",0)+mode["duration"]-.2)
     else:offset+=max(0,scanned-450)
   state["scan_offset_seconds"]=offset
-  if scanned<479 or pending:break
+  if reanchor is None and (scanned<479 or pending):break
  state["last_general_scan"]=total
  if finished:state["finished_duration_seconds"]=total
  state["updated_utc"]=iso(utcnow());atomic_json(statefile,state)

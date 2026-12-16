@@ -28,9 +28,12 @@ def scan_pd(archive,final=False):
    if any("unsupported_vis" in item for item in entries):
     from general_decoder import scan_general
     return scan_general(archive,final,force_auto=True)
-   pending=None
+   pending=None;reanchor=None;window_end=offset+len(samples)/rate
    for item in entries:
     header=offset+item["offset"];partial="progress" in item;complete=item["complete"]
+    # Cut off by the bounded read window while the file continues: re-read from
+    # the header instead of storing a false partial and skipping later images.
+    if partial and header>offset+1 and window_end<total-.01:reanchor=header;break
     source=Path(work)/item["file"]
     if partial:
      pending=header
@@ -54,12 +57,13 @@ def scan_pd(archive,final=False):
     state["images"].append({"path":str(out),"offset":header,"mode":item["mode"],"complete":complete,"best_effort":item["best_effort"]})
     state["preview"]={"path":str(out.resolve()),"mode":item["mode"],"status":"complete" if complete else "partial / best effort","progress_percent":100 if complete else item.get("progress",100),"updated_utc":iso(utcnow())}
    scanned=len(samples)/rate
-   if pending is not None and not finished:offset=max(offset,pending-.1)
+   if reanchor is not None:offset=reanchor-.5
+   elif pending is not None and not finished:offset=max(offset,pending-.1)
    elif entries:
     last=entries[-1];offset=max(offset,offset+last.get("next_offset",last["offset"]+1))
    else:offset+=max(0,scanned-2)
   state["scan_offset_seconds"]=offset
-  if scanned<299 or pending is not None:break
+  if reanchor is None and (scanned<299 or pending is not None):break
  state["last_pd_scan_duration"]=total
  if finished:state["finished_duration_seconds"]=total
  state["updated_utc"]=iso(utcnow());atomic_json(sfstate,state)
