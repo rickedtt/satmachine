@@ -5,15 +5,18 @@
 #   ./install.sh --no-autostart      do not start the station engine at login
 #   ./install.sh --with-bridge       build the PD decoder bridge with cargo (Rust) into the station tools folder
 #   ./install.sh --qsstv FILE|URL    add the optional QSSTV AppImage (SHA-256 checked) for extra modes/DRM
+#   ./install.sh --grid LOCATOR      set the station location from a Maidenhead grid square (e.g. EM10dg);
+#                                    without it you are asked once (Enter skips; never asked when not on a terminal)
 set -euo pipefail
 cd "$(dirname "$0")"
 QSSTV_SHA256=f0b975a2163863d23f0cc0852b2a94c37ca1b2b86dcc3b14cc94c0fb6560ef0a
-SYSTEM=1 AUTOSTART=1 BRIDGE=0 QSSTV=""
+SYSTEM=1 AUTOSTART=1 BRIDGE=0 QSSTV="" GRID="${SATMACHINE_GRID:-}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --no-system) SYSTEM=0;; --no-autostart) AUTOSTART=0;; --with-bridge) BRIDGE=1;;
     --qsstv) QSSTV="${2:?--qsstv needs a file or URL}"; shift;;
-    -h|--help) sed -n '2,8p' "$0"; exit 0;;
+    --grid) GRID="${2:?--grid needs a Maidenhead locator}"; shift;;
+    -h|--help) sed -n '2,10p' "$0"; exit 0;;
     *) echo "unknown option $1" >&2; exit 2;;
   esac; shift
 done
@@ -75,6 +78,22 @@ command -v update-desktop-database >/dev/null && update-desktop-database "$DATA/
 
 STATION_HOME=$("$BIN" home)
 mkdir -p "$STATION_HOME/tools"
+
+if [ -n "$GRID" ]; then
+  say "Setting the station location from grid square $GRID"
+  "$BIN" location "$GRID" || { echo "Not a valid grid square: $GRID (use 4, 6 or 8 characters, e.g. EM10dg)." >&2; exit 2; }
+elif "$BIN" location >/dev/null 2>&1; then
+  say "Station location already set ($("$BIN" location)); change it in the Settings tab"
+elif [ -t 0 ]; then
+  say "Station location (used to predict passes and point the tracker)"
+  while :; do
+    read -r -p "Your Maidenhead grid square, e.g. EM10dg (Enter to skip): " GRID || GRID=""
+    [ -n "$GRID" ] || { echo "Skipped. The program will ask on first start, or set it in Settings."; break; }
+    "$BIN" location "$GRID" && break
+  done
+else
+  say "No grid square given (non-interactive install); the program will ask on first start"
+fi
 
 if [ "$BRIDGE" = 1 ]; then
   command -v cargo >/dev/null || { echo "--with-bridge needs Rust (cargo): https://rustup.rs" >&2; exit 1; }

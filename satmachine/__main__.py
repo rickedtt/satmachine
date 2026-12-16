@@ -44,6 +44,8 @@ def main(argv=None):
     s=sub.add_parser("station",help="old satstation commands (list-passes, add-event, ...)");s.add_argument("args",nargs=argparse.REMAINDER)
     sub.add_parser("web",help="legacy browser dashboard on http://127.0.0.1:8765")
     sub.add_parser("home",help="print the station data folder")
+    g=sub.add_parser("location",help="show the station location, or set it from a Maidenhead grid square")
+    g.add_argument("grid",nargs="?",help="4, 6 or 8 character locator, e.g. EM10dg");g.add_argument("--if-unset",action="store_true",help="leave an already set location alone")
     r=sub.add_parser("run",help=argparse.SUPPRESS);r.add_argument("module");r.add_argument("args",nargs=argparse.REMAINDER)
     args=p.parse_args(argv)
     cmd=args.cmd or "gui"
@@ -62,6 +64,13 @@ def main(argv=None):
     if cmd=="status":return print_status()
     if cmd=="home":
         from station import HOME;print(HOME);return 0
+    if cmd=="location":
+        import control
+        configured,lat,lon,grid=control.location()
+        if args.grid and not (args.if_unset and configured):
+            try:print(control.set_grid(args.grid)["message"]);return 0
+            except ValueError as exc:print(exc,file=sys.stderr);return 2
+        print(f"{lat} {lon}"+(f" ({grid})" if grid else "") if configured else "not set");return 0 if configured else 1
     if cmd=="doctor":
         import control;results=control.doctor()
         for name,ok,detail in results:print(f"{'ok ' if ok else 'NO '} {name:30} {detail}")

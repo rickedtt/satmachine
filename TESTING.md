@@ -24,7 +24,8 @@ From the scratch package root:
 
 test_desktop.py covers the desktop program: the engine supervisor (start, back-off, restart,
 adopting running children, ham-listening hand-off, shutdown) with dummy child processes, the
-process registry's stop file, file locks, settings/email validation, the refresh job, the
+process registry's stop file, file locks, settings/email validation, Maidenhead grid square
+conversion and the `satmachine location` command and first-start prompt, the refresh job, the
 QSSTV fallback note and an offscreen window. It uses a temporary SATMACHINE_HOME, turns the
 engine's network timers and pass scheduler off, and never opens an SDR or audio device.
 
