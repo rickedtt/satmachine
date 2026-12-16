@@ -20,6 +20,14 @@ def render(raw,volume):
     boost=min(160.,.12/max(.0001,rms))
     return (np.tanh(samples*boost)*32767*volume).astype('<i2').tobytes()
 
+def stereo48(raw,rate,volume):
+    """Convert monitor samples only. Preserve duration and duplicate mono to both speakers."""
+    mono=np.frombuffer(render(raw,volume),dtype='<i2')
+    if rate!=48000 and len(mono):
+        positions=np.arange(round(len(mono)*48000/rate))*rate/48000
+        mono=np.interp(positions,np.arange(len(mono)),mono).astype('<i2')
+    return np.repeat(mono,2).tobytes()
+
 def play():
     live=ROOT/'data/live-status.json'
     archive=config()['archive']['root']
@@ -39,10 +47,9 @@ def play():
                 time.sleep(.04)
                 continue
             if player is None:
-                player=subprocess.Popen(['paplay','--raw','--format=s16le','--channels=1',
-                    '--rate='+str(data['sample_rate']),'--latency-msec=350',
-                    '--client-name=Satellite SSTV','--stream-name=Live receiver'],stdin=subprocess.PIPE)
-            player.stdin.write(render(raw,level()))
+                player=subprocess.Popen(['aplay','-q','-D','default','-t','raw','-f','S16_LE',
+                    '-r','48000','-c','2','--buffer-time=500000'],stdin=subprocess.PIPE)
+            player.stdin.write(stereo48(raw,data['sample_rate'],level()))
             player.stdin.flush()
             last=time.monotonic()
     finally:

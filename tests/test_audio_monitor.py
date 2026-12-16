@@ -64,8 +64,15 @@ class AudioMonitor(unittest.TestCase):
   self.assertGreater(out.max(),100);self.assertLessEqual(abs(out).max(),8192)
   with patch.object(speaker,'config',return_value={'archive':{'root':str(self.root)}}),patch.object(speaker,'chunk',side_effect=[dict(state='recording',session='a',cursor=400,sample_rate=24000,pcm=base64.b64encode(raw)),dict(state='waiting')]),patch.object(speaker,'level',return_value=.25),patch.object(speaker.subprocess,'Popen') as player:
    speaker.play()
-   self.assertNotIn('--device',' '.join(player.call_args.args[0]))
-   player.return_value.stdin.write.assert_called_once_with(out.tobytes())
+   cmd=player.call_args.args[0]
+   self.assertEqual(cmd[cmd.index('-D')+1],'default')
+   written=player.return_value.stdin.write.call_args.args[0]
+   frames=np.frombuffer(written,dtype='<i2').reshape(-1,2)
+   self.assertEqual(len(frames),2*len(out))
+   np.testing.assert_array_equal(frames[:,0],frames[:,1])
+   np.testing.assert_array_equal(frames[::2,0],out)
+   self.assertEqual(len(speaker.stereo48(raw,48000,1)),len(raw)*2)
+   self.assertEqual(speaker.stereo48(raw,24000,0),bytes(len(raw)*4))
    player.return_value.terminate.assert_called_once()
  def test_optional_ham_recording(self):
   import ham_record as hr
