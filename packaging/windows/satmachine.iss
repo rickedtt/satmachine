@@ -2,7 +2,7 @@
 ; Build after PyInstaller:  iscc /DAppVersion=<version> packaging\windows\satmachine.iss  (CI takes it from pyproject.toml)
 ; Unattended install with a location:  SATMACHINE-Setup-x.y.z.exe /SILENT /GRID=EM10dg
 #ifndef AppVersion
-  #define AppVersion "0.3.1"
+  #define AppVersion "0.3.2"
 #endif
 [Setup]
 AppId={{6F1C2A64-5B0E-4E7C-9C55-3A8D2E7B5A10}
