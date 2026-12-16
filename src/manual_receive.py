@@ -1,10 +1,12 @@
-"""Bounded terrestrial reception through existing rtl_fm. No transmit interface."""
+"""Terrestrial reception through existing rtl_fm. No transmit interface."""
 import datetime as dt,fcntl,json,os,select,shutil,signal,subprocess,time,wave,sys
 from pathlib import Path
 import numpy as np
-from station import ROOT,config,db,iso,utcnow,parse_time
+from station import DB_PATH,ROOT,config,db,iso,utcnow,parse_time
 from receive import LOCK,atomic_json,write_live
 from decoder_registry import resolve
+from ham_monitor import due,publish,ring_path
+import hashlib
 cfg=config();c=db();row=c.execute("SELECT payload FROM preset_selection WHERE id=1").fetchone()
 if not row:raise RuntimeError("Choose a ham-band preset first")
 preset=json.loads(row["payload"])
@@ -31,6 +33,7 @@ def stop(*_):
  stopped=True
 signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGINT,stop)
 frames=0;tail=b"";last=0;last_audio=time.monotonic();limit=time.monotonic()+seconds
+finalized=False
 try:
  with wave.open(str(p/"original.wav"),"wb") as w:
   w.setnchannels(1);w.setsampwidth(2);w.setframerate(rate)
@@ -49,8 +52,36 @@ try:
     audio=np.frombuffer(raw,dtype="<i2").astype(float)/32768;nfft=min(2048,len(audio));segment=audio[-nfft:];spectrum=20*np.log10(np.maximum(np.abs(np.fft.rfft(segment*np.hanning(nfft)))/nfft,1e-9))
     level=float(20*np.log10(max(float(np.sqrt(np.mean(audio*audio))),1e-9)))
     m.update(state="recording",heartbeat_utc=iso(utcnow()),audio_frames=frames,signal_rms_dbfs=level);atomic_json(p/"manifest.json",m)
-    write_live({"state":"recording","satellite":m["satellite"],"norad_id":None,"updated_utc":iso(utcnow()),"archive":str(p),"nominal_frequency_hz":preset["frequency_hz"],"tuned_frequency_hz":preset["frequency_hz"],"doppler_hz":0,"signal_rms_dbfs":level,"spectrum_dbfs":[float(x) for x in spectrum[::4]],"spectrum_span_hz":rate/2,"spectrum_kind":"Terrestrial audio spectrum","spectrum_audio":True,"terrestrial":True,"gain_control_mode":cfg["receiver"].get("gain_mode"),"automatic_return_utc":iso(end)})
+    telemetry={"state":"recording","satellite":m["satellite"],"norad_id":None,"updated_utc":iso(utcnow()),"archive":str(p),"nominal_frequency_hz":preset["frequency_hz"],"tuned_frequency_hz":preset["frequency_hz"],"doppler_hz":0,"signal_rms_dbfs":level,"spectrum_dbfs":[float(x) for x in spectrum[::4]],"spectrum_span_hz":rate/2,"spectrum_kind":"Terrestrial audio spectrum","spectrum_audio":True,"terrestrial":True,"gain_control_mode":cfg["receiver"].get("gain_mode"),"automatic_return_utc":None}
+    write_live(telemetry)
     last=time.monotonic()
+ if not stopped and frames and os.environ.get("SSTV_VALIDATION")!="1":
+  m.update(state="recorded",actual_end_utc=iso(utcnow()),audio_duration_seconds=frames/rate,audio_frames=frames)
+  atomic_json(p/"manifest.json",m)
+  finalized=True
+  identity=hashlib.sha256(str(p.resolve()).encode()).hexdigest()[:24]
+  data=b"";last_publish=0;last_check=0
+  while not stopped:
+   clock=time.monotonic()
+   if clock-last_check>=2:
+    if due(DB_PATH,utcnow()):break
+    last_check=clock
+   ready,_,_=select.select([proc.stdout],[],[],1)
+   if not ready:
+    if clock-last_audio>5:raise RuntimeError("Monitor stalled")
+    continue
+   raw=proc.stdout.read1(65536)
+   if not raw:raise RuntimeError("Monitor ended")
+   last_audio=clock;raw=tail+raw;n=len(raw)//2*2;tail=raw[n:]
+   frames+=n//2;data=(data+raw[:n])[-4*rate:]
+   if clock-last_publish>=.2:
+    publish(ring_path(),identity,rate,frames,data)
+    last_publish=clock
+   if clock-last>=1 and len(data)>=4096:
+    audio=np.frombuffer(data[-4096:],dtype="<i2").astype(float)/32768
+    spectrum=20*np.log10(np.maximum(np.abs(np.fft.rfft(audio*np.hanning(2048)))/2048,1e-9))
+    telemetry.update(state="monitoring",updated_utc=iso(utcnow()),spectrum_dbfs=spectrum[::4].tolist(),signal_rms_dbfs=float(20*np.log10(max(np.sqrt(np.mean(audio*audio)),1e-9))))
+    write_live(telemetry);last=clock
 except Exception as exc:m["errors"].append(str(exc))
 finally:
  if proc.poll() is None:
@@ -58,7 +89,7 @@ finally:
   try:proc.wait(timeout=5)
   except subprocess.TimeoutExpired:proc.kill();proc.wait()
  proc.stdout.close();log.close()
- m.update(state="partial" if m["errors"] else "recorded",actual_end_utc=iso(utcnow()),audio_duration_seconds=frames/rate,audio_frames=frames,stopped_by_operator=stopped);atomic_json(p/"manifest.json",m)
+ if not finalized:m.update(state="partial" if m["errors"] else "recorded",actual_end_utc=iso(utcnow()),audio_duration_seconds=frames/rate,audio_frames=frames,stopped_by_operator=stopped);atomic_json(p/"manifest.json",m)
  write_live({"state":m["state"],"satellite":m["satellite"],"updated_utc":iso(utcnow()),"archive":str(p),"terrestrial":True})
  fcntl.flock(lock,fcntl.LOCK_UN);lock.close()
 print(p,flush=True)

@@ -17,6 +17,27 @@ class AudioMonitor(unittest.TestCase):
  def tearDown(self):self.tmp.cleanup()
  def write(self):self.live.write_text(json.dumps(self.status))
  def read(self,**kw):return chunk(self.live,self.root/"archive",now=self.now,**kw)
+ def test_ham_monitor_rollover(self):
+  import ham_monitor as hm
+  path=self.root/'monitor'
+  d=self.read()
+  self.status.update(state='monitoring',terrestrial=True);self.write()
+  with patch.object(hm,'ring_path',return_value=path):
+   hm.publish(path,d['session'],48000,108000,self.pcm+b'\x11\x22'*12000)
+   n=self.read(cursor=d['cursor'],session=d['session'])
+   self.assertEqual(base64.b64decode(n['pcm']),b'\x11\x22'*12000)
+   self.assertTrue(n['monitor_only'])
+   self.assertLessEqual(path.stat().st_size,192036)
+   hm.publish(path,'x'*24,48000,200000,self.pcm)
+   self.assertEqual(self.read()['state'],'waiting')
+ def test_new_satellite_reservation_preempts_monitor(self):
+  import ham_monitor as hm,sqlite3
+  db=self.root/'test.db'
+  with sqlite3.connect(db) as c:
+   c.executescript("CREATE TABLE events(id,status);INSERT INTO events VALUES(1,'active');CREATE TABLE passes(event_id,status,record_start_utc,record_end_utc);")
+   self.assertFalse(hm.due(db,self.now))
+   c.execute("INSERT INTO passes VALUES(1,'scheduled',?,?)",tuple((self.now+dt.timedelta(seconds=i)).isoformat().replace('+00:00','Z') for i in (25,500)));c.commit()
+   self.assertTrue(hm.due(db,self.now))
  def test_join_near_live_with_bounded_pcm(self):
   d=self.read();self.assertEqual(d["state"],"recording");self.assertTrue(d["reset"]);self.assertEqual(len(base64.b64decode(d["pcm"])),48000)
  def test_append_continues_without_duplicates(self):

@@ -18,6 +18,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
   atob:x=>Buffer.from(x,'base64').toString('binary'),console,
   setTimeout:(fn,ms)=>{const id=++seq;timers.set(id,{fn,ms});return id;},clearTimeout:id=>timers.delete(id),
   fetch:async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>url==='/api/controls'?{token:'test-token'}:response};}};
+ button.click=()=>button.listeners.click();
  vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,'../static/audio.js'),'utf8'),sandbox);
  assert.equal(calls.length,0,'off by default');
  await button.listeners.click();await new Promise(r=>setImmediate(r));
@@ -29,6 +30,8 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
  const timer=[...timers].find(([id,t])=>t.ms===400);timers.delete(timer[0]);await timer[1].fn();await new Promise(r=>setImmediate(r));
  assert(label.textContent.includes('waiting for a pass'));assert(sources[0].stopped);
  await button.listeners.click();assert.equal(button.attrs['aria-pressed'],'false');assert(contexts[0].closed);assert.equal(timers.size,0);
- await button.listeners.click();await new Promise(r=>setImmediate(r));events.pagehide();assert(contexts[1].closed);
+ response={state:'recording',session:'ham',terrestrial:true,monitor_only:true,cursor:2,sample_rate:24000,pcm:Buffer.from([48,0,208,255]).toString('base64'),satellite:'HAM'};
+ sandbox.window.enableHamSound();await new Promise(r=>setImmediate(r));
+ assert(contexts[1].samples[0]>.05);assert(label.textContent.includes('audio only'));events.pagehide();assert(contexts[1].closed);
  console.log('Fake browser audio controls: default off, PCM playback, gain, pass end, stop, page exit passed');
 })().catch(error=>{console.error(error);process.exit(1);});

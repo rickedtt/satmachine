@@ -35,12 +35,19 @@ async function poll(version){
    if(bytes.length){
     const buffer=context.createBuffer(1,bytes.length/2,data.sample_rate),samples=buffer.getChannelData(0);
     for(let i=0;i<samples.length;i++){let v=bytes.charCodeAt(i*2)|(bytes.charCodeAt(i*2+1)<<8);samples[i]=(v>=32768?v-65536:v)/32768;}
+    if(data.terrestrial){
+     // Normalize quiet USB audio for the speaker only. Keep loud signals bounded.
+     let power=0;
+     for(const sample of samples)power+=sample*sample;
+     const boost=Math.min(100,.12/Math.max(.0001,Math.sqrt(power/samples.length)));
+     for(let i=0;i<samples.length;i++)samples[i]=Math.tanh(samples[i]*boost);
+    }
     if(next>context.currentTime+2)clearQueue();
     const source=context.createBufferSource();source.buffer=buffer;source.connect(gain);
     playing.add(source);source.onended=()=>playing.delete(source);
     next=Math.max(next,context.currentTime+.08);source.start(next);next+=buffer.duration;
    }
-   label.textContent='Listening · '+data.satellite+' · buffered pass audio';
+   label.textContent='Listening · '+data.satellite+(data.monitor_only?' · audio only':data.terrestrial?' · recording':' · buffered pass audio');
   }
  }catch(error){
   if(!enabled||version!==generation)return;
@@ -51,6 +58,7 @@ async function poll(version){
   if(enabled&&version===generation)timer=setTimeout(()=>poll(version),400);
  }
 }
+window.enableHamSound=()=>{if(!enabled)button.click();};
 button.addEventListener('click',async()=>{
  if(enabled){stop();return;}
  enabled=true;const version=++generation;

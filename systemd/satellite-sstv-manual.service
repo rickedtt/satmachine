@@ -1,5 +1,5 @@
 [Unit]
-Description=Bounded receive-only ham-band SSTV listening
+Description=Continuous receive-only ham-band SSTV listening
 Conflicts=satellite-sstv-tracker.service
 After=satellite-sstv-tracker.service
 [Service]
@@ -8,5 +8,5 @@ WorkingDirectory=/home/kn4ewt/Satellite-SSTV
 ExecStart=/home/kn4ewt/Satellite-SSTV/.venv/bin/python -B /home/kn4ewt/Satellite-SSTV/src/manual_receive.py
 ExecStopPost=/usr/bin/systemctl --user start --no-block satellite-sstv-tracker.service
 TimeoutStopSec=12
-RuntimeMaxSec=320
+RuntimeMaxSec=infinity
 KillMode=mixed

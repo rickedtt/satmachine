@@ -6,9 +6,45 @@ async function post(path,body){const r=await fetch(path,{method:'POST',headers:{
 function action(label,fn){const b=text('button',label);b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){q('control-message').textContent=e.message}finally{b.disabled=false}};return b}
 function local(utc){if(!utc)return '';const d=new Date(utc);const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d).replace(' ','T');const mo=Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'numeric'}).format(d));return parts+(mo>=3&&mo<=11?offset(d):'-06:00')}
 function offset(d){const s=new Intl.DateTimeFormat('en',{timeZone:'America/Chicago',timeZoneName:'shortOffset'}).format(d);return s.includes('GMT-5')?'-05:00':'-06:00'}
+let tuning=false;
+async function tuneHam(p,mode){
+ if(tuning)return;
+ tuning=true;
+ window.enableHamSound?.();
+ const notice=q('control-message');
+ try{
+  const status=async()=>{
+   const reply=await fetch('/api/status',{cache:'no-store'});
+   if(!reply.ok)throw Error('Unable to check receiver status');
+   return reply.json();
+  };
+  const before=await status();
+  if(before.state==='recording'||before.state==='monitoring')throw Error(before.terrestrial?'Already listening. Use Return to satellite tracking before switching bands.':'Satellite recording in progress. Try again after the pass.');
+  const saved=await post('/api/preset',{preset_id:p.id,mode});
+  if(window.stationPresetSelection?.id!==p.id||saved.frequency_hz!==p.frequency_hz)
+   throw Error('Preset changed. Select your frequency again.');
+  await post('/api/listen',{});
+  const target=(p.frequency_hz/1e6).toFixed(3)+' MHz '+p.modulation;
+  notice.textContent='Switching to '+target+'…';
+  for(let i=0;i<20;i++){
+   await new Promise(resolve=>setTimeout(resolve,500));
+   const live=await status();
+   if(live.state==='recording'&&live.terrestrial&&live.tuned_frequency_hz===p.frequency_hz){
+    notice.textContent='Recording '+target+' · Sound enabled in this tab.';
+    return;
+   }
+  }
+  throw Error('Could not confirm reception on '+target+'. Check the receiver status.');
+ }finally{tuning=false;}
+}
 async function refresh(){
  const r=await fetch('/api/controls');const d=await r.json();token=d.token;
  if(!q('frequency-presets').children.length){
+  const setup=document.createElement('input');
+  setup.type='checkbox';setup.id='ham-setup-only';
+  const option=text('label',' Load only to adjust decoder settings');
+  option.prepend(setup);
+  q('frequency-presets').before(text('p','Select a frequency to hear it continuously. The first 5 minutes are recorded.'),option);
   const modeBox=q('decoder-mode');modeBox.append(new Option('Auto — detect from VIS','Auto'));
   for(const m of d.decoder_modes)modeBox.append(new Option(m.name,m.id));modeBox.append(new Option('DRM / EasyPal digital SSTV','DRM'));
   const key=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -16,7 +52,9 @@ async function refresh(){
   modeBox.onchange=()=>{if(window.stationPresetSelection?.id)post('/api/preset',{preset_id:window.stationPresetSelection.id,mode:modeBox.value}).catch(e=>q('control-message').textContent=e.message)};
   for(const p of d.presets){
    const label=p.name+' '+(p.frequency_hz/1e6).toFixed(p.frequency_hz%1000?4:3)+' · '+p.modulation;
-   const b=action(label,()=>post('/api/preset',{preset_id:p.id}));b.title=p.notes+' · '+p.mode;
+   const b=action(label,()=>p.kind==='terrestrial'&&!setup.checked
+    ?tuneHam(p,p.mode):post('/api/preset',{preset_id:p.id}));
+   if(p.mode==='KG-STV')b.disabled=true;b.title=p.notes+' · '+p.mode;
    if(p.kind==='satellite')q('satellite-presets').append(b);
    else q(p.notes.includes('ARRL')?'frequency-presets':'regional-presets').append(b);
   }
@@ -57,7 +95,7 @@ async function refresh(){
  box.append(action('Approve this date block',()=>post('/api/review',{id:e.id,action:'approve',...Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))})),action('Dismiss',()=>post('/api/review',{id:e.id,action:'dismiss'})));q('pending-events').append(box);
  }
 }
-q('listen-ham').onclick=async()=>{try{await post('/api/preset',{preset_id:window.stationPresetSelection.id,mode:q('decoder-mode').value});await post('/api/listen',{})}catch(e){q('control-message').textContent=e.message}};
+q('listen-ham').onclick=async()=>{try{await tuneHam(window.stationPresetSelection,q('decoder-mode').value)}catch(e){q('control-message').textContent=e.message}};
 q('stop-listen').onclick=()=>post('/api/stop-listen',{}).catch(e=>q('control-message').textContent=e.message);
 q('refresh-orbits').onclick=()=>post('/api/refresh-orbits',{}).catch(e=>q('control-message').textContent=e.message);
 q('discover-now').onclick=()=>post('/api/discover',{}).catch(e=>q('control-message').textContent=e.message);
