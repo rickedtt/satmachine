@@ -1,3 +1,5 @@
+> **LEGACY:** operations log of the original systemd/browser-dashboard deployment. Not needed to install or use the desktop program; see README.md.
+
 > CURRENT OPERATING MODE: continuous UMKA-1 RF reception and Doppler tracking, including below the horizon. See the final section. Earlier idle-between-passes behavior is historical.
 
 # SATMACHINE operations — December 14, 2026 reliability update
