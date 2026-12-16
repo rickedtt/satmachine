@@ -97,6 +97,18 @@ class ColaclanthWindowEdge(Base):
             workers.scan_archive(a,final=True)
             names=self.names(a);self.assertEqual(len(names),1,(lead,names));self.assertNotIn("partial",names[0],lead)
 
+class AudioLockRegression(unittest.TestCase):
+    def test_scan_holds_shared_audio_lock(self):
+        import audio_access
+        with tempfile.TemporaryDirectory() as tmp:
+            archive=Path(tmp)
+            def scan(*args):
+                with self.assertRaises(BlockingIOError):
+                    with audio_access.audio_lock(archive,exclusive=True):pass
+            with patch.object(workers,"_scan_archive",side_effect=scan):
+                workers.scan_archive(archive,True)
+            with audio_access.audio_lock(archive,exclusive=True):pass
+
 class SmtpClassification(unittest.TestCase):
     class Conn(sqlite3.Connection):
         def close(self):pass

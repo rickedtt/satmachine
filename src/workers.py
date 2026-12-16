@@ -37,6 +37,10 @@ def publish_preview(archive,state,decoder,vis_end,header_start,mode,available,du
     state["preview"]={"path":str(out.resolve()),"mode":mode.NAME,"status":"receiving","progress_percent":round(min(99,max(0,available/duration*100)),1),"best_effort":forced,"header_offset_seconds":header_start,"updated_utc":iso(utcnow())}
 
 def scan_archive(archive,final=False):
+    from audio_access import audio_lock
+    with audio_lock(archive):return _scan_archive(archive,final)
+
+def _scan_archive(archive,final=False):
     mf=archive/"manifest.json"
     m=json.loads(mf.read_text());wav=archive/"original.wav"
     if not wav.exists() or "actual_start_utc" not in m:return

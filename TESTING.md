@@ -54,3 +54,6 @@ The package builder parsed included Python source, checked ZIP CRCs and paths, a
 allowlist/exclusion rules, and checked exported text for known private identifiers.
 No secret store was read to perform this check. This is not a claim of an exhaustive
 third-party credential-scanner audit or a certification of source correctness.
+
+The decode-window suite also verifies decoder shared-lock exclusion and release.
+Original pass audio must be retained for all complete or partial images; automatic audio cleanup remains disabled.
