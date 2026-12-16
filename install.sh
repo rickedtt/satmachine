@@ -42,7 +42,10 @@ if [ "$SYSTEM" = 1 ]; then
       # database makes pacman fetch versions the mirrors have already dropped (404). On a terminal,
       # pacman shows the upgrade and asks before going ahead.
       PACMAN_YES=""; [ -t 0 ] || PACMAN_YES=--noconfirm
-      $SUDO pacman -Syu --needed $PACMAN_YES python python-pipx rtl-sdr portaudio libsndfile bubblewrap xcb-util-cursor alsa-utils;;
+      $SUDO pacman -Syu --needed $PACMAN_YES python python-pipx rtl-sdr portaudio libsndfile bubblewrap xcb-util-cursor alsa-utils || {
+        echo "pacman could not update the system and install the packages. Run 'sudo pacman -Syu' on its own," >&2
+        echo "fix anything it reports (for example a file conflict after an earlier partial upgrade), then rerun ./install.sh." >&2
+        exit 1; };;
     *" suse "*|*" opensuse "*)
       $SUDO zypper --non-interactive refresh
       $SUDO zypper --non-interactive install python3 python3-pipx rtl-sdr portaudio libsndfile1 bubblewrap libxcb-cursor0 alsa-utils;;
