@@ -67,12 +67,13 @@ class AudioMonitor(unittest.TestCase):
    cmd=player.call_args.args[0]
    self.assertEqual(cmd[cmd.index('-D')+1],'default')
    written=player.return_value.stdin.write.call_args.args[0]
-   frames=np.frombuffer(written,dtype='<i2').reshape(-1,2)
-   self.assertEqual(len(frames),2*len(out))
+   frames=np.frombuffer(written,dtype='<f4').reshape(-1,2)
+   self.assertEqual(len(frames),round(44100*len(out)/24000))
    np.testing.assert_array_equal(frames[:,0],frames[:,1])
-   np.testing.assert_array_equal(frames[::2,0],out)
-   self.assertEqual(len(speaker.stereo48(raw,48000,1)),len(raw)*2)
-   self.assertEqual(speaker.stereo48(raw,24000,0),bytes(len(raw)*4))
+   self.assertEqual(frames[0,0],out[0]/32768.)
+   self.assertLessEqual(abs(frames).max(),.25)
+   self.assertEqual(len(speaker.stereo441(raw,48000,1)),round(len(out)*44100/48000)*8)
+   self.assertEqual(speaker.stereo441(raw,24000,0),bytes(len(written)))
    player.return_value.terminate.assert_called_once()
  def test_optional_ham_recording(self):
   import ham_record as hr
