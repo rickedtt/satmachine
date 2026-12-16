@@ -52,6 +52,33 @@ Please specifically examine:
 - The difference between configured/synthetically tested modes and actual RF validation.
 - The additive presets catalog, unsupported catalog targets, and hard-coded station paths.
 
+## Round 2 — changes since the first review (issue #1)
+Review current `main`. First-round findings H1 (false-partial images at decode-window
+edges) and H2 (SMTP reply classification) are fixed; verify the fixes rather than re-report.
+New since round 1 (PRs #2–#14):
+- Live audio: src/audio_monitor.py, ham_monitor.py, station_speaker.py, cliamp_output.py,
+  static/audio.js, systemd/satellite-sstv-speaker.service.
+- Optional satellite WAV saving: src/pass_audio.py, audio_access.py, receive.py, workers.py.
+- Continuous ham listening + opt-in recording + in-place retune: src/manual_receive.py,
+  ham_record.py, static/controls.js, systemd/satellite-sstv-manual.service.
+- New control endpoints in src/dashboard.py: /api/audio, /api/station-speaker,
+  /api/ham-record, /api/satellite-audio.
+
+Please specifically examine:
+- With WAV saving off: can release() ever remove audio before every backend finished,
+  or touch an archived original.wav? Behavior on reboot or crash mid-pass.
+- Ham listening is now unbounded (RuntimeMaxSec=infinity). Is the 30-second return before
+  a reserved pass enough for the tracker to restart and the recorder to get IQ?
+- Retune in place: rtl_fm stop/start, recorder close, session identity, and races with the
+  mode dropdown, "Load only", and a satellite preset chosen while listening.
+- station_speaker lifetime (90 s startup, 30 s stall, exit when receiver stops),
+  Restart=on-failure, output reopen; CLIamp loopback server and private environment.
+- /api/audio Host/Origin/token checks; validation on the new POST endpoints.
+- Ring-file format/atomic replace in ham_monitor; cursor/reset logic in read_ring().
+- New offline tests: test_audio_monitor.py, test_speaker_keepalive.py,
+  test_manual_retune.py, test_decode_windows.py, tests/ham_preset.cjs,
+  tests/audio_monitor_client.cjs. Missing coverage worth adding.
+
 ## Report format
 1. Executive assessment (ready / ready with conditions / not ready, with reasons).
 2. Ranked findings with evidence.
@@ -68,3 +95,7 @@ Please specifically examine:
 - A real satellite image from the new feature build and a physical reboot were not verified.
 - Recordings/images are never automatically deleted; a finite disk can eventually stop capture.
 - The archive deliberately omits production mail settings, credentials and private station data.
+- Station speakers play amplified static on an empty band by design (automatic gain, no squelch).
+- Known and planned, not new findings: hard-coded /home/kn4ewt paths in units/bin, no core
+  requirements.txt, implicit Python >= 3.11, America/Chicago display timezone. A desktop program,
+  distro packages and a Windows build are planned later. Report only new specifics.

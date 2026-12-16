@@ -2,6 +2,13 @@
 Prepared from the deployed source on 2026-12-15. This package is for private review,
 not deployment, installation or public release.
 
+**Round 2 (2026-12-16):** `main` now also contains the changes merged after the first
+review (issue #1): decoder fixes (H1/H2), live station-speaker audio, optional WAV saving,
+continuous ham listening with in-place retuning. Review the current `main`. See the
+"Round 2" section of CLAUDE_REVIEW_PROMPT.md for what changed and where to look.
+`review/SOURCE_HASHES.json` and `review/STATION_SNAPSHOT.json` are from the 2026-12-15
+snapshot and are historical; `MANIFEST.sha256` matches the current files.
+
 1. Give Claude Code CLAUDE_REVIEW_PROMPT.md.
 2. Ask it to read this file, review/ARCHITECTURE.md, TESTING.md and OPERATIONS.md.
 3. Have it return ranked findings with file/line references before proposing changes.

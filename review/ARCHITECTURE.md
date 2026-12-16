@@ -4,8 +4,18 @@
 systemd scheduler -> scheduled pass -> shared UNIX IQ feed -> production FM demodulator
 -> full original WAV -> independent decoder -> PNG/sidecar/latest index -> independent
 persistent SMTP outbox. The continuous tracker is the sole normal rtl_tcp owner.
-A bounded manual terrestrial rtl_fm service temporarily owns the receiver and returns
-to continuous tracking, with reserved pass timing taking priority.
+A manual terrestrial rtl_fm service owns the receiver while ham listening is on and returns
+to continuous tracking on request or 30 s before a reserved pass. Choosing another ham
+preset while listening restarts rtl_fm on the new frequency without releasing the lock.
+
+## Live audio path (added after the first review)
+Ham listening: rtl_fm PCM -> 2-second ring file in $XDG_RUNTIME_DIR (ham_monitor) ->
+audio_monitor.chunk() -> station_speaker.py (aplay to the default ALSA/PipeWire output,
+or optional isolated CLIamp) and, on request, the dashboard's /api/audio for the browser.
+Satellite pass: growing pass WAV -> audio_monitor.chunk() -> same consumers.
+Ham WAV recording is opt-in per listening session (ham_record). With "save satellite WAV"
+off, the pass WAV is written to $XDG_RUNTIME_DIR and removed only after a clean final decode
+(pass_audio.release); archived original.wav files are never removed.
 
 ## Source map
 | File | Review responsibility |
@@ -22,11 +32,19 @@ to continuous tracking, with reserved pass timing taking priority.
 | src/workers.py | Existing decoder and persistent notification outbox |
 | src/pd_decoder.py | slowrx file adapter and previews |
 | src/general_decoder.py | QSSTV/Open-SSTV adapters, windows/offsets/completion |
-| src/manual_receive.py | Bounded ham-band audio reception and automatic return |
+| src/manual_receive.py | Ham-band reception, in-place retune, automatic return before passes |
+| src/ham_monitor.py | Ham audio ring file, reservation check (`due`) |
+| src/ham_record.py | Opt-in per-session ham WAV recording |
+| src/audio_monitor.py | Bounded read-only PCM chunks for speakers/browser |
+| src/station_speaker.py | Station speaker service: lifetime, gain, output reopen |
+| src/cliamp_output.py | Optional isolated CLIamp output over a loopback stream |
+| src/pass_audio.py | Save-WAV preference, transient decode input, release |
+| src/audio_access.py | Shared/exclusive lock around original audio access |
 | src/dashboard.py | Local HTTP and validated control API; embedded HTML |
 | src/globe.py | Cached TLE position, footprint and direction track |
 | static/dashboard.js | Live display, bounded spectrum rendering and image polling |
-| static/controls.js | Presets, approval and orbit-status actions |
+| static/controls.js | Presets, ham tune/retune, speaker/recording controls, approval, orbits |
+| static/audio.js | Optional browser playback of live audio (manual button only) |
 | static/menus.js | Five top menus/native dialog/focus and feedback |
 
 ## Operational data (excluded, except schema and public orbits)
