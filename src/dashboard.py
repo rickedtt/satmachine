@@ -36,11 +36,11 @@ def page(cfg):
 def decode_payload():
     live=HOME/"data/live-status.json"
     if not live.exists():return {"status":"Waiting for reception"}
-    current=json.loads(live.read_text());archive=Path(current.get("archive","/nonexistent")).resolve();base=Path(config()["archive"]["root"]).resolve()
+    current=json.loads(live.read_text(encoding="utf-8"));archive=Path(current.get("archive","/nonexistent")).resolve();base=Path(config()["archive"]["root"]).resolve()
     if current.get("state")=="monitoring":return {"status":"Listening only · start recording to decode"}
     if base not in archive.parents:return {"status":"Tracking continuously; image decoding starts with scheduled pass recording" if current.get("state")=="tracking" else "Waiting for reception"}
     statefile=archive/"decode-state.json"
-    state=json.loads(statefile.read_text()) if statefile.exists() else {}
+    state=json.loads(statefile.read_text(encoding="utf-8")) if statefile.exists() else {}
     preview=dict(state.get("preview",{}))
     if not preview:return {"status":"Searching for SSTV header" if current.get("state")=="recording" else "No SSTV image detected in last recording","updated_utc":state.get("updated_utc"),"archive":str(archive)}
     path=Path(preview.pop("path","/nonexistent")).resolve()

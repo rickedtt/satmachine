@@ -146,7 +146,7 @@ def stream_close(path):
 def stream_connect(path,timeout=8):
     """Returns (socket, token); the token goes in the handshake (None on Linux)."""
     if IS_WIN:
-        info=json.loads(_info(path).read_text())
+        info=json.loads(_info(path).read_text(encoding="utf-8"))
         return socket.create_connection(("127.0.0.1",info["port"]),timeout=timeout),info["token"]
     sock=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);sock.settimeout(timeout);sock.connect(str(path))
     return sock,None

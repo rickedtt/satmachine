@@ -16,7 +16,7 @@ STARTUP_GRACE=90.  # receiver hand-off: tracker stop + SDR open can take well ov
 STALL_GRACE=30.    # brief gaps while the receiver is still running
 
 def level():
-    try:return min(1.,max(0.,float(level_file().read_text())))
+    try:return min(1.,max(0.,float(level_file().read_text(encoding="utf-8"))))
     except (OSError,ValueError):return DEFAULT_LEVEL
 
 def render(raw,volume):
@@ -38,7 +38,7 @@ def stereo441(raw,rate,volume):
 def receiver_active(live_file):
     """True while a fresh live status says the receiver is monitoring or recording."""
     try:
-        live=json.loads(Path(live_file).read_text())
+        live=json.loads(Path(live_file).read_text(encoding="utf-8"))
         age=time.time()-dt.datetime.fromisoformat(live['updated_utc'].replace('Z','+00:00')).timestamp()
         return live.get('state') in ('monitoring','recording') and -2<=age<=STALL_GRACE
     except (OSError,ValueError,KeyError,TypeError):

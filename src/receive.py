@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Receive-only RTL-SDR capture. Decoder and mail run in separate services."""
+"""Receive-only SDR capture (RTL-SDR via rtl_tcp, other receivers via SoapySDR). Decoder and mail run in separate services."""
 import argparse,csv,datetime as dt,json,os,queue,shutil,signal,socket,struct,subprocess,sys,threading,time,wave
 from pathlib import Path
 import numpy as np
@@ -8,6 +8,7 @@ from skyfield.api import EarthSatellite,load,wgs84
 from station import ROOT,HOME,DB_PATH,config,iso,parse_time,utcnow
 from reliability import fresh
 import platform_support as ps
+import sdr_devices as sdr
 import sqlite3
 C_KM_S=299792.458
 LOCK=HOME/"data/receiver.lock"
@@ -114,12 +115,11 @@ def main(pass_id,simulate_seconds=None):
             finally: probe.close()
             initial=round(nominal*(1-range_rate_km_s(sat,observer,ts,utcnow())/C_KM_S))
             log=(archive/"reception.log").open("a")
-            tool=ps.tool_path("rtl_tcp")
-            if not tool:raise RuntimeError("rtl_tcp not found; install the RTL-SDR tools (see README)")
-            rtl=subprocess.Popen([tool,"-a","127.0.0.1","-p","12345","-d",str(cfg["receiver"]["device_serial"]),"-f",str(initial),"-s",str(cfg["receiver"]["iq_sample_rate"]),"-g",str(0 if cfg["receiver"].get("gain_mode")=="auto" else cfg["receiver"]["gain_db"]),"-P",str(cfg["receiver"]["ppm"])],stdout=log,stderr=subprocess.STDOUT,**ps.popen_kwargs())
+            choice=sdr.choose(cfg);m["receiver_device"]=choice["label"];m["receiver_backend"]=choice["backend"]
+            rtl=sdr.start_iq_server(cfg,initial,log,choice=choice)
             deadline=time.monotonic()+8
             while True:
-                if rtl.poll() is not None: raise RuntimeError("rtl_tcp exited during startup")
+                if rtl.poll() is not None: raise RuntimeError("receiver (rtl_tcp or SoapySDR bridge) exited during startup")
                 try: sock=socket.create_connection(("127.0.0.1",12345),timeout=2);break
                 except OSError:
                     if time.monotonic()>deadline: raise RuntimeError("RTL connection timeout")

@@ -22,14 +22,14 @@ def engine_db():
 
 def engine_status():
     try:
-        data=json.loads(ENGINE_STATUS.read_text())
+        data=json.loads(ENGINE_STATUS.read_text(encoding="utf-8"))
         data["fresh"]=time.time()-data.get("updated",0)<5
         return data
     except (OSError,ValueError):return {"fresh":False,"children":{}}
 
 def engine_running():
     from platform_support import pid_alive
-    try:pid=json.loads(ENGINE_STATUS.read_text()).get("pid")
+    try:pid=json.loads(ENGINE_STATUS.read_text(encoding="utf-8")).get("pid")
     except (OSError,ValueError):pid=None
     return bool(pid and pid_alive(pid) and engine_status()["fresh"])
 
@@ -73,7 +73,7 @@ def send(name,wait=10.,**args):
 
 # ---- status -----------------------------------------------------------------
 def live():
-    try:return json.loads(LIVE.read_text())
+    try:return json.loads(LIVE.read_text(encoding="utf-8"))
     except (OSError,ValueError):return {"state":"idle"}
 
 def status():
@@ -94,7 +94,7 @@ def status():
             if data["state"]=="idle":data["state"]="armed";data["satellite"]=r[0];data["planned_frequency_hz"]=r[2]
     except (sqlite3.Error,OSError,ValueError):pass
     try:
-        mail=tomllib.loads(MAIL_PATH.read_text())
+        mail=tomllib.loads(MAIL_PATH.read_text(encoding="utf-8"))
         data["email_status"]="enabled" if mail.get("enabled") and Path(mail["password_file"]).expanduser().exists() else "not set up"
     except (OSError,ValueError,KeyError):data["email_status"]="not set up"
     from station_speaker import level
@@ -232,7 +232,7 @@ def load_settings():
 
 SETTINGS={"station":{"latitude":(float,-90,90),"longitude":(float,-180,180),"elevation_m":(float,-500,9000),
     "location_configured":(bool,),"grid_square":(str,),"callsign":(str,),"place":(str,),"timezone":(str,),"radio_horizon_degrees":(float,-5,45)},
-  "receiver":{"shared_stream":(bool,),"continuous_norad_id":(int,1,999999),"device_serial":(str,),"gain_mode":(str,),
+  "receiver":{"shared_stream":(bool,),"continuous_norad_id":(int,1,999999),"sdr_driver":(str,),"sdr_args":(str,),"device_serial":(str,),"gain_mode":(str,),
     "gain_db":(float,0,60),"ppm":(int,-500,500),"iq_sample_rate":(int,225001,3200000),"audio_sample_rate":(int,8000,96000),"minimum_free_gib":(float,0,10000)},
   "archive":{"root":(str,),"latest":(str,)}}
 
@@ -252,6 +252,9 @@ def validate_settings(updates):
             if kind is str:value=value.strip()
             clean.setdefault(table,{})[key]=value
     rx=clean.get("receiver",{})
+    if "sdr_driver" in rx:
+        rx["sdr_driver"]=rx["sdr_driver"].lower() or "auto"
+        if not rx["sdr_driver"].replace("_","").isalnum():raise ValueError("receiver.sdr_driver must be auto or a SoapySDR driver name")
     if "gain_mode" in rx and rx["gain_mode"] not in ("auto","manual"):raise ValueError("receiver.gain_mode must be auto or manual")
     if "iq_sample_rate" in rx or "audio_sample_rate" in rx:
         current=load_settings().get("receiver",{});iq=rx.get("iq_sample_rate",current.get("iq_sample_rate",240000));audio=rx.get("audio_sample_rate",current.get("audio_sample_rate",48000))
@@ -288,7 +291,7 @@ def set_grid(grid):
     return {"message":f"Station location set to {grid} ({lat:.5f}, {lon:.5f})","grid_square":grid,"latitude":lat,"longitude":lon}
 
 def email_settings():
-    try:data=tomllib.loads(MAIL_PATH.read_text())
+    try:data=tomllib.loads(MAIL_PATH.read_text(encoding="utf-8"))
     except (OSError,ValueError):data={}
     data["password_saved"]=Path(str(data.get("password_file","~/nonexistent"))).expanduser().exists()
     return data
@@ -309,10 +312,15 @@ def setup_email(sender,recipient,host="smtp.gmail.com",port=465,password=None,en
     write_toml(MAIL_PATH,{"enabled":bool(enabled),"sender":sender,"recipient":recipient,"host":str(host),"port":port,"password_file":str(secret)},"# Email notices (saved by SATMACHINE)")
     return {"message":"Email "+("enabled" if enabled else "saved (off)")}
 
+def sdr_receivers():
+    """Receivers found and the one in use (enumeration only; the radio is never opened)."""
+    import sdr_devices
+    return sdr_devices.summary(config())
+
 # ---- health check -----------------------------------------------------------
 def doctor():
     """List of (check, ok, detail). Reads only; never opens the radio."""
-    from platform_support import IS_WIN,qsstv_available,tool_path
+    from platform_support import qsstv_available,tool_path
     out=[];add=lambda name,ok,detail="":out.append((name,bool(ok),detail))
     add("Python 3.11+",sys.version_info>=(3,11),sys.version.split()[0])
     add("Station folder",os.access(HOME,os.W_OK),str(HOME))
@@ -322,13 +330,16 @@ def doctor():
     if cfg:
         add("Station location set",cfg["station"].get("location_configured"),"Settings tab → Station location")
         add("Time zone",True,str(local_zone(cfg)))
+    import sdr_devices
+    try:sdr=sdr_devices.summary(cfg or {})
+    except Exception as exc:sdr={"devices":[],"choice":{"backend":"rtl","label":"RTL-SDR","reason":type(exc).__name__},"soapysdr":False}
+    choice=sdr["choice"];rtl=choice["backend"]=="rtl"
     for name in ("rtl_tcp","rtl_fm"):
-        path=tool_path(name);add(name,path,path or "not found: install the RTL-SDR tools")
+        path=tool_path(name);add(name,path or not rtl,path or ("not found: install the RTL-SDR tools" if rtl else "not needed for "+choice["label"]))
+    add("SoapySDR (receivers other than RTL-SDR)",sdr["soapysdr"] or rtl,"available" if sdr["soapysdr"] else "not installed"+("" if rtl else ": needed for "+choice["label"]))
     add("PD decoder bridge (optional)",True,tool_path("sstv-decoder-bridge") or "not installed: PD modes use other decoders")
     add("QSSTV (optional, Linux)",True,"installed" if qsstv_available() else "not installed: Auto uses the built-in decoder")
-    if not IS_WIN:
-        found=[p.name for p in Path("/sys/bus/usb/devices").glob("*") if (p/"idVendor").exists() and (p/"idVendor").read_text().strip()=="0bda" and (p/"idProduct").read_text().strip() in ("2838","2832")]
-        add("RTL-SDR on USB",found,", ".join(found) or "no RTL2832U dongle seen")
+    add("SDR receiver",sdr["devices"],(", ".join(d["label"] for d in sdr["devices"]) or "none found")+" · using "+choice["label"]+" ("+choice["reason"]+")")
     try:
         import sounddevice;add("Audio output",True,str(sounddevice.query_devices(kind="output")["name"]))
     except Exception as exc:add("Audio output",False,type(exc).__name__+": "+str(exc)[:80])

@@ -10,9 +10,9 @@ from platform_support import tool_path
 from pass_audio import source as pass_source
 def scan_pd(archive,final=False):
  from workers import image_details
- m=json.loads((archive/"manifest.json").read_text());wav=pass_source(archive,m)
+ m=json.loads((archive/"manifest.json").read_text(encoding="utf-8"));wav=pass_source(archive,m)
  if not wav.exists() or "actual_start_utc" not in m:return
- sfstate=archive/"decode-state.json";state=json.loads(sfstate.read_text()) if sfstate.exists() else {"scan_offset_seconds":0,"images":[]}
+ sfstate=archive/"decode-state.json";state=json.loads(sfstate.read_text(encoding="utf-8")) if sfstate.exists() else {"scan_offset_seconds":0,"images":[]}
  with wave.open(str(wav)) as w:total=w.getnframes()/w.getframerate()
  finished=m["state"] in ("recorded","partial","failed")
  if not final and (finished and state.get("finished_duration_seconds")==total or total-state.get("last_pd_scan_duration",-20)<10):return

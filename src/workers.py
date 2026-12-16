@@ -21,7 +21,7 @@ def image_details(archive,m,offset,mode,complete):
     elevation=None
     try:
         from skyfield.api import EarthSatellite,load,wgs84
-        lines=(archive/"orbital-elements.txt").read_text().splitlines();ts=load.timescale(builtin=True);sat=EarthSatellite(lines[1],lines[2],lines[0],ts);site=m.get("station",config()["station"])
+        lines=(archive/"orbital-elements.txt").read_text(encoding="utf-8").splitlines();ts=load.timescale(builtin=True);sat=EarthSatellite(lines[1],lines[2],lines[0],ts);site=m.get("station",config()["station"])
         obs=wgs84.latlon(site["latitude"],site["longitude"],elevation_m=site["elevation_m"])
         elevation=float((sat-obs).at(ts.from_datetime(when)).altaz()[0].degrees)
     except Exception: pass
@@ -42,7 +42,7 @@ def scan_archive(archive,final=False):
     from pass_audio import release
     with audio_lock(archive):
         mf=archive/"manifest.json"
-        manifest=json.loads(mf.read_text()) if mf.exists() else {}
+        manifest=json.loads(mf.read_text(encoding="utf-8")) if mf.exists() else {}
         transient=manifest.get("save_pass_audio") is False
         if transient and not pass_source(archive,manifest).exists():return
         terminal=transient and manifest.get("state") in ("recorded","partial","failed")
@@ -52,7 +52,7 @@ def scan_archive(archive,final=False):
 
 def _scan_archive(archive,final=False):
     mf=archive/"manifest.json"
-    m=json.loads(mf.read_text());wav=pass_source(archive,m)
+    m=json.loads(mf.read_text(encoding="utf-8"));wav=pass_source(archive,m)
     if not wav.exists() or "actual_start_utc" not in m:return
     expected=str(m.get("sstv_mode","")).replace("-","").upper()
     from platform_support import qsstv_available,tool_path
@@ -66,7 +66,7 @@ def _scan_archive(archive,final=False):
         from general_decoder import scan_general
         return scan_general(archive,final)
     statefile=archive/"decode-state.json"
-    state=json.loads(statefile.read_text()) if statefile.exists() else {"scan_offset_seconds":0,"images":[]}
+    state=json.loads(statefile.read_text(encoding="utf-8")) if statefile.exists() else {"scan_offset_seconds":0,"images":[]}
     with wave.open(str(wav)) as w: total=w.getnframes()/w.getframerate()
     finished=m["state"] in ("recorded","partial","failed")
     if finished and state.get("finished_duration_seconds")==total and not final:return
@@ -168,14 +168,14 @@ def enqueue(c,key,kind,payload,attachment=None):
 def collect_notifications(c):
     for mf in Path(config()["archive"]["root"]).glob("*/*/manifest.json"):
         try:
-            m=json.loads(mf.read_text());p=mf.parent
+            m=json.loads(mf.read_text(encoding="utf-8"));p=mf.parent
             if m.get("test") or "TEST" in m.get("satellite",""):continue
             key=str(p)
             if "actual_start_utc" in m:enqueue(c,key+":start","reception_started",m)
             if m["state"] in ("recorded","partial","failed"):enqueue(c,key+":end","recording_"+m["state"] if m.get("save_pass_audio",True) else "reception_ended",m)
             for image in (p/"images").glob("*.png"):
                 side=image.with_suffix(".json")
-                if side.exists():enqueue(c,key+":"+image.name,"image",json.loads(side.read_text()),image)
+                if side.exists():enqueue(c,key+":"+image.name,"image",json.loads(side.read_text(encoding="utf-8")),image)
         except Exception as exc:print("notification collection:",repr(exc),flush=True)
     # Report startup failures that may not have produced an archive.
     station=sqlite3.connect("file:"+str(DB_PATH)+"?mode=ro",uri=True);station.row_factory=sqlite3.Row
@@ -189,14 +189,14 @@ def collect_notifications(c):
 
 def mail_config():
     p=HOME/"config/mail.toml"
-    return tomllib.loads(p.read_text()) if p.exists() else {}
+    return tomllib.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 class DeliveryUncertain(RuntimeError): pass
 class DeliveryRejected(RuntimeError): pass
 
 def send_message(row,cfg):
     secret=Path(cfg["password_file"]).expanduser()
     if os.name=="posix" and secret.stat().st_mode & 0o077:raise RuntimeError("SMTP password file must be mode 600")
-    password=secret.read_text().strip()
+    password=secret.read_text(encoding="utf-8").strip()
     if not password:raise RuntimeError("SMTP credential empty")
     data=json.loads(row["payload"]);when=data.get("reception_utc",data.get("actual_start_utc",data.get("aos_utc",iso(utcnow()))));local=parse_time(when).astimezone(local_zone());call=station_identity()[0]
     msg=EmailMessage();msg["From"]=cfg["sender"];msg["To"]=cfg["recipient"];msg["Subject"]=f"{call or 'SATMACHINE'} SSTV: {row['kind']} — {data.get('satellite','station')} — {local:%b %d %I:%M %p %Z}"

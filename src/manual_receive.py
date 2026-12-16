@@ -13,6 +13,7 @@ from ham_monitor import due,publish,ring_path
 import secrets
 from ham_record import Recorder,wanted
 import platform_support as ps
+import sdr_devices as sdr
 
 MODULATION={"USB":"usb","LSB":"lsb","NFM":"fm"}
 
@@ -43,12 +44,9 @@ class Session:
             norad_id=None,nominal_frequency_hz=preset["frequency_hz"],sstv_mode=preset["mode"],
             receive_only=True,terrestrial=True,test=False,station=cfg["station"],
             receiver=dict(software="rtl_fm",modulation=preset["modulation"],audio_sample_rate=self.rate))
+        choice=sdr.choose(cfg);self.meta["receiver"].update(software="rtl_fm" if choice["backend"]=="rtl" else "soapy_bridge",device=choice["label"])
         self.recorder=Recorder(Path(cfg["archive"]["root"]),name,self.meta,self.rate,atomic_json)
-        gain="0" if cfg["receiver"].get("gain_mode")=="auto" else str(cfg["receiver"]["gain_db"])
-        tool=ps.tool_path("rtl_fm")
-        if not tool:raise RuntimeError("rtl_fm not found; install the RTL-SDR tools (see README)")
-        args=[tool,"-d",cfg["receiver"]["device_serial"],"-f",str(preset["frequency_hz"]),"-M",modulation,
-              "-s",str(self.rate),"-r",str(self.rate),"-g",gain,"-p",str(cfg["receiver"]["ppm"]),"-F","9","-"]
+        args=sdr.audio_command(cfg,preset["frequency_hz"],modulation,self.rate,choice=choice)
         self.proc=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=None,**ps.popen_kwargs())
         self.data=b"";self.frames=0;self.tail=b"";self.last_audio=time.monotonic()
         # A reader thread replaces select(), which cannot wait on pipes on Windows.

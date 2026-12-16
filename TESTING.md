@@ -80,6 +80,7 @@ PYTHONPATH=src:vendor/sstv python tests/test_audio_monitor.py
 PYTHONPATH=src:vendor/sstv python tests/test_speaker_keepalive.py
 PYTHONPATH=src:vendor/sstv python tests/test_manual_retune.py
 PYTHONPATH=src:vendor/sstv python tests/test_station_identity.py
+PYTHONPATH=src:vendor/sstv python tests/test_sdr_devices.py   # fake sysfs + fake SoapySDR; no SDR opened
 Uses temporary synthetic WAV fixtures and in-process request fakes only, without
 playing audio, accessing hardware, or connecting to the live dashboard.
 

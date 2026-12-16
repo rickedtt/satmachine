@@ -66,7 +66,7 @@ class SpectrumPlot(QWidget):
 
 def load_land(path):
     """Decode Natural Earth land polygons from the bundled TopoJSON into lon/lat rings."""
-    data=json.loads(path.read_text());tf=data.get("transform");arcs=[]
+    data=json.loads(path.read_text(encoding="utf-8"));tf=data.get("transform");arcs=[]
     for arc in data["arcs"]:
         x=y=0;pts=[]
         for dx,dy in arc:

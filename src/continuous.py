@@ -8,6 +8,7 @@ from station import ROOT,HOME,DB_PATH,config,iso,utcnow,parse_time
 from receive import LOCK,IQPairs,command,configure_gain,recv_exact,range_rate_km_s,atomic_json,write_live,C_KM_S
 from reliability import fresh
 import platform_support as ps
+import sdr_devices as sdr
 
 STREAM_PATH=HOME/"data/receiver-stream.sock"
 STOP=threading.Event()
@@ -105,13 +106,11 @@ def main():
     try:
         norad,nominal,name=select_target(c,cfg,utcnow())
         log=(HOME/"data/radio.log").open("a")
-        # Existing rtl_tcp is the sole hardware driver. Never transmit.
-        tool=ps.tool_path("rtl_tcp")
-        if not tool:raise RuntimeError("rtl_tcp not found; install the RTL-SDR tools (see README)")
-        rtl=subprocess.Popen([tool,"-a","127.0.0.1","-p","12345","-d",cfg["receiver"]["device_serial"],"-f",str(nominal),"-s",str(cfg["receiver"]["iq_sample_rate"]),"-g","0" if cfg["receiver"].get("gain_mode")=="auto" else str(cfg["receiver"]["gain_db"]),"-P",str(cfg["receiver"]["ppm"])],stdout=log,stderr=subprocess.STDOUT,**ps.popen_kwargs())
+        # One receive-only IQ server (rtl_tcp, or the SoapySDR bridge for other receivers) owns the hardware. Never transmit.
+        rtl=sdr.start_iq_server(cfg,nominal,log)
         deadline=time.monotonic()+8
         while True:
-            if rtl.poll() is not None:raise RuntimeError("rtl_tcp failed at startup")
+            if rtl.poll() is not None:raise RuntimeError("receiver (rtl_tcp or SoapySDR bridge) failed at startup")
             try:sock=socket.create_connection(("127.0.0.1",12345),timeout=2);break
             except OSError:
                 if time.monotonic()>deadline:raise RuntimeError("RTL startup timeout")

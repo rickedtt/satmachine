@@ -4,7 +4,7 @@ from pathlib import Path
 
 def saving(root):
     try:
-        return json.loads((root/'data/save-pass-audio.json').read_text())['enabled'] is not False
+        return json.loads((root/'data/save-pass-audio.json').read_text(encoding="utf-8"))['enabled'] is not False
     except FileNotFoundError:
         return True
 
@@ -38,7 +38,7 @@ def release(archive,m):
     path=source(archive,m)
     if not path.is_file() or path.is_symlink() or path.stat().st_nlink!=1:
         return
-    state=json.loads((archive/'decode-state.json').read_text())
+    state=json.loads((archive/'decode-state.json').read_text(encoding="utf-8"))
     with wave.open(str(path),'rb') as wav:
         duration=wav.getnframes()/wav.getframerate()
     if state.get('finished_duration_seconds')==duration and not state.get('last_error'):

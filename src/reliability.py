@@ -74,7 +74,7 @@ def tick(_):
                 try:
                     from pathlib import Path
                     mf=Path(r["archive_path"])/"manifest.json"
-                    m=json.loads(mf.read_text())
+                    m=json.loads(mf.read_text(encoding="utf-8"))
                     if m.get("state") in ("recording","starting"):
                         m["state"]="partial";m["actual_end_utc"]=m.get("heartbeat_utc",iso(now));m.setdefault("errors",[]).append("Recorder disappeared; preserved audio and queued remaining window")
                         tmp=mf.with_suffix(".recovery.tmp");tmp.write_text(json.dumps(m,indent=2)+"\n");tmp.replace(mf)
@@ -113,10 +113,10 @@ def status(_):
     devices=[]
     for p in pathlib.Path("/sys/bus/usb/devices").glob("*"):
         try:
-            if (p/"idVendor").read_text().strip()=="0bda" and (p/"idProduct").read_text().strip() in ("2838","2832"):
+            if (p/"idVendor").read_text(encoding="utf-8").strip()=="0bda" and (p/"idProduct").read_text(encoding="utf-8").strip() in ("2838","2832"):
                 devices.append(p.name)
         except OSError:pass
-    livepath=HOME/"data/live-status.json";live=json.loads(livepath.read_text()) if livepath.exists() else {}
+    livepath=HOME/"data/live-status.json";live=json.loads(livepath.read_text(encoding="utf-8")) if livepath.exists() else {}
     age=(now-parse_time(live["updated_utc"])).total_seconds() if live.get("updated_utc") else None
     actual_recording=live.get("state")=="recording" and age is not None and age<10
     upcoming=c.execute("SELECT p.*,e.satellite FROM passes p JOIN events e ON e.id=p.event_id WHERE e.status='active' AND p.status IN ('scheduled','retry') AND p.record_end_utc>? ORDER BY p.aos_utc LIMIT 1",(iso(now),)).fetchone()
@@ -139,7 +139,7 @@ def images(args):
     results=[]
     for f in Path(config()["archive"]["root"]).glob("*/*/images/*.json"):
         try:
-            m=json.loads(f.read_text())
+            m=json.loads(f.read_text(encoding="utf-8"))
             if m.get("test"):continue
             when=parse_time(m["reception_utc"]).astimezone(z)
             if args.today and when.date()!=today:continue
@@ -152,7 +152,7 @@ def history(_):
     from pathlib import Path
     for p in sorted(Path(config()["archive"]["root"]).glob("*/*/manifest.json"),reverse=True):
         try:
-            m=json.loads(p.read_text());print(m.get("actual_start_utc"),m["satellite"],m["state"],m.get("audio_duration_seconds"),p.parent)
+            m=json.loads(p.read_text(encoding="utf-8"));print(m.get("actual_start_utc"),m["satellite"],m["state"],m.get("audio_duration_seconds"),p.parent)
         except Exception:pass
 
 def redecode(args):
@@ -161,7 +161,7 @@ def redecode(args):
     ar=Path(config()["archive"]["root"]).resolve();p=Path(args.archive).expanduser().resolve()
     if ar not in p.parents:raise ValueError("archive must be within the station archive")
     if not (p/"original.wav").exists():raise ValueError("original.wav missing")
-    m=json.loads((p/"manifest.json").read_text())
+    m=json.loads((p/"manifest.json").read_text(encoding="utf-8"))
     if m.get("state") in ("recording","starting"):raise ValueError("use the live decoder while capture is active")
     out=p/("redecode-"+utcnow().strftime("%Y%m%dT%H%M%S%fZ"));out.mkdir();(out/"images").mkdir()
     (out/"original.wav").symlink_to(p/"original.wav")

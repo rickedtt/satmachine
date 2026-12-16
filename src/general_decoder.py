@@ -43,9 +43,9 @@ def open_decode(samples,rate,mode):
  return last.image,isinstance(last,ImageComplete)
 def scan_general(archive,final=False,force_auto=False):
  from workers import image_details
- m=json.loads((archive/"manifest.json").read_text());wav=pass_source(archive,m)
+ m=json.loads((archive/"manifest.json").read_text(encoding="utf-8"));wav=pass_source(archive,m)
  if not wav.exists() or "actual_start_utc" not in m:return
- statefile=archive/"decode-state.json";state=json.loads(statefile.read_text()) if statefile.exists() else {"scan_offset_seconds":0,"images":[]}
+ statefile=archive/"decode-state.json";state=json.loads(statefile.read_text(encoding="utf-8")) if statefile.exists() else {"scan_offset_seconds":0,"images":[]}
  with wave.open(str(wav)) as w:total=w.getnframes()/w.getframerate()
  finished=m["state"] in ("recorded","partial","failed")
  if not final and (finished and state.get("finished_duration_seconds")==total or total-state.get("last_general_scan",-30)<20):return

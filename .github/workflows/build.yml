@@ -72,11 +72,35 @@ jobs:
           Copy-Item rtlsdr/x64/*.dll, rtlsdr/x64/rtl_tcp.exe, rtlsdr/x64/rtl_fm.exe, rtlsdr/x64/rtl_test.exe $tools
           Copy-Item tools/decoder-bridge/target/release/sstv-decoder-bridge.exe $tools
           Set-Content "$tools/README-rtl-sdr.txt" "rtl_tcp, rtl_fm, rtl_test and rtlsdr.dll: rtl-sdr-blog V1.4.1 (https://github.com/rtlsdrblog/rtl-sdr-blog), GPL-2.0-or-later. Source is available at that address."
+      - name: Bundle SoapySDR for other receivers (conda-forge; BSL-1.0, modules MIT/Apache-2.0/LGPL)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-win-64 -OutFile micromamba.exe
+          $env:MAMBA_ROOT_PREFIX = "$env:RUNNER_TEMP\mamba"; $envdir = "$env:RUNNER_TEMP\soapyenv"
+          $core = "python=3.12","soapysdr","soapysdr-module-rtlsdr","soapysdr-module-airspy","soapysdr-module-hackrf","soapysdr-module-lms7"
+          $extra = "soapysdr-module-airspyhf","soapysdr-module-bladerf","soapysdr-module-plutosdr","soapysdr-module-sdrplay3"
+          ./micromamba.exe create -y -p $envdir -c conda-forge --override-channels @core
+          if ($LASTEXITCODE -ne 0) { throw "SoapySDR core packages failed to install" }
+          foreach ($m in $extra) { ./micromamba.exe install -y -p $envdir -c conda-forge --override-channels $m; if ($LASTEXITCODE -ne 0) { Write-Warning "$m not available; skipped" } }
+          $soapy = "dist/SATMACHINE/soapy"; New-Item -ItemType Directory -Force "$soapy/bin", "$soapy/modules" | Out-Null
+          Copy-Item "$envdir/Lib/site-packages/SoapySDR.py", "$envdir/Lib/site-packages/_SoapySDR*.pyd" $soapy
+          Copy-Item "$envdir/Library/bin/*.dll" "$soapy/bin"
+          Get-ChildItem "$envdir/Library/lib/SoapySDR" -Directory -Filter "modules*" | ForEach-Object { Copy-Item "$($_.FullName)/*.dll" "$soapy/modules" }
+          ./micromamba.exe list -p $envdir | Out-File "$soapy/PACKAGES.txt"
+          Set-Content "$soapy/README.txt" "SoapySDR (Boost Software License 1.0) and its device modules from conda-forge (https://conda-forge.org); the exact packages and versions are in PACKAGES.txt. Each package's licence and source are listed on its conda-forge feedstock. Receive only: SATMACHINE never opens a transmit stream. SDRplay receivers also need the SDRplay API from sdrplay.com."
       - name: Smoke test the frozen program
         run: |
           dist\SATMACHINE\satmachine-cli.exe --version
           if ($LASTEXITCODE -ne 0) { throw "frozen program failed to start" }
           dist\SATMACHINE\satmachine-cli.exe doctor   # no dongle on the runner, so some checks fail
+          $out = dist\SATMACHINE\satmachine-cli.exe run soapy_bridge list 2>&1 | Out-String   # loads the bundled SoapySDR and every module; enumeration only
+          Write-Output $out
+          if ($LASTEXITCODE -ne 0) { throw "bundled SoapySDR failed to load" }
+          if ($out -match "loadModule|LoadLibrary") { throw "a bundled SoapySDR module failed to load" }
+          dist\SATMACHINE\satmachine-cli.exe sdr
+          if ($LASTEXITCODE -ne 0) { throw "satmachine sdr failed" }
+          python -c "import sys,subprocess;r=subprocess.run([r'dist\SATMACHINE\satmachine-cli.exe','doctor'],capture_output=True,text=True);print(r.stdout);sys.exit('NO  Station settings' in r.stdout)"
+          if ($LASTEXITCODE -ne 0) { throw "station settings unreadable on Windows" }
           if (-not (Test-Path "$env:SATMACHINE_HOME\config\station.toml")) { throw "first-run station folder missing" }
           exit 0
         shell: pwsh

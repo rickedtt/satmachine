@@ -1,6 +1,6 @@
 # SATMACHINE
-Receive-only satellite and ham-band SSTV ground station for Linux and Windows. An RTL-SDR
-dongle tracks satellites with Doppler correction, records whole passes, decodes the
+Receive-only satellite and ham-band SSTV ground station for Linux and Windows. An SDR
+receiver (RTL-SDR, or Airspy, HackRF, SDRplay, LimeSDR and others through SoapySDR) tracks satellites with Doppler correction, records whole passes, decodes the
 pictures (53 analog modes plus a separate DRM receiver) and shows them in a desktop window.
 
 **Early release (v0.3.0). Receive-only: it never transmits or keys a PTT.**
@@ -32,10 +32,20 @@ Rendered from sample data (`tools/make_screenshots.py`); the station, call sign 
 | Settings | Station controls and checks |
 
 ## Requirements
-An RTL-SDR dongle and an antenna suited to the band. Python 3.11 or newer on Linux.
+An SDR receiver and an antenna suited to the band. Python 3.11 or newer on Linux.
+
+## Receivers
+The program finds the receiver that is plugged in (at install, at start, and with
+**Settings → Detect receivers** or `satmachine sdr`) and shows which one it uses.
+RTL-SDR dongles use rtl_tcp/rtl_fm exactly as before, and an RTL-SDR always wins when one is
+present. Anything else with a SoapySDR module (Airspy R2/Mini, Airspy HF+, HackRF, SDRplay,
+LimeSDR, bladeRF, PlutoSDR, USRP, ...) is driven through a built-in receive-only SoapySDR
+bridge. To force a type, set **SDR receiver type** in Settings (`auto`, `rtlsdr`, `airspy`,
+`hackrf`, `sdrplay`, `lime`, ...); a serial or extra SoapySDR arguments go in the fields below.
+SDRplay receivers also need the SDRplay API from sdrplay.com, which cannot be bundled.
 
 ## Install
-You need an RTL-SDR dongle and an antenna. The program only ever receives.
+You need an SDR receiver and an antenna. The program only ever receives.
 
 ### Linux (Debian/Ubuntu, Fedora, Arch, openSUSE)
 ```sh
@@ -43,7 +53,7 @@ git clone https://github.com/rickedtt/satmachine && cd satmachine
 ./install.sh            # options: --no-system, --no-autostart, --with-bridge, --qsstv FILE|URL
 ```
 The installer adds the distro packages (rtl-sdr, PortAudio, libsndfile, bubblewrap, Qt
-runtime), installs the program with `pipx`, adds a menu entry, the RTL-SDR udev rule and
+runtime, and SoapySDR with its receiver modules where the distribution has them), installs the program with `pipx`, adds a menu entry, the RTL-SDR udev rule and
 DVB driver blacklist when missing, and starts the station engine at login. Python 3.11 or
 newer is required. `./uninstall.sh` removes the program and keeps your station data.
 
@@ -55,13 +65,14 @@ the audio.
 ### Windows 10/11
 Download `SATMACHINE-Setup-0.3.0.exe` from the
 [latest release](https://github.com/rickedtt/satmachine/releases/latest) and run it. Then install the WinUSB driver for the dongle with
-[Zadig](https://zadig.akeo.ie). rtl_tcp/rtl_fm are bundled. QSSTV and DRM are not
+[Zadig](https://zadig.akeo.ie). rtl_tcp/rtl_fm and SoapySDR with modules for Airspy, HackRF,
+LimeSDR and others are bundled; other receivers use their maker's Windows driver. QSSTV and DRM are not
 available on Windows.
 
 ### First run
 Open **SATMACHINE**, enter your location in **Settings**, tick *Location is set* and save.
 **Station → Run checks** tests the installation without opening the radio. Commands:
-`satmachine` (window), `satmachine status`, `satmachine doctor`, `satmachine start|stop`,
+`satmachine` (window), `satmachine status`, `satmachine doctor`, `satmachine sdr` (receivers found), `satmachine start|stop`,
 `satmachine autostart on|off`, `satmachine station list-passes` (old satstation commands),
 `satmachine web` (legacy browser dashboard).
 
@@ -107,4 +118,5 @@ location. See [CONTRIBUTING.md](CONTRIBUTING.md), [TESTING.md](TESTING.md),
 ## License
 GPL-3.0-or-later (see `LICENSE`). Bundled third-party receive code keeps its own license
 and notices under `vendor/` (colaclanth/sstv GPL-3.0, Open-SSTV GPL-3.0-or-later,
-slowrx MIT/ISC). The Windows installer bundles rtl-sdr-blog tools (GPL-2.0-or-later).
+slowrx MIT/ISC). The Windows installer bundles rtl-sdr-blog tools (GPL-2.0-or-later) and SoapySDR (BSL-1.0)
+with conda-forge device modules (MIT, Apache-2.0, LGPL; listed in `soapy\PACKAGES.txt`).
