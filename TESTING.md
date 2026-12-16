@@ -61,6 +61,7 @@ Original pass audio must be retained for all complete or partial images; automat
 ## Optional pass audio offline tests
 PYTHONPATH=src:vendor/sstv python tests/test_audio_monitor.py
 PYTHONPATH=src:vendor/sstv python tests/test_speaker_keepalive.py
+PYTHONPATH=src:vendor/sstv python tests/test_manual_retune.py
 Uses temporary synthetic WAV fixtures and in-process request fakes only, without
 playing audio, accessing hardware, or connecting to the live dashboard.
 

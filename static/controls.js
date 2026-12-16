@@ -19,11 +19,13 @@ async function tuneHam(p,mode){
    return reply.json();
   };
   const before=await status();
-  if(before.state==='recording'||before.state==='monitoring')throw Error(before.terrestrial?'Already listening. Use Return to satellite tracking before switching bands.':'Satellite recording in progress. Try again after the pass.');
+  const listening=(before.state==='recording'||before.state==='monitoring')&&before.terrestrial;
+  if((before.state==='recording'||before.state==='monitoring')&&!listening)throw Error('Satellite recording in progress. Try again after the pass.');
   const saved=await post('/api/preset',{preset_id:p.id,mode});
   if(window.stationPresetSelection?.id!==p.id||saved.frequency_hz!==p.frequency_hz)
    throw Error('Preset changed. Select your frequency again.');
-  await post('/api/listen',{});
+  // Already listening: the receiver retunes itself to the newly selected preset.
+  if(!listening)await post('/api/listen',{});
   const target=(p.frequency_hz/1e6).toFixed(3)+' MHz '+p.modulation;
   notice.textContent='Switching to '+target+'…';
   for(let i=0;i<20;i++){

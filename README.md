@@ -49,7 +49,7 @@ The dashboard remains loopback-only; use your existing authorized remote access.
 No microphone, transmit, or radio-control path is involved.
 
 ## Ham-band listening
-Selecting a ham frequency enables audio on the current dashboard tab. Load only skips tuning. Recording defaults off for each session. Start recording enables WAV capture and decoding. Stop recording closes and preserves that WAV while sound continues. Listening continues from a two-second RAM buffer until Return to satellite tracking or a scheduled pass. Stop listening mutes playback only. Monitor gain affects speakers only. The manual service requires the updated runtime limit.
+Selecting a ham frequency enables audio on the current dashboard tab. Load only skips tuning. Recording defaults off for each session. Start recording enables WAV capture and decoding. Stop recording closes and preserves that WAV while sound continues. Listening continues from a two-second RAM buffer until Return to satellite tracking or a scheduled pass. Choosing another ham frequency while listening retunes the receiver directly. Stop listening mutes playback only. Monitor gain affects speakers only. The manual service requires the updated runtime limit.
 
 ## Satellite audio saving
 Save satellite WAV defaults to On. The preference persists and is read once per pass at capture start.
