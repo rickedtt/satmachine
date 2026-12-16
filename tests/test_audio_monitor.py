@@ -1,0 +1,62 @@
+"""Offline pass audio checks: temporary files and request fakes only; never plays audio."""
+import base64,datetime as dt,hashlib,json,shutil,subprocess,sys,tempfile,unittest,wave
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from audio_monitor import chunk
+import dashboard
+
+class AudioMonitor(unittest.TestCase):
+ def setUp(self):
+  self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.archive=self.root/"archive"/"pass";self.archive.mkdir(parents=True)
+  self.wav=self.archive/"original.wav";self.live=self.root/"live.json";self.now=dt.datetime.now(dt.timezone.utc)
+  self.pcm=b"\x01\x00\xff\x7f\x00\x80\xff\xff"*24000
+  with wave.open(str(self.wav),"wb") as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(48000);w.writeframes(self.pcm)
+  self.status={"state":"recording","archive":str(self.archive),"updated_utc":self.now.isoformat(),"satellite":"SYNTHETIC"}
+  self.write()
+ def tearDown(self):self.tmp.cleanup()
+ def write(self):self.live.write_text(json.dumps(self.status))
+ def read(self,**kw):return chunk(self.live,self.root/"archive",now=self.now,**kw)
+ def test_join_near_live_with_bounded_pcm(self):
+  d=self.read();self.assertEqual(d["state"],"recording");self.assertTrue(d["reset"]);self.assertEqual(len(base64.b64decode(d["pcm"])),48000)
+ def test_append_continues_without_duplicates(self):
+  d=self.read()
+  with wave.open(str(self.wav),"wb") as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(48000);w.writeframes(self.pcm+b"\x01\x00"*12000)
+  n=self.read(cursor=d["cursor"],session=d["session"]);self.assertFalse(n["reset"]);self.assertEqual(base64.b64decode(n["pcm"]),b"\x01\x00"*12000)
+ def test_no_new_audio_empty_chunk(self):
+  d=self.read();n=self.read(cursor=d["cursor"],session=d["session"]);self.assertEqual(n["pcm"],"")
+ def test_session_change_resets_cursor(self):
+  d=self.read(cursor=999999,session="old");self.assertTrue(d["reset"]);self.assertEqual(d["cursor"],len(self.pcm)//2)
+ def test_stale_heartbeat_does_not_play_old_pass(self):
+  self.status["updated_utc"]=(self.now-dt.timedelta(seconds=11)).isoformat();self.write();self.assertEqual(self.read()["state"],"waiting")
+ def test_idle_waits(self):
+  self.status["state"]="tracking";self.write();self.assertEqual(self.read()["state"],"waiting")
+ def test_path_outside_archive_rejected(self):
+  self.status["archive"]=str(self.root);self.write()
+  with self.assertRaises(ValueError):self.read()
+ def test_symlink_audio_rejected(self):
+  other=self.root/"other.wav";self.wav.rename(other);self.wav.symlink_to(other)
+  with self.assertRaises(ValueError):self.read()
+ def test_bad_cursor_rejected(self):
+  for cursor in [-1,"garbage",2**54]:
+   with self.assertRaises(ValueError):self.read(cursor=cursor)
+ def test_reads_never_change_recording(self):
+  before=hashlib.sha256(self.wav.read_bytes()).digest();self.read();self.assertEqual(hashlib.sha256(self.wav.read_bytes()).digest(),before)
+ def test_missing_recording_waits(self):
+  self.wav.unlink();self.assertEqual(self.read()["state"],"waiting")
+ def request(self,headers=None,client="127.0.0.1"):
+  h=dashboard.Handler.__new__(dashboard.Handler);h.path="/api/audio";h.headers={"Host":"127.0.0.1:8765","X-Station-Token":dashboard.CONTROL_TOKEN};h.headers.update(headers or {});h.client_address=(client,1)
+  result=[];h.send_bytes=lambda data,kind,status=200,**kw:result.append((status,data))
+  with patch.object(dashboard,"config",return_value={"archive":{"root":str(self.root/"archive")}}),patch.object(dashboard,"ROOT",self.root),patch("audio_monitor.chunk",return_value={"state":"waiting"}):
+   h.do_GET()
+  return result[0][0]
+ def test_endpoint_requires_token(self):self.assertEqual(self.request({"X-Station-Token":""}),403)
+ def test_endpoint_rejects_cross_origin(self):self.assertEqual(self.request({"Origin":"https://example.invalid"}),403)
+ def test_endpoint_rejects_remote_client_and_host(self):
+  self.assertEqual(self.request(client="10.0.0.1"),403);self.assertEqual(self.request({"Host":"example.invalid"}),403)
+ def test_endpoint_accepts_authorized_local_request(self):self.assertEqual(self.request(),200)
+ def test_client_logic_with_fake_audio_context(self):
+  if not shutil.which("node"):self.skipTest("Node unavailable")
+  subprocess.run(["node",str(Path(__file__).with_name("audio_monitor_client.cjs"))],check=True)
+
+if __name__=="__main__":unittest.main(verbosity=2)
