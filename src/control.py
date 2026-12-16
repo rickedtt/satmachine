@@ -1,0 +1,330 @@
+"""One control API for the desktop window, the CLI and the legacy web page. Receive only.
+
+Database-only actions (presets, tracking, review, settings) run here directly. Actions that
+start or stop processes are sent to the engine as commands in HOME/data/engine.sqlite3.
+"""
+import datetime as dt,json,os,re,shutil,sqlite3,sys,time,tomllib
+from pathlib import Path
+from station import CONFIG_PATH,DB_PATH,HOME,ROOT,config,iso,local_zone,parse_time,utcnow
+
+ENGINE_DB=HOME/"data/engine.sqlite3"
+ENGINE_STATUS=HOME/"data/engine-status.json"
+LIVE=HOME/"data/live-status.json"
+MAIL_PATH=HOME/"config/mail.toml"
+ENGINE_COMMANDS=("listen","stop_listen","speaker_on","speaker_off","refresh","discover","shutdown","ensure_tracker")
+
+# ---- engine commands --------------------------------------------------------
+def engine_db():
+    ENGINE_DB.parent.mkdir(parents=True,exist_ok=True)
+    c=sqlite3.connect(ENGINE_DB,timeout=10);c.row_factory=sqlite3.Row
+    c.execute("CREATE TABLE IF NOT EXISTS commands(id INTEGER PRIMARY KEY,name TEXT NOT NULL,args TEXT,created_utc TEXT,state TEXT DEFAULT 'pending',result TEXT,done_utc TEXT)")
+    return c
+
+def engine_status():
+    try:
+        data=json.loads(ENGINE_STATUS.read_text())
+        data["fresh"]=time.time()-data.get("updated",0)<5
+        return data
+    except (OSError,ValueError):return {"fresh":False,"children":{}}
+
+def engine_running():
+    from platform_support import pid_alive
+    try:pid=json.loads(ENGINE_STATUS.read_text()).get("pid")
+    except (OSError,ValueError):pid=None
+    return bool(pid and pid_alive(pid) and engine_status()["fresh"])
+
+def start_engine(wait=5):
+    """Start the background engine if it is not running (detached from this window)."""
+    if engine_running():return False
+    import subprocess,process_registry
+    from platform_support import popen_kwargs,IS_WIN
+    log=process_registry.log_path("engine")
+    kwargs=popen_kwargs()
+    if not IS_WIN:kwargs["start_new_session"]=True
+    with log.open("a") as out:
+        subprocess.Popen(engine_argv(),stdout=out,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,cwd=str(HOME),env=process_registry.child_env(SATMACHINE_LOG=str(log)),**kwargs)
+    deadline=time.monotonic()+wait
+    while time.monotonic()<deadline and not engine_running():time.sleep(.2)
+    return True
+
+def engine_argv():
+    if getattr(sys,"frozen",False):return [sys.executable,"engine"]
+    return [sys.executable,"-m","satmachine","engine"]
+
+def send(name,wait=10.,**args):
+    """Queue an engine command and wait for its result message."""
+    if name not in ENGINE_COMMANDS:raise ValueError("Unknown engine command")
+    if not engine_running():
+        if name=="shutdown":return {"message":"Station engine is not running"}
+        start_engine()
+    c=engine_db()
+    try:
+        cur=c.execute("INSERT INTO commands(name,args,created_utc) VALUES(?,?,?)",(name,json.dumps(args),iso(utcnow())));c.commit();cid=cur.lastrowid
+        deadline=time.monotonic()+wait
+        while time.monotonic()<deadline:
+            row=c.execute("SELECT state,result FROM commands WHERE id=?",(cid,)).fetchone()
+            if row["state"]!="pending":
+                result=json.loads(row["result"] or "{}")
+                if row["state"]=="error":raise RuntimeError(result.get("error","Engine command failed"))
+                return result
+            time.sleep(.1)
+        return {"message":"Command queued; the station engine has not answered yet"}
+    finally:c.close()
+
+# ---- status -----------------------------------------------------------------
+def live():
+    try:return json.loads(LIVE.read_text())
+    except (OSError,ValueError):return {"state":"idle"}
+
+def status():
+    """Receiver state for the window and the web page (same fields as the old /api/status)."""
+    data=live();now=dt.datetime.now(dt.timezone.utc)
+    if data.get("state") in ("recording","tracking","monitoring"):
+        age=(now-parse_time(data["updated_utc"])).total_seconds() if data.get("updated_utc") else 99
+        if age>10:data["state"]="stale — check receiver"
+    else:
+        data["last_tuned_frequency_hz"]=data.pop("tuned_frequency_hz",None)
+        data.pop("doppler_hz",None);data["state"]="idle";data["signal_rms_dbfs"]=None;data["spectrum_dbfs"]=[];data["last_capture_satellite"]=data.get("satellite");data["satellite"]="None active"
+    try:
+        c=sqlite3.connect("file:"+str(DB_PATH)+"?mode=ro",uri=True)
+        r=c.execute("SELECT e.satellite,p.aos_utc,e.frequency_hz FROM passes p JOIN events e ON e.id=p.event_id WHERE e.status='active' AND p.status IN ('scheduled','retry') AND p.record_end_utc>? ORDER BY p.aos_utc LIMIT 1",(iso(now),)).fetchone();c.close()
+        if r:
+            data["next_pass_local"]=r[0]+" "+parse_time(r[1]).astimezone(local_zone()).strftime("%b %d %I:%M %p %Z")
+            data["next_pass_utc"]=r[1]
+            if data["state"]=="idle":data["state"]="armed";data["satellite"]=r[0];data["planned_frequency_hz"]=r[2]
+    except (sqlite3.Error,OSError,ValueError):pass
+    try:
+        mail=tomllib.loads(MAIL_PATH.read_text())
+        data["email_status"]="enabled" if mail.get("enabled") and Path(mail["password_file"]).expanduser().exists() else "not set up"
+    except (OSError,ValueError,KeyError):data["email_status"]="not set up"
+    from station_speaker import level
+    from pass_audio import saving
+    engine=engine_status();children=engine.get("children",{})
+    data.update(engine_running=engine["fresh"],engine=engine,station_speaker=bool(children.get("speaker",{}).get("running")),
+                listening=bool(children.get("manual",{}).get("running")),station_volume=level(),next_pass_save_audio=saving(HOME),
+                free_gib=shutil.disk_usage(HOME).free/1024**3,timezone=str(local_zone()))
+    return data
+
+def controls():
+    from features import payload
+    return payload()
+
+def globe():
+    from globe import position_payload
+    return position_payload()
+
+def decode():
+    from dashboard import decode_payload
+    return decode_payload()
+
+def images(limit=12):
+    latest=Path(config()["archive"]["latest"])
+    if not latest.exists():return []
+    items=sorted(latest.glob("*.png"),key=lambda p:p.lstat().st_mtime,reverse=True)[:limit]
+    return [p for p in items if p.exists()]
+
+def audio_chunk(cursor=0,session=""):
+    from audio_monitor import chunk
+    return chunk(LIVE,config()["archive"]["root"],cursor,session)
+
+# ---- receiver actions -------------------------------------------------------
+def preset(norad_id=None,preset_id=None,mode=None):
+    from features import preset as choose
+    return choose(norad_id,preset_id,mode)
+
+def track(norad_id,preset_id=None,mode=None):
+    from features import track as arm
+    result=arm(norad_id,preset_id,mode)
+    try:send("ensure_tracker",wait=3)
+    except RuntimeError:pass
+    return result
+
+def _terrestrial_choice():
+    from features import connection,guard
+    c=connection()
+    try:
+        guard(c,utcnow());chosen=c.execute("SELECT payload FROM preset_selection WHERE id=1").fetchone()
+    finally:c.close()
+    if not chosen or json.loads(chosen[0])["kind"]!="terrestrial":raise ValueError("Choose a ham-band preset first")
+    from decoder_registry import resolve
+    preset=json.loads(chosen[0]);resolve(preset["mode"]);return preset
+
+def listen():
+    _terrestrial_choice()
+    return send("listen",wait=15)
+
+def tune_ham(preset_id,mode=None):
+    """Choose a ham preset; while listening the receiver retunes in place, otherwise listening starts."""
+    result=preset(preset_id=preset_id,mode=mode)
+    if engine_status().get("children",{}).get("manual",{}).get("running"):
+        return dict(result,message="Retuning to "+result["name"])
+    return dict(result,message=listen()["message"])
+
+def stop_listen():
+    return send("stop_listen",wait=20)
+
+def set_recording(enabled,session=None):
+    from ham_record import request
+    current=live()
+    request(current,session or current.get("ham_session"),enabled,utcnow())
+    return {"message":"Recording "+("starting" if enabled else "stopping")}
+
+def set_save_wav(enabled):
+    from pass_audio import set_saving
+    set_saving(HOME,enabled)
+    return {"message":"Next pass · "+("save WAV and decode" if enabled else "decode images without saving WAV")}
+
+def speaker(enabled=None,volume=None):
+    from station_speaker import level_file
+    if volume is not None:
+        volume=float(volume)
+        if not 0<=volume<=1:raise ValueError("Invalid speaker level")
+        level_file().write_text(str(volume))
+    if enabled is not None:
+        if type(enabled) is not bool:raise ValueError("Invalid speaker setting")
+        if enabled and live().get("state") not in ("monitoring","recording"):raise ValueError("Select a ham frequency or wait for a pass")
+        return send("speaker_on" if enabled else "speaker_off")
+    return {"message":"Station speaker level updated"}
+
+def review(candidate_id,action,values=None):
+    from features import review as decide
+    return decide(candidate_id,action,values or {})
+
+def refresh():return send("refresh")
+def discover():return send("discover")
+
+# ---- settings ---------------------------------------------------------------
+def _toml_value(v):
+    if isinstance(v,bool):return "true" if v else "false"
+    if isinstance(v,(int,float)):return repr(v)
+    if isinstance(v,str):return json.dumps(v,ensure_ascii=False)
+    if isinstance(v,list):return "["+", ".join(_toml_value(x) for x in v)+"]"
+    raise TypeError("Unsupported setting value: "+repr(v))
+
+def dump_toml(data):
+    """Write the station's TOML shape: top-level keys, tables and arrays of tables."""
+    lines=[f"{k}={_toml_value(v)}" for k,v in data.items() if not isinstance(v,dict) and not (isinstance(v,list) and v and isinstance(v[0],dict))]
+    for k,v in data.items():
+        if isinstance(v,dict):
+            lines+=["",f"[{k}]"]+[f"{a}={_toml_value(b)}" for a,b in v.items()]
+        elif isinstance(v,list) and v and isinstance(v[0],dict):
+            for item in v:lines+=["",f"[[{k}]]"]+[f"{a}={_toml_value(b)}" for a,b in item.items()]
+    return "\n".join(lines).lstrip("\n")+"\n"
+
+def write_toml(path,data,header=""):
+    """Atomic replace with a .bak copy of the previous file; the result must parse."""
+    path=Path(path);text=(header+"\n" if header else "")+dump_toml(data)
+    tomllib.loads(text)
+    if path.exists():shutil.copy2(path,path.with_suffix(path.suffix+".bak"))
+    tmp=path.with_suffix(".tmp");tmp.write_text(text,encoding="utf-8");tmp.replace(path)
+
+def update_toml(path,updates):
+    """Merge {table: {key: value}} into a TOML file and save it with a backup."""
+    path=Path(path);data=tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    for table,values in updates.items():
+        if isinstance(values,dict):data.setdefault(table,{}).update(values)
+        else:data[table]=values
+    write_toml(path,data,"# SATMACHINE settings (saved by the program; previous copy in .bak)")
+    return data
+
+def load_settings():
+    with CONFIG_PATH.open("rb") as handle:return tomllib.load(handle)
+
+SETTINGS={"station":{"latitude":(float,-90,90),"longitude":(float,-180,180),"elevation_m":(float,-500,9000),
+    "location_configured":(bool,),"callsign":(str,),"place":(str,),"timezone":(str,),"radio_horizon_degrees":(float,-5,45)},
+  "receiver":{"shared_stream":(bool,),"continuous_norad_id":(int,1,999999),"device_serial":(str,),"gain_mode":(str,),
+    "gain_db":(float,0,60),"ppm":(int,-500,500),"iq_sample_rate":(int,225001,3200000),"audio_sample_rate":(int,8000,96000),"minimum_free_gib":(float,0,10000)},
+  "archive":{"root":(str,),"latest":(str,)}}
+
+def validate_settings(updates):
+    clean={}
+    for table,values in updates.items():
+        if table not in SETTINGS or not isinstance(values,dict):raise ValueError("Unknown settings section: "+str(table))
+        for key,value in values.items():
+            if key not in SETTINGS[table]:raise ValueError(f"Unknown setting {table}.{key}")
+            kind,*limits=SETTINGS[table][key]
+            if kind is bool:
+                if type(value) is not bool:raise ValueError(f"{table}.{key} must be true or false")
+            else:
+                try:value=kind(value)
+                except (TypeError,ValueError):raise ValueError(f"{table}.{key} must be a {kind.__name__}") from None
+                if limits and not limits[0]<=value<=limits[1]:raise ValueError(f"{table}.{key} must be between {limits[0]} and {limits[1]}")
+            if kind is str:value=value.strip()
+            clean.setdefault(table,{})[key]=value
+    rx=clean.get("receiver",{})
+    if "gain_mode" in rx and rx["gain_mode"] not in ("auto","manual"):raise ValueError("receiver.gain_mode must be auto or manual")
+    if "iq_sample_rate" in rx or "audio_sample_rate" in rx:
+        current=load_settings().get("receiver",{});iq=rx.get("iq_sample_rate",current.get("iq_sample_rate",240000));audio=rx.get("audio_sample_rate",current.get("audio_sample_rate",48000))
+        if iq%audio:raise ValueError("IQ sample rate must be a whole multiple of the audio sample rate")
+    tz=clean.get("station",{}).get("timezone")
+    if tz:
+        from zoneinfo import ZoneInfo
+        try:ZoneInfo(tz)
+        except Exception:raise ValueError("Unknown time zone: "+tz) from None
+    for key in ("callsign","place"):
+        if len(clean.get("station",{}).get(key,""))>80:raise ValueError(key+" is too long")
+    return clean
+
+def save_settings(updates):
+    clean=validate_settings(updates)
+    for key in ("root","latest"):
+        if key in clean.get("archive",{}):Path(clean["archive"][key]).expanduser().mkdir(parents=True,exist_ok=True)
+    update_toml(CONFIG_PATH,clean)
+    return {"message":"Settings saved (previous copy kept as station.toml.bak)"}
+
+def email_settings():
+    try:data=tomllib.loads(MAIL_PATH.read_text())
+    except (OSError,ValueError):data={}
+    data["password_saved"]=Path(str(data.get("password_file","~/nonexistent"))).expanduser().exists()
+    return data
+
+def setup_email(sender,recipient,host="smtp.gmail.com",port=465,password=None,enabled=True):
+    """Save SMTP settings; the password goes to its own file (mode 600 on Linux), never into TOML."""
+    for value in (sender,recipient):
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",str(value or "")):raise ValueError("Enter valid email addresses")
+    port=int(port)
+    if not 0<port<65536:raise ValueError("Invalid SMTP port")
+    secret=HOME/"config/smtp-password"
+    if password:
+        tmp=secret.with_suffix(".tmp")
+        fd=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+        with os.fdopen(fd,"w") as handle:handle.write(password.strip())
+        tmp.replace(secret)
+    if enabled and not secret.exists():raise ValueError("Enter the SMTP (app) password")
+    write_toml(MAIL_PATH,{"enabled":bool(enabled),"sender":sender,"recipient":recipient,"host":str(host),"port":port,"password_file":str(secret)},"# Email notices (saved by SATMACHINE)")
+    return {"message":"Email "+("enabled" if enabled else "saved (off)")}
+
+# ---- health check -----------------------------------------------------------
+def doctor():
+    """List of (check, ok, detail). Reads only; never opens the radio."""
+    from platform_support import IS_WIN,qsstv_available,tool_path
+    out=[];add=lambda name,ok,detail="":out.append((name,bool(ok),detail))
+    add("Python 3.11+",sys.version_info>=(3,11),sys.version.split()[0])
+    add("Station folder",os.access(HOME,os.W_OK),str(HOME))
+    add("Program files",(ROOT/"config/presets.json").exists(),str(ROOT))
+    try:cfg=config();add("Station settings",True,str(CONFIG_PATH))
+    except Exception as exc:cfg=None;add("Station settings",False,f"{type(exc).__name__}: {exc}")
+    if cfg:
+        add("Station location set",cfg["station"].get("location_configured"),"Settings tab → Station location")
+        add("Time zone",True,str(local_zone(cfg)))
+    for name in ("rtl_tcp","rtl_fm"):
+        path=tool_path(name);add(name,path,path or "not found: install the RTL-SDR tools")
+    add("PD decoder bridge (optional)",True,tool_path("sstv-decoder-bridge") or "not installed: PD modes use other decoders")
+    add("QSSTV (optional, Linux)",True,"installed" if qsstv_available() else "not installed: Auto uses the built-in decoder")
+    if not IS_WIN:
+        found=[p.name for p in Path("/sys/bus/usb/devices").glob("*") if (p/"idVendor").exists() and (p/"idVendor").read_text().strip()=="0bda" and (p/"idProduct").read_text().strip() in ("2838","2832")]
+        add("RTL-SDR on USB",found,", ".join(found) or "no RTL2832U dongle seen")
+    try:
+        import sounddevice;add("Audio output",True,str(sounddevice.query_devices(kind="output")["name"]))
+    except Exception as exc:add("Audio output",False,type(exc).__name__+": "+str(exc)[:80])
+    free=shutil.disk_usage(HOME).free/1024**3;add("Free storage",free>=3,f"{free:.1f} GiB")
+    add("Station engine",engine_running(),"running" if engine_running() else "stopped: run `satmachine start`")
+    try:
+        from reliability import fresh
+        c=sqlite3.connect("file:"+str(DB_PATH)+"?mode=ro",uri=True);c.row_factory=sqlite3.Row
+        rows=c.execute("SELECT * FROM tle").fetchall();c.close()
+        stale=[r["name"] for r in rows if not fresh(r)]
+        add("Orbital data (Keps)",rows and not stale,f"{len(rows)} satellites"+(", stale: "+", ".join(stale) if stale else ""))
+    except (sqlite3.Error,OSError) as exc:add("Orbital data (Keps)",False,"none yet: refresh Keps")
+    mail=email_settings();add("Email notices",True,"enabled" if mail.get("enabled") and mail["password_saved"] else "off")
+    return out

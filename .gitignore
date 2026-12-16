@@ -37,3 +37,7 @@ tests/*profile/
 tests/*-profile/
 tests/*browser-profile/
 .DS_Store
+/build/
+/dist/
+*.egg-info/
+satmachine/_root/

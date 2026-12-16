@@ -4,9 +4,9 @@ from scipy.signal import resample_poly
 from pathlib import Path
 import soundfile as sf
 from PIL import Image
-from station import ROOT,config,iso,utcnow
+from station import ROOT,HOME,config,iso,utcnow
 from receive import atomic_json
-BINARY=ROOT/"tools/decoder-bridge/target/release/sstv-decoder-bridge"
+from platform_support import tool_path
 from pass_audio import source as pass_source
 def scan_pd(archive,final=False):
  from workers import image_details
@@ -22,8 +22,8 @@ def scan_pd(archive,final=False):
    rate=f.samplerate;f.seek(min(round(offset*rate),len(f)));samples=f.read(min(300*rate,len(f)-f.tell()),dtype="float32")
   if samples.ndim>1:samples=samples.mean(axis=1)
   divisor=math.gcd(rate,11025);samples=resample_poly(samples,11025//divisor,rate//divisor);rate=11025
-  with tempfile.TemporaryDirectory(prefix="pd-work-",dir=ROOT/"data") as work:
-   r=subprocess.run([str(BINARY),work,str(rate),m["sstv_mode"]],input=samples.astype("<f4").tobytes(),capture_output=True,timeout=60)
+  with tempfile.TemporaryDirectory(prefix="pd-work-",dir=HOME/"data") as work:
+   r=subprocess.run([str(tool_path("sstv-decoder-bridge") or "sstv-decoder-bridge"),work,str(rate),m["sstv_mode"]],input=samples.astype("<f4").tobytes(),capture_output=True,timeout=60)
    if r.returncode:raise RuntimeError("slowrx decoder failed: "+r.stderr.decode(errors="replace")[-500:])
    entries=[json.loads(line) for line in r.stdout.decode().splitlines()]
    if any("unsupported_vis" in item for item in entries):

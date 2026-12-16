@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Continuous receive-only orbital tracking with a local recording feed."""
-import datetime as dt,fcntl,json,os,queue,signal,socket,sqlite3,subprocess,threading,time
+import datetime as dt,json,os,queue,signal,socket,sqlite3,subprocess,threading,time
 from pathlib import Path
 import numpy as np
 from skyfield.api import load,EarthSatellite,wgs84
-from station import ROOT,DB_PATH,config,iso,utcnow,parse_time
+from station import ROOT,HOME,DB_PATH,config,iso,utcnow,parse_time
 from receive import LOCK,IQPairs,command,configure_gain,recv_exact,range_rate_km_s,atomic_json,write_live,C_KM_S
 from reliability import fresh
+import platform_support as ps
 
-STREAM_PATH=ROOT/"data/receiver-stream.sock"
+STREAM_PATH=HOME/"data/receiver-stream.sock"
 STOP=threading.Event()
 
 def align_iq_bytes(tail,raw):
@@ -26,7 +27,7 @@ class Client:
 
 class Bridge:
     def __init__(self):
-        self.guard=threading.Lock();self.clients=[];self.target=None;self.listener=None
+        self.guard=threading.Lock();self.clients=[];self.target=None;self.listener=None;self.token=None
     def active(self):
         with self.guard:return [x for x in self.clients if not x.closed.is_set()]
     def fanout(self,raw):
@@ -44,6 +45,7 @@ class Bridge:
                 if not part or len(request)+len(part)>=1024:raise ValueError("invalid recording handshake")
                 request+=part
             req=json.loads(request.split(b"\n",1)[0]);pass_id=int(req["pass_id"])
+            if self.token is not None and req.get("token")!=self.token:raise ValueError("recording feed token rejected")
             c=sqlite3.connect("file:"+str(DB_PATH)+"?mode=ro",uri=True);c.row_factory=sqlite3.Row
             row=c.execute("SELECT p.*,e.norad_id,e.frequency_hz,e.status event_status FROM passes p JOIN events e ON e.id=p.event_id WHERE p.id=?",(pass_id,)).fetchone();c.close()
             if not row or row["status"]!="running" or row["event_status"]!="active" or parse_time(row["record_end_utc"])<=utcnow():raise ValueError("pass not armed/running")
@@ -71,8 +73,7 @@ class Bridge:
             else:sock.close()
     def serve(self):
         # Safe only while the global receiver lock is held by this process.
-        if STREAM_PATH.exists():STREAM_PATH.unlink()
-        self.listener=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);self.listener.bind(str(STREAM_PATH));os.chmod(STREAM_PATH,0o600);self.listener.listen(2);self.listener.settimeout(1)
+        self.listener,self.token=ps.stream_server(STREAM_PATH)
         while not STOP.is_set():
             try:sock,_=self.listener.accept()
             except socket.timeout:continue
@@ -81,7 +82,7 @@ class Bridge:
     def close(self):
         for c in self.active():c.close()
         if self.listener:self.listener.close()
-        if STREAM_PATH.exists():STREAM_PATH.unlink()
+        ps.stream_close(STREAM_PATH)
 
 def select_target(c,cfg,now):
     row=c.execute("SELECT e.norad_id,e.frequency_hz,e.satellite FROM passes p JOIN events e ON e.id=p.event_id WHERE p.status='running' AND e.status='active' AND p.record_end_utc>? ORDER BY p.max_elevation_deg DESC LIMIT 1",(iso(now),)).fetchone()
@@ -95,7 +96,7 @@ def select_target(c,cfg,now):
     return norad,int(sat["frequency_hz"]),sat["name"]
 
 def main():
-    cfg=config();lock=LOCK.open("a");fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    cfg=config();lock=LOCK.open("a");ps.lock(lock,blocking=False)
     lock.write("continuous tracker pid="+str(os.getpid())+"\n");lock.flush()
     bridge=Bridge();rtl=sock=log=None
     signal.signal(signal.SIGTERM,lambda *a:STOP.set());signal.signal(signal.SIGINT,lambda *a:STOP.set())
@@ -103,9 +104,11 @@ def main():
     ts=load.timescale(builtin=True);site=cfg["station"];observer=wgs84.latlon(site["latitude"],site["longitude"],elevation_m=site["elevation_m"])
     try:
         norad,nominal,name=select_target(c,cfg,utcnow())
-        log=(ROOT/"data/radio.log").open("a")
+        log=(HOME/"data/radio.log").open("a")
         # Existing rtl_tcp is the sole hardware driver. Never transmit.
-        rtl=subprocess.Popen(["rtl_tcp","-a","127.0.0.1","-p","12345","-d",cfg["receiver"]["device_serial"],"-f",str(nominal),"-s",str(cfg["receiver"]["iq_sample_rate"]),"-g","0" if cfg["receiver"].get("gain_mode")=="auto" else str(cfg["receiver"]["gain_db"]),"-P",str(cfg["receiver"]["ppm"])],stdout=log,stderr=subprocess.STDOUT)
+        tool=ps.tool_path("rtl_tcp")
+        if not tool:raise RuntimeError("rtl_tcp not found; install the RTL-SDR tools (see README)")
+        rtl=subprocess.Popen([tool,"-a","127.0.0.1","-p","12345","-d",cfg["receiver"]["device_serial"],"-f",str(nominal),"-s",str(cfg["receiver"]["iq_sample_rate"]),"-g","0" if cfg["receiver"].get("gain_mode")=="auto" else str(cfg["receiver"]["gain_db"]),"-P",str(cfg["receiver"]["ppm"])],stdout=log,stderr=subprocess.STDOUT,**ps.popen_kwargs())
         deadline=time.monotonic()+8
         while True:
             if rtl.poll() is not None:raise RuntimeError("rtl_tcp failed at startup")
@@ -140,7 +143,7 @@ def main():
                 bins=[float(np.max(x)) for x in np.array_split(spectrum,256)]
                 level=float(20*np.log10(max(float(np.sqrt(np.mean(np.abs(iq)**2)))/127.5,1e-9)))
                 telemetry={"state":"tracking","satellite":name,"norad_id":norad,"updated_utc":iso(now),"nominal_frequency_hz":nominal,"tuned_frequency_hz":tuned,"doppler_hz":tuned-nominal,"range_rate_km_s":rr,"elevation_degrees":elevation,"above_horizon":elevation>=site["radio_horizon_degrees"],"signal_rms_dbfs":level,"gain_control_mode":cfg["receiver"].get("gain_mode","manual"),"spectrum_dbfs":bins,"spectrum_span_hz":cfg["receiver"]["iq_sample_rate"],"spectrum_kind":"Live RF spectrum — continuous orbital tracking","recording_clients":len(bridge.active()),"tracker_pid":os.getpid(),"rtl_tcp_pid":rtl.pid,"samples_received":int(getattr(main,"samples",0))}
-                atomic_json(ROOT/"data/tracking-status.json",telemetry)
+                atomic_json(HOME/"data/tracking-status.json",telemetry)
                 if not getattr(main,"notified",False) and bridge.listener is not None and os.environ.get("NOTIFY_SOCKET"):
                     address=os.environ["NOTIFY_SOCKET"]
                     if address.startswith("@"):address="\0"+address[1:]
@@ -158,11 +161,8 @@ def main():
             try:sock.shutdown(socket.SHUT_RDWR)
             except OSError:pass
             sock.close()
-        if rtl and rtl.poll() is None:
-            rtl.send_signal(signal.SIGINT)
-            try:rtl.wait(timeout=5)
-            except subprocess.TimeoutExpired:rtl.kill();rtl.wait()
+        ps.stop_child(rtl)
         if log:log.close()
-        c.close();fcntl.flock(lock,fcntl.LOCK_UN);lock.close()
+        c.close();ps.unlock(lock);lock.close()
 
 if __name__=="__main__":main()

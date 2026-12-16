@@ -10,7 +10,6 @@ import json
 import os
 import shutil
 import sqlite3
-import subprocess
 import sys
 import time
 import tomllib
@@ -19,11 +18,25 @@ from pathlib import Path
 
 from skyfield.api import EarthSatellite, load, wgs84
 
-ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = ROOT / "config" / "station.toml"
-DB_PATH = ROOT / "data" / "station.sqlite3"
-TLE_DIR = ROOT / "data" / "tle"
-SOURCE_DIR = ROOT / "data" / "event-sources"
+ROOT = Path(os.environ.get("SATMACHINE_ROOT") or Path(__file__).resolve().parents[1])
+
+
+def choose_home() -> Path:
+    """Station data folder: $SATMACHINE_HOME, an existing single-folder checkout, else per-user."""
+    if os.environ.get("SATMACHINE_HOME"):
+        return Path(os.environ["SATMACHINE_HOME"]).expanduser().resolve()
+    if (ROOT / "config" / "station.toml").exists() and (ROOT / "src" / "station.py").exists():
+        return ROOT
+    if os.name == "nt":
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "SATMACHINE"
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "satmachine"
+
+
+HOME = choose_home()
+CONFIG_PATH = HOME / "config" / "station.toml"
+DB_PATH = HOME / "data" / "station.sqlite3"
+TLE_DIR = HOME / "data" / "tle"
+SOURCE_DIR = HOME / "data" / "event-sources"
 UTC = dt.timezone.utc
 
 
@@ -40,6 +53,37 @@ def parse_time(value: str) -> dt.datetime:
     if parsed.tzinfo is None:
         raise ValueError("timestamps must include a timezone (prefer Z/UTC)")
     return parsed.astimezone(UTC)
+
+
+def ensure_home() -> Path:
+    """First run: create the station folders and disabled starter configuration."""
+    for name in ("config", "data", "data/tle", "data/logs", "archive", "latest", "tools"):
+        (HOME / name).mkdir(parents=True, exist_ok=True)
+    if not CONFIG_PATH.exists():
+        text = (ROOT / "config" / "station.example.toml").read_text(encoding="utf-8")
+        text = text.replace("# REVIEW EXAMPLE ONLY — not the live station location.", "# SATMACHINE station settings. Set your location, then location_configured=true.")
+        text = text.replace('timezone="America/Chicago"', 'timezone=""').replace('device_serial="REVIEW_NO_DEVICE"', 'device_serial="0"')
+        text = text.replace('root="REVIEW_ARCHIVE_NOT_CONFIGURED"', "root=" + json.dumps(str(HOME / "archive")))
+        text = text.replace('latest="REVIEW_LATEST_NOT_CONFIGURED"', "latest=" + json.dumps(str(HOME / "latest")))
+        CONFIG_PATH.write_text(text, encoding="utf-8")
+    mail = HOME / "config" / "mail.toml"
+    if not mail.exists():
+        text = (ROOT / "config" / "mail.example.toml").read_text(encoding="utf-8")
+        text = text.replace("# Disabled review template. No production SMTP settings or credential supplied.", "# Email notices (off until set up from the Settings tab or `satmachine station`).")
+        mail.write_text(text.replace('password_file="REVIEW_NO_CREDENTIAL"', "password_file=" + json.dumps(str(HOME / "config" / "smtp-password"))), encoding="utf-8")
+    return HOME
+
+
+def local_zone(cfg=None):
+    """[station] timezone, or the computer's local zone when blank."""
+    try:
+        name = str((cfg if cfg is not None else config()).get("station", {}).get("timezone", "")).strip()
+    except (OSError, ValueError, KeyError):
+        name = ""
+    if name:
+        from zoneinfo import ZoneInfo
+        return ZoneInfo(name)
+    return dt.datetime.now().astimezone().tzinfo
 
 
 def config() -> dict:
@@ -170,7 +214,7 @@ def refresh_sources(_: argparse.Namespace) -> None:
     conn = db()
     for name, url in sources.items():
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "KN4EWT-SSTV/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "SATMACHINE/0.3 (receive-only)"})
             with urllib.request.urlopen(req, timeout=25) as response:
                 content = response.read()
             digest = hashlib.sha256(content).hexdigest()
@@ -244,27 +288,9 @@ def rebuild_passes(_: argparse.Namespace) -> None:
     print("pass schedule rebuilt")
 
 
-def launch_due(conn: sqlite3.Connection, row: sqlite3.Row) -> None:
-    unit = f"satellite-sstv-pass-{row['id']}"
-    cmd = [
-        "systemd-run", "--user", f"--unit={unit}", "--collect", "--quiet",
-        str(ROOT / ".venv" / "bin" / "python"), str(ROOT / "src" / "receive.py"),
-        "--pass-id", str(row["id"]),
-    ]
-    result = subprocess.run(cmd, check=False)
-    if result.returncode == 0:
-        conn.execute("UPDATE passes SET status='running' WHERE id=?", (row["id"],))
-        conn.commit()
-
-
-def tick(_: argparse.Namespace) -> None:
-    conn = db()
-    now = iso(utcnow())
-    for row in conn.execute(
-        "SELECT * FROM passes WHERE status='scheduled' AND record_start_utc<=? AND record_end_utc>?",
-        (now, now),
-    ):
-        launch_due(conn, row)
+def tick(args: argparse.Namespace) -> None:
+    from reliability import tick as reliability_tick
+    reliability_tick(args)
 
 
 def station_identity(cfg=None):
@@ -273,20 +299,15 @@ def station_identity(cfg=None):
     return str(site.get("callsign","")).strip(),str(site.get("place","")).strip()
 
 
-def daemon(_: argparse.Namespace) -> None:
-    print("station controller active (receive-only)", flush=True)
-    while True:
-        try:
-            tick(argparse.Namespace())
-        except Exception as exc:
-            print(f"tick error: {exc}", file=sys.stderr, flush=True)
-        time.sleep(15)
+def daemon(args: argparse.Namespace) -> None:
+    from reliability import daemon as reliability_daemon
+    reliability_daemon(args)
 
 
 def status(_: argparse.Namespace) -> None:
     cfg = config()
     conn = db()
-    free = shutil.disk_usage(ROOT).free / (1024 ** 3)
+    free = shutil.disk_usage(HOME).free / (1024 ** 3)
     print(f"location_configured: {cfg['station']['location_configured']}")
     print(f"free_storage_gib: {free:.2f}")
     print(f"rtl_sdr_present: {shutil.which('rtl_test') is not None}")
@@ -323,11 +344,20 @@ def parser() -> argparse.ArgumentParser:
     return p
 
 
-if __name__ == "__main__":
-    from reliability import rebuild_passes, tick, daemon, status, list_passes, refresh_tle
-    arguments = parser().parse_args()
+def main(argv=None) -> int:
+    """`satmachine station ...`: the scheduling commands of the old satstation tool."""
+    import reliability
+    globals().update(rebuild_passes=reliability.rebuild_passes, tick=reliability.tick, daemon=reliability.daemon,
+                     status=reliability.status, list_passes=reliability.list_passes, refresh_tle=reliability.refresh_tle)
+    ensure_home()
+    arguments = parser().parse_args(argv)
     try:
         arguments.func(arguments)
     except Exception as error:
         print(f"error: {error}", file=sys.stderr)
-        raise SystemExit(1)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

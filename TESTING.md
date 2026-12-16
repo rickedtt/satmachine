@@ -4,6 +4,10 @@ REVIEW FIRST. Do not use pytest/unittest discovery across the entire tree.
 Do not run any tests against /home/kn4ewt/Satellite-SSTV or a real station database.
 Do not connect to the real local dashboard at port 8765 during review.
 
+## One command
+`bash packaging/run-offline-tests.sh` runs every suite below (plus tests/test_desktop.py) in a
+disposable scratch copy with the offline fixture. CI runs the same script.
+
 ## Explicitly isolated offline unit checks
 Use a scratch copy of this review package, not the live project. Create a disposable
 virtual environment and install the relevant scientific/Python dependencies yourself.
@@ -16,6 +20,13 @@ From the scratch package root:
     PYTHONPATH=src:vendor/sstv python tests/test_discovery_sources.py
     PYTHONPATH=src:vendor/sstv python tests/test_orbit_updates.py
     PYTHONPATH=src:vendor/sstv python tests/test_decode_windows.py
+    PYTHONPATH=src:vendor/sstv QT_QPA_PLATFORM=offscreen python tests/test_desktop.py
+
+test_desktop.py covers the desktop program: the engine supervisor (start, back-off, restart,
+adopting running children, ham-listening hand-off, shutdown) with dummy child processes, the
+process registry's stop file, file locks, settings/email validation, the refresh job, the
+QSSTV fallback note and an offscreen window. It uses a temporary SATMACHINE_HOME, turns the
+engine's network timers and pass scheduler off, and never opens an SDR or audio device.
 
 test_decode_windows.py writes synthetic FILE audio to a temporary directory and replaces
 the slowrx/QSSTV binaries and SMTP server with in-process fakes. Its Robot 36 case uses

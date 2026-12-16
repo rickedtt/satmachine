@@ -16,7 +16,8 @@ def set_saving(root,enabled):
     os.replace(f.name,root/'data/save-pass-audio.json')
 
 def runtime():
-    return Path(os.environ.get('XDG_RUNTIME_DIR',f'/run/user/{os.getuid()}'))
+    from platform_support import runtime_dir
+    return runtime_dir()
 
 def source(archive,manifest):
     if manifest.get('save_pass_audio') is not False:

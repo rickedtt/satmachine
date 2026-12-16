@@ -73,11 +73,11 @@ class Checks(unittest.TestCase):
         self.assertIsNotNone(row,"offline fixture must contain a scheduled pass")
         c.execute("UPDATE passes SET status='running' WHERE id=?",(row["id"],));c.commit()
         now=station.parse_time(row["record_start_utc"])+dt.timedelta(seconds=5)
-        ok=subprocess.CompletedProcess([],0,"","")
-        with patch.object(reliability,"db",return_value=c),patch.object(reliability,"utcnow",return_value=now),patch.object(reliability,"unit_active",return_value=False),patch.object(reliability.subprocess,"run",return_value=ok) as calls:
+        import process_registry
+        with patch.object(reliability,"db",return_value=c),patch.object(reliability,"utcnow",return_value=now),patch.object(reliability,"unit_active",return_value=False),patch.object(process_registry,"start") as start:
             reliability.tick(None)
         self.assertEqual(c.execute("SELECT status FROM passes WHERE id=?",(row["id"],)).fetchone()[0],"running")
-        self.assertTrue(any("systemd-run" in x.args[0] for x in calls.call_args_list))
+        start.assert_called_once_with(f"pass-{row['id']}","receive","--pass-id",str(row["id"]))
         self.assertEqual(c.execute("SELECT attempts FROM pass_attempts WHERE pass_id=?",(row["id"],)).fetchone()[0],1)
     def test_email_retry_and_local_duplicate_prevention(self):
         with tempfile.TemporaryDirectory() as tmp:

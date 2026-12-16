@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SATMACHINE
+GenericName=Satellite SSTV station
+Comment=Receive-only satellite SSTV ground station
+Exec=satmachine
+Icon=satmachine
+Terminal=false
+Categories=HamRadio;Science;Network;
+Keywords=SSTV;satellite;RTL-SDR;ham;radio;

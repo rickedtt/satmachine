@@ -4,10 +4,11 @@ import datetime as dt
 from pathlib import Path
 import numpy as np
 from audio_monitor import chunk
-from station import ROOT,config
+from station import ROOT,HOME,config
 
 def level_file():
-    return Path(os.environ['XDG_RUNTIME_DIR'])/'sstv-speaker-level'
+    from platform_support import runtime_dir
+    return runtime_dir()/'sstv-speaker-level'
 
 DEFAULT_LEVEL=.7
 TARGET_RMS=.3
@@ -55,7 +56,22 @@ class AplayPlayer:
         try:self.proc.wait(timeout=2)
         except subprocess.TimeoutExpired:self.proc.kill();self.proc.wait()
 
+class SoundDevicePlayer:
+    """Default output through PortAudio (used on Windows, and where aplay is missing)."""
+    def __init__(self):
+        import sounddevice
+        self.stream=sounddevice.RawOutputStream(samplerate=44100,channels=2,dtype='float32',latency=.3)
+        self.stream.start()
+    def write(self,data):
+        self.stream.write(data)
+    def close(self):
+        self.stream.stop();self.stream.close()
+
 def open_player():
+    from platform_support import IS_WIN
+    if IS_WIN or os.environ.get('SSTV_SPEAKER_PLAYER')=='sounddevice':
+        try:return SoundDevicePlayer()
+        except (ImportError,OSError) as exc:raise RuntimeError('No audio output: '+str(exc)) from exc
     if os.environ.get('SSTV_SPEAKER_PLAYER')=='cliamp':
         from cliamp_output import LocalPlayer
         return LocalPlayer()
@@ -63,7 +79,7 @@ def open_player():
 
 def play():
     """Follow the receiver for as long as it runs; exit only once it has stopped."""
-    live=ROOT/'data/live-status.json'
+    live=HOME/'data/live-status.json'
     archive=config()['archive']['root']
     session='';cursor=0;player=None;heard=False;last=time.monotonic()
     try:

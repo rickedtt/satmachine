@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Receive-only RTL-SDR capture. Decoder and mail run in separate services."""
-import argparse,csv,datetime as dt,fcntl,json,os,queue,shutil,signal,socket,struct,subprocess,sys,threading,time,wave
+import argparse,csv,datetime as dt,json,os,queue,shutil,signal,socket,struct,subprocess,sys,threading,time,wave
 from pathlib import Path
 import numpy as np
 from scipy.signal import butter,sosfilt,sosfilt_zi
 from skyfield.api import EarthSatellite,load,wgs84
-from station import ROOT,DB_PATH,config,iso,parse_time,utcnow
+from station import ROOT,HOME,DB_PATH,config,iso,parse_time,utcnow
 from reliability import fresh
+import platform_support as ps
 import sqlite3
 C_KM_S=299792.458
-LOCK=ROOT/"data/receiver.lock"
+LOCK=HOME/"data/receiver.lock"
 
 def command(sock,code,value): sock.sendall(struct.pack(">BI",code,value & 0xffffffff))
 def configure_gain(sock,receiver):
@@ -26,7 +27,7 @@ def range_rate_km_s(sat,observer,ts,when):
 def safe_name(s): return "".join(c if c.isalnum() or c in "-_" else "_" for c in s).strip("_")
 def atomic_json(path,value):
     tmp=path.with_name(path.name+f".{os.getpid()}.tmp");tmp.write_text(json.dumps(value,indent=2)+"\n");tmp.replace(path)
-def write_live(p): atomic_json(ROOT/"data/live-status.json",p)
+def write_live(p): atomic_json(HOME/"data/live-status.json",p)
 def recv_exact(sock,n):
     out=b""
     while len(out)<n:
@@ -77,7 +78,7 @@ def main(pass_id,simulate_seconds=None):
     from pass_audio import saving,source,check_capacity
     save=saving(ROOT)
     check_capacity(ar,needed,cfg["receiver"]["minimum_free_gib"]*1024**3,save)
-    lock=(ROOT/"data/recording.lock" if shared else LOCK).open("a");fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    lock=(HOME/"data/recording.lock" if shared else LOCK).open("a");ps.lock(lock,blocking=False)
     archive=ar/start.strftime("%Y-%m-%d")/f"{safe_name(row['satellite'])}_{row['norad_id']}_{start.strftime('%Y%m%dT%H%M%SZ')}"
     if archive.exists(): archive=archive.with_name(archive.name+"_"+utcnow().strftime("%H%M%S%f"))
     archive.mkdir(parents=True,exist_ok=False);(archive/"images").mkdir()
@@ -99,9 +100,10 @@ def main(pass_id,simulate_seconds=None):
         if shared:
             log=(archive/"reception.log").open("a")
             log.write("Recording continuous tracker feed; hardware/Doppler remain owned by satellite-sstv-tracker.service\n");log.flush()
-            sock=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);sock.settimeout(8)
-            sock.connect(str(ROOT/"data/receiver-stream.sock"))
-            sock.sendall((json.dumps({"pass_id":pass_id,"norad_id":row["norad_id"],"frequency_hz":nominal})+"\n").encode())
+            sock,token=ps.stream_connect(HOME/"data/receiver-stream.sock")
+            hello={"pass_id":pass_id,"norad_id":row["norad_id"],"frequency_hz":nominal}
+            if token:hello["token"]=token
+            sock.sendall((json.dumps(hello)+"\n").encode())
             if not recv_exact(sock,12).startswith(b"RTL0"):raise RuntimeError("shared receiver header invalid")
             gain_mode=cfg["receiver"].get("gain_mode","manual");m["gain_control_mode"]=gain_mode;m["rtl_digital_agc"]=False;m["continuous_receiver_feed"]=True
         else:
@@ -112,7 +114,9 @@ def main(pass_id,simulate_seconds=None):
             finally: probe.close()
             initial=round(nominal*(1-range_rate_km_s(sat,observer,ts,utcnow())/C_KM_S))
             log=(archive/"reception.log").open("a")
-            rtl=subprocess.Popen(["rtl_tcp","-a","127.0.0.1","-p","12345","-d",str(cfg["receiver"]["device_serial"]),"-f",str(initial),"-s",str(cfg["receiver"]["iq_sample_rate"]),"-g",str(0 if cfg["receiver"].get("gain_mode")=="auto" else cfg["receiver"]["gain_db"]),"-P",str(cfg["receiver"]["ppm"])],stdout=log,stderr=subprocess.STDOUT)
+            tool=ps.tool_path("rtl_tcp")
+            if not tool:raise RuntimeError("rtl_tcp not found; install the RTL-SDR tools (see README)")
+            rtl=subprocess.Popen([tool,"-a","127.0.0.1","-p","12345","-d",str(cfg["receiver"]["device_serial"]),"-f",str(initial),"-s",str(cfg["receiver"]["iq_sample_rate"]),"-g",str(0 if cfg["receiver"].get("gain_mode")=="auto" else cfg["receiver"]["gain_db"]),"-P",str(cfg["receiver"]["ppm"])],stdout=log,stderr=subprocess.STDOUT,**ps.popen_kwargs())
             deadline=time.monotonic()+8
             while True:
                 if rtl.poll() is not None: raise RuntimeError("rtl_tcp exited during startup")
@@ -174,13 +178,7 @@ def main(pass_id,simulate_seconds=None):
             try: sock.shutdown(socket.SHUT_RDWR)
             except OSError: pass
             sock.close()
-        if rtl and rtl.poll() is None:
-            rtl.send_signal(signal.SIGINT)
-            try:rtl.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                rtl.terminate()
-                try:rtl.wait(timeout=3)
-                except subprocess.TimeoutExpired:rtl.kill();rtl.wait()
+        ps.stop_child(rtl)
         if log:log.close()
         if tuning_file:tuning_file.close()
         if wavpath.exists():
@@ -190,7 +188,7 @@ def main(pass_id,simulate_seconds=None):
         m.update(actual_end_utc=capture_end,finalized_utc=iso(utcnow()),state="partial" if error else "recorded");atomic_json(archive/"manifest.json",m)
         last_live.update(state=m["state"],updated_utc=iso(utcnow()),satellite=row["satellite"],pass_id=pass_id,archive=str(archive));write_live(last_live)
         c.execute("UPDATE passes SET status=?,archive_path=? WHERE id=?",("retry" if error and utcnow()<end else "failed" if error else "recorded",str(archive),pass_id));c.commit();c.close()
-        fcntl.flock(lock,fcntl.LOCK_UN);lock.close()
+        ps.unlock(lock);lock.close()
     print(archive,flush=True)
     if error: raise error
 
