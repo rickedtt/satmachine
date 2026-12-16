@@ -1,6 +1,6 @@
 # Claude Code instructions
 
-This is a private, sanitized Satellite SSTV review checkout, separate from the live
+This is the public, sanitized SATMACHINE source (GPL-3.0-or-later), separate from any live
 station. Follow CLAUDE_REVIEW_PROMPT.md and TESTING.md.
 
 - Review source and return ranked findings. Do not deploy or fix production.

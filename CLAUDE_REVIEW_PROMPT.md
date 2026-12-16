@@ -52,10 +52,10 @@ Please specifically examine:
 - The difference between configured/synthetically tested modes and actual RF validation.
 - The additive presets catalog, unsupported catalog targets, and hard-coded station paths.
 
-## Round 2 — changes since the first review (issue #1)
+## Round 2 — changes since the first (private) review
 Review current `main`. First-round findings H1 (false-partial images at decode-window
 edges) and H2 (SMTP reply classification) are fixed; verify the fixes rather than re-report.
-New since round 1 (PRs #2–#14):
+New since round 1:
 - Live audio: src/audio_monitor.py, ham_monitor.py, station_speaker.py, cliamp_output.py,
   static/audio.js, systemd/satellite-sstv-speaker.service.
 - Optional satellite WAV saving: src/pass_audio.py, audio_access.py, receive.py, workers.py.
