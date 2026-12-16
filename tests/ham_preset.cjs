@@ -13,7 +13,7 @@ async function fetch(url,options={}){
   requests.push(url);
   if(url==='/api/preset'){assert.equal(req.preset_id,preset.id);selected=preset;data=preset;}
   else if(url==='/api/listen'){if(confirm)status={state:'monitoring',ham_session:'test',terrestrial:true,tuned_frequency_hz:14230000};data={message:'queued'};}
-  else if(url==='/api/ham-record'){assert.equal(req.session,'test');status.state=req.enabled?'recording':'monitoring';data={message:'ok'};}else throw Error(url);
+  else if(url==='/api/ham-record'){assert.equal(req.session,'test');status.state=req.enabled?'recording':'monitoring';data={message:'ok'};}else if(url==='/api/station-speaker')data={message:'ok'};else throw Error(url);
  }
  return {ok:true,json:async()=>data};
 }
@@ -23,7 +23,7 @@ async function fetch(url,options={}){
  vm.runInNewContext(fs.readFileSync('static/controls.js','utf8'),{document,fetch,window:windowMock,setInterval(){},setTimeout:fn=>fn(),Option:function(){}});
  await new Promise(r=>setImmediate(r));
  const click=get('frequency-presets').children[0].onclick;
- const started=click();assert.equal(sound,1);await started;assert.deepEqual(requests,['/api/preset','/api/listen']);assert.match(get('control-message').textContent,/Listening on 14.230 MHz USB/);
+ const started=click();assert.equal(sound,0);await started;assert.deepEqual(requests,['/api/preset','/api/listen']);assert.match(get('control-message').textContent,/Listening on 14.230 MHz USB/);
  assert.equal(status.state,'monitoring');
  await get('ham-record').onclick();assert.equal(status.state,'monitoring');
  windowMock.updateHamRecord(status);
@@ -32,5 +32,8 @@ async function fetch(url,options={}){
  requests=[];status={state:'recording'};await click();assert.deepEqual(requests,[]);
  status={state:'tracking'};confirm=false;await click();assert.match(get('control-message').textContent,/Could not confirm/);
  requests=[];get('ham-setup-only').checked=true;await click();assert.deepEqual(requests,['/api/preset']);
+ windowMock.showStationSpeaker({station_speaker:true,station_volume:.25,state:'monitoring'});
+ assert.equal(get('station-speaker').textContent,'Mute station speakers');
+ await get('station-speaker').onclick();assert.equal(requests.at(-1),'/api/station-speaker');
  console.log('PASS: 14.230 USB, protected pass, unconfirmed switch, load only');
 })().catch(e=>{console.error(e);process.exitCode=1});

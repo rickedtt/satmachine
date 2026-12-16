@@ -66,3 +66,6 @@ Where browser support and permissions allow, the output menu offers a per-browse
 override. Select System default to follow system changes again. No microphone
 access is requested. Mute audio stops only playback. If the dashboard restarts,
 the audio client renews its session token on the next rejected request.
+
+## Station speakers
+Ham tuning starts satellite-sstv-speaker.service for the current session using paplay and the default system sink. The station speaker level starts at 25% and scales only receiver samples. Mute station speakers stops this process. It also exits at session end. Play in browser is a separate option. During satellite reception station speaker playback is opt-in. Install the speaker unit alongside the dashboard and receiver modules. The speaker service does not own the SDR or record audio.
