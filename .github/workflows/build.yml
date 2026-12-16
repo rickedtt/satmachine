@@ -88,7 +88,7 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress; $env:PATH += ";C:\Program Files (x86)\Inno Setup 6" }
-          iscc /DAppVersion=0.3.0 packaging\windows\satmachine.iss
+          iscc /DAppVersion=0.3.1 packaging\windows\satmachine.iss
       - uses: actions/upload-artifact@v4
         with:
           name: windows-installer

@@ -3,7 +3,7 @@ import datetime as dt,os,sys,traceback
 from pathlib import Path
 from PySide6.QtCore import QObject,QRunnable,Qt,QThreadPool,QTimer,QUrl,Signal
 from PySide6.QtGui import QDesktopServices,QIcon,QPixmap
-from PySide6.QtWidgets import (QApplication,QCheckBox,QComboBox,QFormLayout,QGridLayout,QGroupBox,QHBoxLayout,QHeaderView,QLabel,
+from PySide6.QtWidgets import (QApplication,QCheckBox,QComboBox,QFormLayout,QGridLayout,QGroupBox,QHBoxLayout,QHeaderView,QInputDialog,QLabel,
     QLineEdit,QListWidget,QListWidgetItem,QMainWindow,QMessageBox,QPlainTextEdit,QPushButton,QScrollArea,QSlider,QSplitter,
     QTableWidget,QTableWidgetItem,QTabWidget,QVBoxLayout,QWidget)
 import satmachine
@@ -121,7 +121,7 @@ class MainWindow(QMainWindow):
         self.keps.setEditTriggers(QTableWidget.NoEditTriggers);v.addWidget(self.keps,1);return w
     def tab_settings(self):
         w=QWidget();v=QVBoxLayout(w);self.fields={}
-        labels={"location_configured":"Location is set","radio_horizon_degrees":"Radio horizon (°)","elevation_m":"Elevation (m)","timezone":"Time zone (blank = computer's)",
+        labels={"location_configured":"Location is set","grid_square":"Grid square (sets lat/lon)","radio_horizon_degrees":"Radio horizon (°)","elevation_m":"Elevation (m)","timezone":"Time zone (blank = computer's)",
                 "shared_stream":"Shared tracker feed","continuous_norad_id":"Track when idle (NORAD)","device_serial":"Dongle serial or index","gain_db":"Gain (dB)","ppm":"Frequency correction (ppm)"}
         for table,keys in control.SETTINGS.items():
             box=QGroupBox(table.title());form=QFormLayout(box)
@@ -253,6 +253,7 @@ class MainWindow(QMainWindow):
             if isinstance(w,QCheckBox):w.setChecked(bool(value))
             elif isinstance(w,QComboBox):w.setCurrentText(str(value))
             else:w.setText(str(value))
+        self.loaded_grid=str(cfg.get("station",{}).get("grid_square",""))
         mail=control.email_settings()
         for k in ("sender","recipient","host","port"):self.mail[k].setText(str(mail.get(k,"")))
         self.mail_on.setChecked(bool(mail.get("enabled")))
@@ -260,7 +261,22 @@ class MainWindow(QMainWindow):
         updates={}
         for (table,key),w in self.fields.items():
             updates.setdefault(table,{})[key]=w.isChecked() if isinstance(w,QCheckBox) else w.currentText() if isinstance(w,QComboBox) else w.text()
-        self.act(control.save_settings,(updates,),then=lambda r:self.load_settings())
+        grid=updates.get("station",{}).get("grid_square","").strip()
+        if grid and grid.lower()!=getattr(self,"loaded_grid","").lower():   # a new grid square replaces lat/lon
+            self.act(lambda:(control.save_settings(updates),control.set_grid(grid))[1],then=lambda r:self.load_settings())
+        else:self.act(control.save_settings,(updates,),then=lambda r:self.load_settings())
+    def ask_location(self):
+        """First start with no location: ask for a grid square (Cancel skips until next start)."""
+        try:
+            if control.location()[0]:return False
+        except Exception:return False
+        prompt="Enter your Maidenhead grid square (4, 6 or 8 characters, e.g. EM10 or EM10dg).\nSATMACHINE uses its centre to predict passes and track satellites.\nCancel to skip; you can also enter latitude/longitude in Settings."
+        text=""
+        while True:
+            text,ok=QInputDialog.getText(self,"Station location",prompt,text=text)
+            if not ok or not text.strip():return False
+            try:self.statusBar().showMessage(control.set_grid(text)["message"]);self.load_settings();return True
+            except ValueError as exc:prompt=str(exc)+"\n\nTry again, or Cancel to skip."
     def save_email(self):
         m={k:w.text().strip() for k,w in self.mail.items()}
         self.act(control.setup_email,(m["sender"],m["recipient"],m["host"] or "smtp.gmail.com",m["port"] or 465,m["password"] or None,self.mail_on.isChecked()),then=lambda r:self.mail["password"].clear())
@@ -279,4 +295,5 @@ def main(argv=None):
     app.setApplicationName("SATMACHINE");app.setStyleSheet(STYLE)
     if ICON.exists():app.setWindowIcon(QIcon(str(ICON)))
     window=MainWindow();window.show()
+    QTimer.singleShot(0,window.ask_location)
     return app.exec()

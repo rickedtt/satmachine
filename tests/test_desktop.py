@@ -177,6 +177,48 @@ class Behaviour(unittest.TestCase):
     def test_doctor_never_raises(self):
         names=[n for n,_,_ in control.doctor()];self.assertIn("rtl_tcp",names);self.assertIn("Station settings",names)
 
+class GridSquare(unittest.TestCase):
+    """Maidenhead locator -> station location (installers call `satmachine location GRID`)."""
+    def setUp(self):control.save_settings({"station":{"location_configured":False,"grid_square":""}})
+    def test_conversion_matches_reference_squares(self):
+        import maidenhead as m
+        for grid,lat,lon in (("JN58td",48.14583,11.625),("FN31pr",41.72917,-72.70833),("IO91",51.5,-1.0),("AA00aa",-89.97917,-179.95833),("RR99xx",89.97917,179.95833)):
+            self.assertEqual(m.to_latlon(grid),(lat,lon),grid);self.assertEqual(m.from_latlon(lat,lon,len(grid)),grid)
+        la,lo=m.to_latlon("JN58td25");self.assertEqual(m.from_latlon(la,lo,8),"JN58td25")
+        self.assertEqual(m.normalize(" jn58TD "),"JN58td")
+        for bad in ("","JN5","JN58t","SN58","JN58yd","JN58td2","JN58tdab","JN58td253",None):
+            with self.assertRaises(ValueError,msg=bad):m.normalize(bad)
+    def test_set_grid_writes_location(self):
+        self.assertFalse(control.location()[0])
+        r=control.set_grid("fn31PR")
+        self.assertEqual(control.location(),(True,41.72917,-72.70833,"FN31pr"));self.assertIn("FN31pr",r["message"])
+        with self.assertRaises(ValueError):control.set_grid("ZZ99")
+        self.assertEqual(control.location()[3],"FN31pr")                    # a bad entry changes nothing
+        with self.assertRaises(ValueError):control.save_settings({"station":{"grid_square":"nope"}})
+    def test_cli_location_command(self):
+        from satmachine.__main__ import main
+        self.assertEqual(main(["location"]),1)                               # not set yet
+        self.assertEqual(main(["location","XX00"]),2)                        # invalid
+        self.assertEqual(main(["location","JN58td"]),0);self.assertEqual(control.location()[3],"JN58td")
+        self.assertEqual(main(["location","--if-unset","FN31pr"]),0);self.assertEqual(control.location()[3],"JN58td")
+        self.assertEqual(main(["location"]),0)
+    def test_gui_first_start_prompt(self):
+        os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
+        try:
+            from PySide6.QtWidgets import QApplication,QInputDialog
+            from satmachine.gui.app import MainWindow
+        except ImportError as exc:self.skipTest("PySide6 unavailable: "+str(exc))
+        app=QApplication.instance() or QApplication([])
+        with patch.object(control,"start_engine",return_value=False):
+            w=MainWindow()
+            with patch.object(QInputDialog,"getText",return_value=("",False)):self.assertFalse(w.ask_location())   # skip
+            self.assertFalse(control.location()[0])
+            answers=iter([("bogus",True),("JN58td",True)])
+            with patch.object(QInputDialog,"getText",side_effect=lambda *a,**k:next(answers)):self.assertTrue(w.ask_location())
+            self.assertEqual(control.location()[3],"JN58td");self.assertEqual(w.fields[("station","grid_square")].text(),"JN58td")
+            with patch.object(QInputDialog,"getText",side_effect=AssertionError("asked again")):self.assertFalse(w.ask_location())
+            w.close()
+
 class Gui(unittest.TestCase):
     def test_window_constructs_offscreen(self):
         os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
