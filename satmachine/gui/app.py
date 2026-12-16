@@ -11,6 +11,7 @@ import control
 from station import HOME,ROOT,local_zone,parse_time,station_identity,config
 from satmachine.gui.widgets import STYLE,SpectrumPlot,StatusCard,WorldMap
 from satmachine.gui.audio import LivePlayer
+from satmachine.gui import updates as update_ui
 
 ICON=Path(__file__).with_name("icon.png")
 
@@ -73,6 +74,7 @@ class MainWindow(QMainWindow):
             t=QTimer(self);t.timeout.connect(fn);t.start(ms)
         self.refresh_status();self.refresh_map();self.refresh_controls();self.refresh_images()
         if not control.engine_running():self.act(control.start_engine,(),quiet=True)
+        update_ui.start_periodic(self)
 
     # ---- helpers -------------------------------------------------------------
     def _deliver(self,fn,value):fn(value)
@@ -155,6 +157,7 @@ class MainWindow(QMainWindow):
         for x in (self.autostart,self.save_wav):v.addWidget(x)
         v.addLayout(lvl);self.engine_info=QLabel();self.engine_info.setWordWrap(True);v.addWidget(self.engine_info)
         self.doctor=QPlainTextEdit(readOnly=True);self.doctor.setPlaceholderText("Run checks to test the installation (the radio is never opened).");v.addWidget(self.doctor,1)
+        update_ui.add_controls(self,v)
         v.addWidget(QLabel(f"SATMACHINE {satmachine.__version__} · GPL-3.0-or-later · receive only · station folder {HOME}"));return w
 
     # ---- refreshers ------------------------------------------------------------

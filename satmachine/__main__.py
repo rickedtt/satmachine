@@ -44,6 +44,8 @@ def main(argv=None):
     s=sub.add_parser("station",help="old satstation commands (list-passes, add-event, ...)");s.add_argument("args",nargs=argparse.REMAINDER)
     sub.add_parser("web",help="legacy browser dashboard on http://127.0.0.1:8765")
     sub.add_parser("home",help="print the station data folder")
+    u=sub.add_parser("update",help="check GitHub for a newer release and install it")
+    u.add_argument("--check",action="store_true",help="only report whether an update exists");u.add_argument("--yes",action="store_true",help="install without asking")
     r=sub.add_parser("run",help=argparse.SUPPRESS);r.add_argument("module");r.add_argument("args",nargs=argparse.REMAINDER)
     args=p.parse_args(argv)
     cmd=args.cmd or "gui"
@@ -70,6 +72,8 @@ def main(argv=None):
         from satmachine import autostart
         if args.state=="status":print("on" if autostart.enabled() else "off");return 0
         print(autostart.enable() if args.state=="on" else autostart.disable());return 0
+    if cmd=="update":
+        from satmachine import updater;return updater.cli(check_only=args.check,yes=args.yes)
     if cmd=="station":
         import station;return station.main(args.args)
     if cmd=="web":
