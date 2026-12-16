@@ -93,8 +93,10 @@ jobs:
           dist\SATMACHINE\satmachine-cli.exe --version
           if ($LASTEXITCODE -ne 0) { throw "frozen program failed to start" }
           dist\SATMACHINE\satmachine-cli.exe doctor   # no dongle on the runner, so some checks fail
-          dist\SATMACHINE\satmachine-cli.exe run soapy_bridge list   # loads the bundled SoapySDR; enumeration only
+          $out = dist\SATMACHINE\satmachine-cli.exe run soapy_bridge list 2>&1 | Out-String   # loads the bundled SoapySDR and every module; enumeration only
+          Write-Output $out
           if ($LASTEXITCODE -ne 0) { throw "bundled SoapySDR failed to load" }
+          if ($out -match "loadModule|LoadLibrary") { throw "a bundled SoapySDR module failed to load" }
           dist\SATMACHINE\satmachine-cli.exe sdr
           if (-not (Test-Path "$env:SATMACHINE_HOME\config\station.toml")) { throw "first-run station folder missing" }
           exit 0

@@ -24,6 +24,9 @@ def _bundled_soapy():
     if not base.is_dir():return
     sys.path.insert(0,str(base))
     os.environ.setdefault("SOAPY_SDR_PLUGIN_PATH",str(base/"modules"))
+    # SoapySDR loads its modules with plain LoadLibrary, which ignores add_dll_directory and
+    # searches PATH for the modules' own DLLs (airspy.dll, hackrf.dll, libusb, ...).
+    os.environ["PATH"]=os.pathsep.join([str(base/"bin"),str(base),os.environ.get("PATH","")])
     if hasattr(os,"add_dll_directory"):
         for d in (base,base/"bin"):
             if d.is_dir():os.add_dll_directory(str(d))
