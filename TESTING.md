@@ -21,6 +21,11 @@ From the scratch package root:
     PYTHONPATH=src:vendor/sstv python tests/test_orbit_updates.py
     PYTHONPATH=src:vendor/sstv python tests/test_decode_windows.py
     PYTHONPATH=src:vendor/sstv QT_QPA_PLATFORM=offscreen python tests/test_desktop.py
+    PYTHONPATH=src:vendor/sstv QT_QPA_PLATFORM=offscreen python tests/test_updater.py
+
+test_updater.py covers 'Check for updates' with an in-memory fake GitHub: version compare,
+SHA-256/size verification, refusal of unverified or foreign-host downloads, the pip/pipx and
+silent-installer commands (never executed) and the daily-check settings.
 
 test_desktop.py covers the desktop program: the engine supervisor (start, back-off, restart,
 adopting running children, ham-listening hand-off, shutdown) with dummy child processes, the

@@ -65,6 +65,15 @@ Open **SATMACHINE**, enter your location in **Settings**, tick *Location is set*
 `satmachine autostart on|off`, `satmachine station list-passes` (old satstation commands),
 `satmachine web` (legacy browser dashboard).
 
+### Updates
+**Station → Check for updates** (or `satmachine update`, `satmachine update --check`) looks up
+the latest GitHub release. Installing it downloads the Windows installer or the Python wheel,
+checks it against the release's `SHA256SUMS.txt`, stops the station engine and installs it
+(Windows: silent installer, then the window reopens; Linux: upgrades the pipx/pip install and
+restarts the engine). *Check for updates daily* only notifies; nothing installs without your
+OK. Station data is never touched. A source checkout updates with `git pull`. Set
+`SATMACHINE_NO_UPDATE_CHECK=1` to turn the daily check off everywhere.
+
 Station data lives in `~/.local/share/satmachine` (Linux) or `%LOCALAPPDATA%\SATMACHINE`
 (Windows); set `SATMACHINE_HOME` to use another folder, for example an existing
 single-folder station. Logs are in `<station folder>/data/logs`.

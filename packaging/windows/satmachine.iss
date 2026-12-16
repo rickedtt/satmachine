@@ -1,5 +1,5 @@
 ; Inno Setup script for SATMACHINE (receive-only satellite SSTV station).
-; Build after PyInstaller:  iscc /DAppVersion=0.3.1 packaging\windows\satmachine.iss
+; Build after PyInstaller:  iscc /DAppVersion=<version> packaging\windows\satmachine.iss  (CI takes it from pyproject.toml)
 ; Unattended install with a location:  SATMACHINE-Setup-x.y.z.exe /SILENT /GRID=EM10dg
 #ifndef AppVersion
   #define AppVersion "0.3.1"
@@ -44,6 +44,8 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\SATMACHINE.exe"; Description: "Open SATMACHINE"; Flags: nowait postinstall skipifsilent
+; In-program update (satmachine/updater.py) runs Setup with /SILENT /relaunch=1: reopen the window afterwards.
+Filename: "{app}\SATMACHINE.exe"; Flags: nowait runasoriginaluser; Check: RelaunchRequested
 
 [UninstallRun]
 Filename: "{app}\satmachine-cli.exe"; Parameters: "stop"; Flags: runhidden; RunOnceId: "StopEngine"
@@ -51,6 +53,23 @@ Filename: "{app}\satmachine-cli.exe"; Parameters: "stop"; Flags: runhidden; RunO
 ; Station data in %LOCALAPPDATA%\SATMACHINE (settings, recordings, images) is kept on uninstall.
 
 [Code]
+function RelaunchRequested: Boolean;
+begin
+  Result := ExpandConstant('{param:relaunch|0}') = '1';
+end;
+
+{ Stop a running station engine (and its children) before files are replaced. }
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Code: Integer;
+  Cli: String;
+begin
+  Result := '';
+  Cli := ExpandConstant('{app}\satmachine-cli.exe');
+  if FileExists(Cli) then
+    Exec(Cli, 'stop', '', SW_HIDE, ewWaitUntilTerminated, Code);
+end;
+
 { Optional page: the Maidenhead grid square sets the station location (satmachine-cli location GRID).
   Blank skips it; the program then asks on first start. Silent installs use /GRID=... instead. }
 var
