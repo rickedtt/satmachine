@@ -32,6 +32,7 @@ def play():
     live=ROOT/'data/live-status.json'
     archive=config()['archive']['root']
     session='';cursor=0;player=None;last=time.monotonic()
+    use_cliamp=os.environ.get('SSTV_SPEAKER_PLAYER')=='cliamp'
     try:
         while True:
             data=chunk(live,archive,cursor,session)
@@ -46,6 +47,12 @@ def play():
                 if time.monotonic()-last>5:return
                 time.sleep(.04)
                 continue
+            if use_cliamp:
+                from cliamp_output import LocalPlayer
+                if player is None:player=LocalPlayer()
+                player.write(stereo441(raw,data['sample_rate'],level()))
+                last=time.monotonic()
+                continue
             if player is None:
                 player=subprocess.Popen(['aplay','-q','-D','default','-t','raw','-f','FLOAT_LE',
                     '-r','44100','-c','2','--buffer-time=500000'],stdin=subprocess.PIPE)
@@ -53,7 +60,8 @@ def play():
             player.stdin.flush()
             last=time.monotonic()
     finally:
-        if player is not None:
+        if player is not None and use_cliamp:player.close()
+        elif player is not None:
             player.terminate()
             try:player.wait(timeout=2)
             except subprocess.TimeoutExpired:player.kill();player.wait()
