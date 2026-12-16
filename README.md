@@ -58,3 +58,11 @@ WAV in the user runtime directory instead of an archived original. The buffer is
 a successful final scan. Re-decoding later requires saving enabled. Changing the preference during
 a pass does not truncate the current capture. Live decoder state still uses recording internally for
 reception safety. No automatic deletion of archived WAVs or images is enabled.
+
+## Speaker output
+The dashboard follows the browser device's system default sound output by default.
+Use Sound on after a refresh. Selecting a ham preset also starts sound.
+Where browser support and permissions allow, the output menu offers a per-browser
+override. Select System default to follow system changes again. No microphone
+access is requested. Mute audio stops only playback. If the dashboard restarts,
+the audio client renews its session token on the next rejected request.
