@@ -104,7 +104,7 @@ window.showStationSpeaker=s=>{
  stationSound.textContent=nativeOn?'Mute station speakers':'Play on station speakers';
  stationSound.disabled=!nativeOn&&!['monitoring','recording'].includes(s.state);
  stationSound.setAttribute('aria-pressed',String(nativeOn));
- if(document.activeElement!==speakerLevel)speakerLevel.value=s.station_volume??.25;
+ if(document.activeElement!==speakerLevel)speakerLevel.value=s.station_volume??.7;
 };
 async function speakerChange(body){
  changingSpeaker=true;stationSound.disabled=true;

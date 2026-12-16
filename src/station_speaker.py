@@ -1,5 +1,6 @@
 """Play only live receiver PCM through the station's default PipeWire sink."""
 import base64,json,os,subprocess,time
+import datetime as dt
 from pathlib import Path
 import numpy as np
 from audio_monitor import chunk
@@ -8,16 +9,21 @@ from station import ROOT,config
 def level_file():
     return Path(os.environ['XDG_RUNTIME_DIR'])/'sstv-speaker-level'
 
+DEFAULT_LEVEL=.7
+TARGET_RMS=.3
+STARTUP_GRACE=90.  # receiver hand-off: tracker stop + SDR open can take well over 12 s
+STALL_GRACE=30.    # brief gaps while the receiver is still running
+
 def level():
     try:return min(1.,max(0.,float(level_file().read_text())))
-    except (OSError,ValueError):return .25
+    except (OSError,ValueError):return DEFAULT_LEVEL
 
 def render(raw,volume):
     samples=np.frombuffer(raw,dtype='<i2').astype(float)/32768
     if not len(samples):return b''
     samples-=samples.mean()
     rms=float(np.sqrt(np.mean(samples*samples)))
-    boost=min(160.,.12/max(.0001,rms))
+    boost=min(160.,TARGET_RMS/max(.0001,rms))
     return (np.tanh(samples*boost)*32767*volume).astype('<i2').tobytes()
 
 def stereo441(raw,rate,volume):
@@ -28,42 +34,61 @@ def stereo441(raw,rate,volume):
         mono=np.interp(positions,np.arange(len(mono)),mono).astype('<i2')
     return (np.repeat(mono,2).astype('<f4')/32768).tobytes()
 
+def receiver_active(live_file):
+    """True while a fresh live status says the receiver is monitoring or recording."""
+    try:
+        live=json.loads(Path(live_file).read_text())
+        age=time.time()-dt.datetime.fromisoformat(live['updated_utc'].replace('Z','+00:00')).timestamp()
+        return live.get('state') in ('monitoring','recording') and -2<=age<=STALL_GRACE
+    except (OSError,ValueError,KeyError,TypeError):
+        return False
+
+class AplayPlayer:
+    def __init__(self):
+        self.proc=subprocess.Popen(['aplay','-q','-D','default','-t','raw','-f','FLOAT_LE',
+            '-r','44100','-c','2','--buffer-time=500000'],stdin=subprocess.PIPE)
+    def write(self,data):
+        self.proc.stdin.write(data)
+        self.proc.stdin.flush()
+    def close(self):
+        self.proc.terminate()
+        try:self.proc.wait(timeout=2)
+        except subprocess.TimeoutExpired:self.proc.kill();self.proc.wait()
+
+def open_player():
+    if os.environ.get('SSTV_SPEAKER_PLAYER')=='cliamp':
+        from cliamp_output import LocalPlayer
+        return LocalPlayer()
+    return AplayPlayer()
+
 def play():
+    """Follow the receiver for as long as it runs; exit only once it has stopped."""
     live=ROOT/'data/live-status.json'
     archive=config()['archive']['root']
-    session='';cursor=0;player=None;last=time.monotonic()
-    use_cliamp=os.environ.get('SSTV_SPEAKER_PLAYER')=='cliamp'
+    session='';cursor=0;player=None;heard=False;last=time.monotonic()
     try:
         while True:
             data=chunk(live,archive,cursor,session)
-            if data['state']!='recording':
-                if session or time.monotonic()-last>12:return
-                time.sleep(.2)
-                continue
-            if session and data['session']!=session:return
-            session,cursor=data['session'],data['cursor']
-            raw=base64.b64decode(data['pcm'])
+            raw=base64.b64decode(data.get('pcm') or '') if data['state']=='recording' else b''
+            if data['state']=='recording':
+                session,cursor=data['session'],data['cursor']
             if not raw:
-                if time.monotonic()-last>5:return
-                time.sleep(.04)
+                idle=time.monotonic()-last
+                if heard and not receiver_active(live):return
+                if idle>(STALL_GRACE if heard else STARTUP_GRACE):return
+                time.sleep(.04 if data['state']=='recording' else .2)
                 continue
-            if use_cliamp:
-                from cliamp_output import LocalPlayer
-                if player is None:player=LocalPlayer()
+            try:
+                if player is None:player=open_player()
                 player.write(stereo441(raw,data['sample_rate'],level()))
-                last=time.monotonic()
-                continue
-            if player is None:
-                player=subprocess.Popen(['aplay','-q','-D','default','-t','raw','-f','FLOAT_LE',
-                    '-r','44100','-c','2','--buffer-time=500000'],stdin=subprocess.PIPE)
-            player.stdin.write(stereo441(raw,data['sample_rate'],level()))
-            player.stdin.flush()
-            last=time.monotonic()
+            except (OSError,RuntimeError):
+                # Output died (device change, PipeWire restart): reopen on the next chunk.
+                if player is not None:
+                    try:player.close()
+                    except Exception:pass
+                player=None;time.sleep(.5);continue
+            heard=True;last=time.monotonic()
     finally:
-        if player is not None and use_cliamp:player.close()
-        elif player is not None:
-            player.terminate()
-            try:player.wait(timeout=2)
-            except subprocess.TimeoutExpired:player.kill();player.wait()
+        if player is not None:player.close()
 
 if __name__=='__main__':play()
