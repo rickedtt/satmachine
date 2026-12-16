@@ -50,3 +50,11 @@ No microphone, transmit, or radio-control path is involved.
 
 ## Ham-band listening
 Selecting a ham frequency enables audio on the current dashboard tab. Load only skips tuning. Recording defaults off for each session. Start recording enables WAV capture and decoding. Stop recording closes and preserves that WAV while sound continues. Listening continues from a two-second RAM buffer until Return to satellite tracking or a scheduled pass. Stop listening mutes playback only. Monitor gain affects speakers only. The manual service requires the updated runtime limit.
+
+## Satellite audio saving
+Save satellite WAV defaults to On. The preference persists and is read once per pass at capture start.
+Off keeps the same reception, listening, decoder and image archive paths, but uses a private temporary
+WAV in the user runtime directory instead of an archived original. The buffer is released only after
+a successful final scan. Re-decoding later requires saving enabled. Changing the preference during
+a pass does not truncate the current capture. Live decoder state still uses recording internally for
+reception safety. No automatic deletion of archived WAVs or images is enabled.

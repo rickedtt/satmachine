@@ -40,8 +40,8 @@ function queueSpectrum(data){
 }
 async function getJSON(path){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.json();}
 async function updateStatus(){
- const s=await getJSON('/api/status');statusData=s;window.updateHamRecord?.(s);
- const state=s.state||'idle';$('state').textContent=state.toUpperCase();$('state').className='value '+(['tracking','recording','monitoring'].includes(state)?'live':'');
+ const s=await getJSON('/api/status');statusData=s;window.updateHamRecord?.(s);window.updatePassPreference?.(s);
+ const state=s.state||'idle';$('state').textContent=(state==='recording'&&s.save_pass_audio===false?'DECODING':state.toUpperCase());$('state').className='value '+(['tracking','recording','monitoring'].includes(state)?'live':'');
  $('gain-mode').textContent='Gain · '+(s.gain_control_mode||'—');$('satellite').textContent=s.satellite||'—';$('norad').textContent='NORAD '+(s.norad_id||'—');
  const frequency=s.tuned_frequency_hz||s.planned_frequency_hz;
  $('frequency-label').textContent=s.tuned_frequency_hz?'Tuned frequency':'Next downlink';$('frequency').textContent=frequency?(frequency/1e6).toFixed(6)+' MHz':'—';
@@ -54,7 +54,7 @@ async function updateStatus(){
  $('next-pass').textContent=s.next_pass_local?'Next pass · '+s.next_pass_local:'No pass currently scheduled';
  const age=s.updated_utc?Math.max(0,Math.round((Date.now()-Date.parse(s.updated_utc))/1000)):null;
  $('updated').textContent=(age!=null?'Receiver update '+age+'s ago':'Waiting for receiver')+' · Email '+(s.email_status||'—');
- $('tracking-mode').textContent=state==='monitoring'?'HAM AUDIO ONLY / AUTO RETURN':s.terrestrial?'HAM-BAND RX / AUTO RETURN':state==='recording'?'RECORDING / RX ONLY':'CONTINUOUS / RX ONLY';
+ $('tracking-mode').textContent=state==='monitoring'?'HAM AUDIO ONLY / AUTO RETURN':s.terrestrial?'HAM-BAND RX / AUTO RETURN':state==='recording'?(s.save_pass_audio===false?'DECODING / WAV OFF':'RECORDING / RX ONLY'):'CONTINUOUS / RX ONLY';
  $('spectrum-title').textContent=s.spectrum_audio?'Terrestrial audio spectrum':s.spectrum_kind&&s.spectrum_kind.includes('HF audio')?'HF audio spectrum':'Live RF spectrum';
  $('spectrum-span').textContent=((s.spectrum_span_hz||240000)/1000).toFixed(0)+(s.spectrum_audio?' kHz audio · kHz':' kHz span · MHz');
  queueSpectrum(s);

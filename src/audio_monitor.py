@@ -23,8 +23,10 @@ def chunk(live_file, archive_root, cursor=0, session="", now=None):
         root=Path(archive_root).resolve()
         archive=Path(live["archive"]).resolve()
         if root not in archive.parents:raise ValueError("Archive outside recording root")
-        audio=archive/"original.wav"
-        if audio.is_symlink() or audio.resolve().parent!=archive:raise ValueError("Invalid audio source")
+        from pass_audio import source,runtime
+        audio=source(archive,live)
+        allowed=runtime().resolve() if live.get("save_pass_audio") is False else archive
+        if audio.is_symlink() or audio.resolve().parent!=allowed:raise ValueError("Invalid audio source")
         identity=hashlib.sha256((str(archive)+str(live.get("actual_start_utc",""))).encode()).hexdigest()[:24]
         if live["state"]=="monitoring" and live.get("terrestrial"):
             from ham_monitor import read_ring,ring_path

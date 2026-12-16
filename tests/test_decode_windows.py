@@ -94,7 +94,19 @@ class ColaclanthWindowEdge(Base):
         for lead in (20,285):
             a=make_archive(self.root,f"r36-{lead}","Robot 36")
             write_wav(a/"original.wav",np.concatenate([rng.normal(0,.01,lead*rate),signal,rng.normal(0,.01,20*rate)]),rate)
-            workers.scan_archive(a,final=True)
+            if lead==285:
+                import pass_audio
+                mf=a/"manifest.json"
+                meta=json.loads(mf.read_text());meta["save_pass_audio"]=False;mf.write_text(json.dumps(meta))
+                with patch.object(pass_audio,"runtime",return_value=self.root):
+                    tmp=pass_audio.source(a,meta)
+                    (a/"original.wav").rename(tmp)
+                    workers.scan_archive(a)
+                    self.assertFalse(tmp.exists())
+                    self.assertFalse((a/"original.wav").exists())
+            else:
+                workers.scan_archive(a,final=True)
+                self.assertTrue((a/"original.wav").exists())
             names=self.names(a);self.assertEqual(len(names),1,(lead,names));self.assertNotIn("partial",names[0],lead)
 
 class AudioLockRegression(unittest.TestCase):

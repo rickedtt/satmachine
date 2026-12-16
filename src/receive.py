@@ -74,12 +74,18 @@ def main(pass_id,simulate_seconds=None):
     if end<=utcnow(): raise RuntimeError("recording window ended")
     ar=Path(cfg["archive"]["root"]); ar.mkdir(parents=True,exist_ok=True)
     needed=(end-utcnow()).total_seconds()*cfg["receiver"]["audio_sample_rate"]*2
-    if shutil.disk_usage(ar).free < cfg["receiver"]["minimum_free_gib"]*1024**3+needed: raise RuntimeError("insufficient capacity for full recording plus reserve")
+    from pass_audio import saving,source,check_capacity
+    save=saving(ROOT)
+    check_capacity(ar,needed,cfg["receiver"]["minimum_free_gib"]*1024**3,save)
     lock=(ROOT/"data/recording.lock" if shared else LOCK).open("a");fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     archive=ar/start.strftime("%Y-%m-%d")/f"{safe_name(row['satellite'])}_{row['norad_id']}_{start.strftime('%Y%m%dT%H%M%SZ')}"
     if archive.exists(): archive=archive.with_name(archive.name+"_"+utcnow().strftime("%H%M%S%f"))
     archive.mkdir(parents=True,exist_ok=False);(archive/"images").mkdir()
     m={"state":"starting","archive":str(archive),"receive_only":True,"pass_id":pass_id,"satellite":row["satellite"],"norad_id":row["norad_id"],"nominal_frequency_hz":row["frequency_hz"],"sstv_mode":row["sstv_mode"],"image_interval_seconds":row["cadence_seconds"],"predicted_aos_utc":row["aos_utc"],"predicted_los_utc":row["los_utc"],"max_elevation_degrees":row["max_elevation_deg"],"recording_requested_start_utc":iso(start),"recording_requested_end_utc":iso(end),"receiver":cfg["receiver"],"station":cfg["station"],"event_notes":row["notes"],"event_sources":[{"url":row["source_url"],"title":row["source_title"]}],"errors":[],"test":bool(simulate_seconds or "TEST" in row["satellite"]),"audio_frames":0}
+    m["save_pass_audio"]=save
+    if not save:
+        m.update(original_audio_available=False,recording_status="Audio saving off · live decoding only")
+    wavpath=source(archive,m)
     atomic_json(archive/"manifest.json",m)
     (archive/"orbital-elements.txt").write_text(f"{tle['name']}\n{tle['line1']}\n{tle['line2']}\n")
     atomic_json(archive/"event-sources.json",m["event_sources"]);atomic_json(archive/"receiver-settings.json",cfg["receiver"])
@@ -133,7 +139,7 @@ def main(pass_id,simulate_seconds=None):
         pairs=IQPairs();last_tune=last_check=0;frames=0;started_mono=time.monotonic()
         tuning_file=(archive/"tuning.csv").open("w",newline="");tuning=csv.writer(tuning_file);tuning.writerow(["utc","range_rate_km_s","doppler_hz","tuned_frequency_hz","elevation_deg","signal_rms_dbfs","gain_control_mode"])
         m.update(state="recording",actual_start_utc=iso(utcnow()));atomic_json(archive/"manifest.json",m)
-        with wave.open(str(archive/"original.wav"),"wb") as wav:
+        with wave.open(str(wavpath),"wb") as wav:
             wav.setnchannels(1);wav.setsampwidth(2);wav.setframerate(arate)
             while utcnow()<end and not stop.is_set():
                 try: raw=q.get(timeout=3)
@@ -151,7 +157,7 @@ def main(pass_id,simulate_seconds=None):
                     tuning.writerow([iso(now),rr,tuned-nominal,tuned,elevation,level,gain_mode]);tuning_file.flush()
                     m.update(audio_frames=frames,signal_rms_dbfs=level,current_elevation_degrees=elevation,heartbeat_utc=iso(now));atomic_json(archive/"manifest.json",m)
                     spectrum=20*np.log10(np.maximum(np.abs(np.fft.fftshift(np.fft.fft(iq[-2048:],n=512)))/(127.5*512),1e-9))
-                    last_live={"state":"recording","updated_utc":iso(now),"satellite":row["satellite"],"pass_id":pass_id,"archive":str(archive),"nominal_frequency_hz":nominal,"tuned_frequency_hz":tuned,"doppler_hz":tuned-nominal,"elevation_degrees":elevation,"signal_rms_dbfs":level,"gain_control_mode":gain_mode,"spectrum_dbfs":[float(v) for v in spectrum[::4]]}
+                    last_live={"save_pass_audio":save,"state":"recording","updated_utc":iso(now),"satellite":row["satellite"],"pass_id":pass_id,"archive":str(archive),"nominal_frequency_hz":nominal,"tuned_frequency_hz":tuned,"doppler_hz":tuned-nominal,"elevation_degrees":elevation,"signal_rms_dbfs":level,"gain_control_mode":gain_mode,"spectrum_dbfs":[float(v) for v in spectrum[::4]]}
                     write_live(last_live);last_tune=mono
                 if mono-last_check>=5:
                     if shutil.disk_usage(archive).free < 128*1024**2: raise RuntimeError("emergency low disk reserve; partial recording preserved")
@@ -177,7 +183,6 @@ def main(pass_id,simulate_seconds=None):
                 except subprocess.TimeoutExpired:rtl.kill();rtl.wait()
         if log:log.close()
         if tuning_file:tuning_file.close()
-        wavpath=archive/"original.wav"
         if wavpath.exists():
             try:
                 with wave.open(str(wavpath)) as w:m["audio_frames"]=w.getnframes();m["audio_duration_seconds"]=w.getnframes()/w.getframerate()

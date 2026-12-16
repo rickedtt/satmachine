@@ -3,7 +3,7 @@ import os, struct, tempfile, time, base64, json, sqlite3, datetime as dt
 from pathlib import Path
 
 def ring_path():
-    return Path('/run/user') / str(os.getuid()) / 'sstv-ham-monitor.pcm'
+    return Path(os.environ.get('XDG_RUNTIME_DIR',f'/run/user/{os.getuid()}')) / 'sstv-ham-monitor.pcm'
 
 def publish(path, session, rate, frames, data):
     with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as temp:
