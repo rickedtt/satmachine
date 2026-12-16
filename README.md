@@ -36,3 +36,14 @@ has been selected automatically; review licensing before making a public release
 
 The original packaged snapshot's SHA256 is recorded in review/PACKAGE_PROVENANCE.md.
 Repository setup does not deploy changes or alter the operating station.
+
+## Optional pass audio
+The tracking console includes **Listen to pass**, **Stop listening**, and a volume
+slider. Sound starts only after a user click and plays on the computer/phone displaying
+the dashboard. Leave it enabled to hear the next scheduled recording. Between passes
+it waits silently; it does not create a new receiver or record all-day audio.
+Playback reads short, bounded PCM snapshots from the existing pass WAV, with modest
+buffering and backlog dropping. Turning it off or closing the page stops playback.
+Recording, image decoding and original audio preservation operate independently.
+The dashboard remains loopback-only; use your existing authorized remote access.
+No microphone, transmit, or radio-control path is involved.

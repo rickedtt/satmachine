@@ -57,3 +57,8 @@ third-party credential-scanner audit or a certification of source correctness.
 
 The decode-window suite also verifies decoder shared-lock exclusion and release.
 Original pass audio must be retained for all complete or partial images; automatic audio cleanup remains disabled.
+
+## Optional pass audio offline tests
+PYTHONPATH=src:vendor/sstv python tests/test_audio_monitor.py
+Uses temporary synthetic WAV fixtures and in-process request fakes only, without
+playing audio, accessing hardware, or connecting to the live dashboard.
