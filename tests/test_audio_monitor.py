@@ -38,6 +38,36 @@ class AudioMonitor(unittest.TestCase):
    self.assertFalse(hm.due(db,self.now))
    c.execute("INSERT INTO passes VALUES(1,'scheduled',?,?)",tuple((self.now+dt.timedelta(seconds=i)).isoformat().replace('+00:00','Z') for i in (25,500)));c.commit()
    self.assertTrue(hm.due(db,self.now))
+ def test_optional_ham_recording(self):
+  import ham_record as hr
+  from types import SimpleNamespace
+  path=self.root/'request';folder=self.root/'manual';folder.mkdir()
+  live=dict(self.status,terrestrial=True,ham_session='a',state='monitoring')
+  recorder=hr.Recorder(folder,'HAM',{},24000,lambda p,v:p.write_text(json.dumps(v)))
+  recorder.switch(hr.wanted('a',path),self.now);recorder.write(self.pcm)
+  self.assertEqual(list(folder.iterdir()),[])
+  with self.assertRaises(ValueError):hr.request(dict(live,terrestrial=False),'a',True,self.now,path)
+  hr.request(live,'a',True,self.now,path)
+  self.assertFalse(hr.wanted('b',path))
+  with patch.object(hr.shutil,'disk_usage',return_value=SimpleNamespace(free=4*1024**3)):
+   for i in range(2):
+    recorder.switch(hr.wanted('a',path),self.now+dt.timedelta(seconds=i))
+    recorder.write(self.pcm);recorder.switch(False,self.now);recorder.write(self.pcm)
+  files=list(folder.rglob('original.wav'));self.assertEqual(len(files),2)
+  for f in files:
+   with wave.open(str(f)) as w:self.assertEqual(w.readframes(999999),self.pcm)
+   self.assertEqual(json.loads((f.parent/'manifest.json').read_text())['state'],'recorded')
+  hr.request(live,'a',False,self.now,path);self.assertFalse(hr.wanted('a',path))
+  with patch.object(hr.shutil,'disk_usage',return_value=SimpleNamespace(free=123)):
+   recorder.switch(True,self.now);self.assertFalse(recorder.wav);self.assertTrue(recorder.error)
+ def test_listen_without_archive(self):
+  import ham_monitor as hm
+  path=self.root/'memory'
+  self.status.update(state='monitoring',terrestrial=True,ham_session='a'*24)
+  del self.status['archive'];self.write()
+  hm.publish(path,'a'*24,24000,96000,self.pcm)
+  with patch.object(hm,'ring_path',return_value=path):
+   d=self.read();self.assertTrue(d['monitor_only']);self.assertTrue(d['pcm'])
  def test_join_near_live_with_bounded_pcm(self):
   d=self.read();self.assertEqual(d["state"],"recording");self.assertTrue(d["reset"]);self.assertEqual(len(base64.b64decode(d["pcm"])),48000)
  def test_append_continues_without_duplicates(self):

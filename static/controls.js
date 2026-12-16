@@ -29,8 +29,8 @@ async function tuneHam(p,mode){
   for(let i=0;i<20;i++){
    await new Promise(resolve=>setTimeout(resolve,500));
    const live=await status();
-   if(live.state==='recording'&&live.terrestrial&&live.tuned_frequency_hz===p.frequency_hz){
-    notice.textContent='Recording '+target+' · Sound enabled in this tab.';
+   if(['monitoring','recording'].includes(live.state)&&live.terrestrial&&live.tuned_frequency_hz===p.frequency_hz){
+    notice.textContent='Listening on '+target+' · Recording is optional.';
     return;
    }
   }
@@ -44,7 +44,7 @@ async function refresh(){
   setup.type='checkbox';setup.id='ham-setup-only';
   const option=text('label',' Load only to adjust decoder settings');
   option.prepend(setup);
-  q('frequency-presets').before(text('p','Select a frequency to hear it continuously. The first 5 minutes are recorded.'),option);
+  q('frequency-presets').before(text('p','Select a frequency to hear it continuously. Recording is off by default.'),option);
   const modeBox=q('decoder-mode');modeBox.append(new Option('Auto — detect from VIS','Auto'));
   for(const m of d.decoder_modes)modeBox.append(new Option(m.name,m.id));modeBox.append(new Option('DRM / EasyPal digital SSTV','DRM'));
   const key=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -95,6 +95,37 @@ async function refresh(){
  box.append(action('Approve this date block',()=>post('/api/review',{id:e.id,action:'approve',...Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))})),action('Dismiss',()=>post('/api/review',{id:e.id,action:'dismiss'})));q('pending-events').append(box);
  }
 }
+const record=q('ham-record');
+let hamSession='',recording=false;
+window.updateHamRecord=s=>{
+ hamSession=s.terrestrial&&['monitoring','recording'].includes(s.state)?s.ham_session:'';
+ record.hidden=!hamSession;
+ recording=s.state==='recording';
+ record.textContent=recording?'Stop recording':'Start recording';
+ record.setAttribute('aria-pressed',String(recording));
+ if(s.record_error)q('control-message').textContent=s.record_error;
+};
+record.onclick=async()=>{
+ if(!hamSession||record.disabled)return;
+ record.disabled=true;
+ try{
+  const session=hamSession,enabled=!recording;
+  await post('/api/ham-record',{session,enabled});
+  for(let i=0;i<12;i++){
+   await new Promise(resolve=>setTimeout(resolve,250));
+   const live=await (await fetch('/api/status',{cache:'no-store'})).json();
+   if(live.ham_session!==session)throw Error('Ham reception ended');
+   if(live.record_error)throw Error(live.record_error);
+   if((live.state==='recording')===enabled){
+    window.updateHamRecord(live);
+    q('control-message').textContent=enabled?'Recording and decoding ham audio':'Recording saved · listening continues';
+    return;
+   }
+  }
+  throw Error('Recording change unconfirmed. Check receiver status.');
+ }catch(e){q('control-message').textContent=e.message;}
+ finally{record.disabled=false;}
+};
 q('listen-ham').onclick=async()=>{try{await tuneHam(window.stationPresetSelection,q('decoder-mode').value)}catch(e){q('control-message').textContent=e.message}};
 q('stop-listen').onclick=()=>post('/api/stop-listen',{}).catch(e=>q('control-message').textContent=e.message);
 q('refresh-orbits').onclick=()=>post('/api/refresh-orbits',{}).catch(e=>q('control-message').textContent=e.message);
