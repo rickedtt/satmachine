@@ -4,5 +4,7 @@ Description=Satellite SSTV live speaker monitor
 Type=simple
 WorkingDirectory=%h/Satellite-SSTV
 ExecStart=%h/Satellite-SSTV/.venv/bin/python -B %h/Satellite-SSTV/src/station_speaker.py
+Restart=on-failure
+RestartSec=2
 TimeoutStopSec=4
 KillMode=control-group
