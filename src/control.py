@@ -231,7 +231,7 @@ def load_settings():
     with CONFIG_PATH.open("rb") as handle:return tomllib.load(handle)
 
 SETTINGS={"station":{"latitude":(float,-90,90),"longitude":(float,-180,180),"elevation_m":(float,-500,9000),
-    "location_configured":(bool,),"callsign":(str,),"place":(str,),"timezone":(str,),"radio_horizon_degrees":(float,-5,45)},
+    "location_configured":(bool,),"grid_square":(str,),"callsign":(str,),"place":(str,),"timezone":(str,),"radio_horizon_degrees":(float,-5,45)},
   "receiver":{"shared_stream":(bool,),"continuous_norad_id":(int,1,999999),"device_serial":(str,),"gain_mode":(str,),
     "gain_db":(float,0,60),"ppm":(int,-500,500),"iq_sample_rate":(int,225001,3200000),"audio_sample_rate":(int,8000,96000),"minimum_free_gib":(float,0,10000)},
   "archive":{"root":(str,),"latest":(str,)}}
@@ -261,6 +261,9 @@ def validate_settings(updates):
         from zoneinfo import ZoneInfo
         try:ZoneInfo(tz)
         except Exception:raise ValueError("Unknown time zone: "+tz) from None
+    grid=clean.get("station",{}).get("grid_square")
+    if grid:
+        import maidenhead;clean["station"]["grid_square"]=maidenhead.normalize(grid)
     for key in ("callsign","place"):
         if len(clean.get("station",{}).get(key,""))>80:raise ValueError(key+" is too long")
     return clean
@@ -271,6 +274,18 @@ def save_settings(updates):
         if key in clean.get("archive",{}):Path(clean["archive"][key]).expanduser().mkdir(parents=True,exist_ok=True)
     update_toml(CONFIG_PATH,clean)
     return {"message":"Settings saved (previous copy kept as station.toml.bak)"}
+
+def location():
+    """(configured, latitude, longitude, grid_square) from station.toml."""
+    st=load_settings().get("station",{})
+    return bool(st.get("location_configured")),st.get("latitude"),st.get("longitude"),st.get("grid_square","")
+
+def set_grid(grid):
+    """Set the station location from a Maidenhead locator (centre of the square)."""
+    import maidenhead
+    grid=maidenhead.normalize(grid);lat,lon=maidenhead.to_latlon(grid)
+    save_settings({"station":{"latitude":lat,"longitude":lon,"grid_square":grid,"location_configured":True}})
+    return {"message":f"Station location set to {grid} ({lat:.5f}, {lon:.5f})","grid_square":grid,"latitude":lat,"longitude":lon}
 
 def email_settings():
     try:data=tomllib.loads(MAIL_PATH.read_text())
