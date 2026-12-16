@@ -35,7 +35,7 @@ def child_env(**extra):
     return env
 
 def info(name):
-    try:return json.loads(pid_file(name).read_text())
+    try:return json.loads(pid_file(name).read_text(encoding="utf-8"))
     except (OSError,ValueError):return None
 
 def _matches(data):

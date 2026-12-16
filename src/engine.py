@@ -133,7 +133,7 @@ class Engine:
         for name in ["manual","speaker","tracker",*registry.names("pass-"),*[n for n in self.children if n not in ("manual","speaker","tracker")]]:
             if self.running(name):self.halt(name,20 if name.startswith("pass-") else 10)
         path=HOME/"data/engine-status.json"
-        try:data=json.loads(path.read_text());data.update(updated=0,stopped_utc=iso(utcnow()));path.write_text(json.dumps(data))
+        try:data=json.loads(path.read_text(encoding="utf-8"));data.update(updated=0,stopped_utc=iso(utcnow()));path.write_text(json.dumps(data))
         except (OSError,ValueError):pass
 
     def run(self,interval=.5):

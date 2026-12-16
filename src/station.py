@@ -91,7 +91,7 @@ def config() -> dict:
         cfg=tomllib.load(handle)
     catalog=ROOT/"config/presets.json"
     if catalog.exists():
-        entries=json.loads(catalog.read_text())["satellites"];known={s["norad_id"] for s in cfg["satellites"]}
+        entries=json.loads(catalog.read_text(encoding="utf-8"))["satellites"];known={s["norad_id"] for s in cfg["satellites"]}
         cfg["satellites"].extend(s for s in entries if s.get("norad_id") and s["norad_id"] not in known and s.get("tracking_allowed"))
     return cfg
 

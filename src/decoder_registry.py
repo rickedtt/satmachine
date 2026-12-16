@@ -2,7 +2,7 @@
 import json,re
 from station import ROOT
 def modes():
- return json.loads((ROOT/"config/decoder-modes.json").read_text())
+ return json.loads((ROOT/"config/decoder-modes.json").read_text(encoding="utf-8"))
 def key(value):return re.sub(r"[^a-z0-9]","",str(value).lower())
 def resolve(value):
  k=key(value)

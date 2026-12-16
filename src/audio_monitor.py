@@ -11,7 +11,7 @@ def chunk(live_file, archive_root, cursor=0, session="", now=None):
     if cursor<0 or cursor>2**53:raise ValueError("Invalid audio cursor")
     now=now or dt.datetime.now(dt.timezone.utc)
     try:
-        live=json.loads(Path(live_file).read_text())
+        live=json.loads(Path(live_file).read_text(encoding="utf-8"))
         age=(now-dt.datetime.fromisoformat(live["updated_utc"].replace("Z","+00:00"))).total_seconds()
         if live.get("state") not in ("recording","monitoring") or not -2<=age<=10:
             return {"state":"waiting","session":"","cursor":0}

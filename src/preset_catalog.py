@@ -2,7 +2,7 @@
 import json
 from station import ROOT,config
 def catalog():
- return json.loads((ROOT/"config/presets.json").read_text())
+ return json.loads((ROOT/"config/presets.json").read_text(encoding="utf-8"))
 def all_presets():
  data=catalog();result=list(data["terrestrial"])
  for sat in data["satellites"]:

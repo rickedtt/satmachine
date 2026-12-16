@@ -38,11 +38,11 @@ def usb_devices(root=Path("/sys/bus/usb/devices")):
     if not root.is_dir():return out
     for p in sorted(root.glob("*")):
         try:
-            key=((p/"idVendor").read_text().strip().lower(),(p/"idProduct").read_text().strip().lower())
+            key=((p/"idVendor").read_text(encoding="utf-8").strip().lower(),(p/"idProduct").read_text(encoding="utf-8").strip().lower())
         except OSError:continue
         if key not in USB_IDS:continue
         driver,label=USB_IDS[key];serial=""
-        try:serial=(p/"serial").read_text().strip()
+        try:serial=(p/"serial").read_text(encoding="utf-8").strip()
         except OSError:pass
         out.append(dict(driver=driver,label=label,serial=serial,source="usb"))
     return out

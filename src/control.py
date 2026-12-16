@@ -22,14 +22,14 @@ def engine_db():
 
 def engine_status():
     try:
-        data=json.loads(ENGINE_STATUS.read_text())
+        data=json.loads(ENGINE_STATUS.read_text(encoding="utf-8"))
         data["fresh"]=time.time()-data.get("updated",0)<5
         return data
     except (OSError,ValueError):return {"fresh":False,"children":{}}
 
 def engine_running():
     from platform_support import pid_alive
-    try:pid=json.loads(ENGINE_STATUS.read_text()).get("pid")
+    try:pid=json.loads(ENGINE_STATUS.read_text(encoding="utf-8")).get("pid")
     except (OSError,ValueError):pid=None
     return bool(pid and pid_alive(pid) and engine_status()["fresh"])
 
@@ -73,7 +73,7 @@ def send(name,wait=10.,**args):
 
 # ---- status -----------------------------------------------------------------
 def live():
-    try:return json.loads(LIVE.read_text())
+    try:return json.loads(LIVE.read_text(encoding="utf-8"))
     except (OSError,ValueError):return {"state":"idle"}
 
 def status():
@@ -94,7 +94,7 @@ def status():
             if data["state"]=="idle":data["state"]="armed";data["satellite"]=r[0];data["planned_frequency_hz"]=r[2]
     except (sqlite3.Error,OSError,ValueError):pass
     try:
-        mail=tomllib.loads(MAIL_PATH.read_text())
+        mail=tomllib.loads(MAIL_PATH.read_text(encoding="utf-8"))
         data["email_status"]="enabled" if mail.get("enabled") and Path(mail["password_file"]).expanduser().exists() else "not set up"
     except (OSError,ValueError,KeyError):data["email_status"]="not set up"
     from station_speaker import level
@@ -291,7 +291,7 @@ def set_grid(grid):
     return {"message":f"Station location set to {grid} ({lat:.5f}, {lon:.5f})","grid_square":grid,"latitude":lat,"longitude":lon}
 
 def email_settings():
-    try:data=tomllib.loads(MAIL_PATH.read_text())
+    try:data=tomllib.loads(MAIL_PATH.read_text(encoding="utf-8"))
     except (OSError,ValueError):data={}
     data["password_saved"]=Path(str(data.get("password_file","~/nonexistent"))).expanduser().exists()
     return data

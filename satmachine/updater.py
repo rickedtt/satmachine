@@ -166,7 +166,7 @@ def _settings_path():
 
 def settings():
     data={"auto_check":True,"last_check":0,"skip":""}
-    try:data.update(json.loads(_settings_path().read_text()))
+    try:data.update(json.loads(_settings_path().read_text(encoding="utf-8")))
     except (OSError,ValueError):pass
     return data
 

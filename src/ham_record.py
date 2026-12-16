@@ -22,7 +22,7 @@ def request(live, session, enabled, now, path=None):
 
 def wanted(session,path=None):
     try:
-        cmd=json.loads((path or control_path()).read_text())
+        cmd=json.loads((path or control_path()).read_text(encoding="utf-8"))
         return cmd['session']==session and cmd['enabled'] is True
     except (OSError,ValueError,KeyError,TypeError):
         return False

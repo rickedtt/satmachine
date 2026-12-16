@@ -18,7 +18,7 @@ def position_payload():
         if _cache["payload"] is not None and mono<_cache["until"]:return _cache["payload"]
         cfg=config();norad=int(cfg["receiver"].get("continuous_norad_id",57172))
         try:
-            current=json.loads((HOME/"data/tracking-status.json").read_text())
+            current=json.loads((HOME/"data/tracking-status.json").read_text(encoding="utf-8"))
             norad=int(current.get("norad_id",norad))
         except (OSError,ValueError,TypeError):pass
         c=sqlite3.connect("file:"+str(DB_PATH)+"?mode=ro",uri=True,timeout=3);c.row_factory=sqlite3.Row
