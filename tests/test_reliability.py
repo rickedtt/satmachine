@@ -67,7 +67,10 @@ class Checks(unittest.TestCase):
     def test_dead_running_pass_retried_without_touching_real_services(self):
         c=sqlite3.connect(":memory:",factory=TestConnection);c.row_factory=sqlite3.Row
         s=sqlite3.connect("file:"+str(station.DB_PATH)+"?mode=ro",uri=True);s.backup(c);s.close()
+        # Seed passes in the isolated in-memory fixture, never from live history.
+        with patch.object(reliability,"db",return_value=c):reliability.rebuild_passes(None)
         row=c.execute("SELECT * FROM passes WHERE status='scheduled' ORDER BY aos_utc DESC LIMIT 1").fetchone()
+        self.assertIsNotNone(row,"offline fixture must contain a scheduled pass")
         c.execute("UPDATE passes SET status='running' WHERE id=?",(row["id"],));c.commit()
         now=station.parse_time(row["record_start_utc"])+dt.timedelta(seconds=5)
         ok=subprocess.CompletedProcess([],0,"","")
