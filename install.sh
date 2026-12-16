@@ -36,10 +36,18 @@ if [ "$SYSTEM" = 1 ]; then
         $SUDO apt-get install -y python3.11 python3.11-venv || { echo "Python 3.11 or newer is required (Ubuntu 22.04: enable the jammy-updates/universe repositories)." >&2; exit 1; }
       fi;;
     *" fedora "*|*" rhel "*)
-      $SUDO dnf install -y python3 pipx rtl-sdr portaudio libsndfile bubblewrap xcb-util-cursor alsa-utils;;
+      $SUDO dnf install -y --refresh python3 pipx rtl-sdr portaudio libsndfile bubblewrap xcb-util-cursor alsa-utils;;
     *" arch "*)
-      $SUDO pacman -S --needed --noconfirm python python-pipx rtl-sdr portaudio libsndfile bubblewrap xcb-util-cursor alsa-utils;;
+      # Arch does not support partial upgrades: sync and upgrade together (-Syu), or a stale package
+      # database makes pacman fetch versions the mirrors have already dropped (404). On a terminal,
+      # pacman shows the upgrade and asks before going ahead.
+      PACMAN_YES=""; [ -t 0 ] || PACMAN_YES=--noconfirm
+      $SUDO pacman -Syu --needed $PACMAN_YES python python-pipx rtl-sdr portaudio libsndfile bubblewrap xcb-util-cursor alsa-utils || {
+        echo "pacman could not update the system and install the packages. Run 'sudo pacman -Syu' on its own," >&2
+        echo "fix anything it reports (for example a file conflict after an earlier partial upgrade), then rerun ./install.sh." >&2
+        exit 1; };;
     *" suse "*|*" opensuse "*)
+      $SUDO zypper --non-interactive refresh
       $SUDO zypper --non-interactive install python3 python3-pipx rtl-sdr portaudio libsndfile1 bubblewrap libxcb-cursor0 alsa-utils;;
     *) echo "Unknown distribution '$ID': install Python 3.11+, pipx, rtl-sdr, PortAudio, libsndfile, bubblewrap and xcb-util-cursor yourself, then rerun with --no-system." >&2; exit 1;;
   esac
