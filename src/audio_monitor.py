@@ -15,6 +15,11 @@ def chunk(live_file, archive_root, cursor=0, session="", now=None):
         age=(now-dt.datetime.fromisoformat(live["updated_utc"].replace("Z","+00:00"))).total_seconds()
         if live.get("state") not in ("recording","monitoring") or not -2<=age<=10:
             return {"state":"waiting","session":"","cursor":0}
+        if live.get("ham_session") and live.get("terrestrial"):
+            from ham_monitor import read_ring,ring_path
+            result=read_ring(ring_path(),live["ham_session"],session,cursor,live.get("satellite","Ham"))
+            result["monitor_only"]=live["state"]=="monitoring"
+            return result
         root=Path(archive_root).resolve()
         archive=Path(live["archive"]).resolve()
         if root not in archive.parents:raise ValueError("Archive outside recording root")

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
 const preset=JSON.parse(fs.readFileSync('config/presets.json')).terrestrial.find(p=>p.frequency_hz===14230000);
 assert.equal(preset.modulation,'USB');
-const nodes={},create=()=>({children:[],append(...a){this.children.push(...a)},prepend(){},before(){},replaceChildren(){},dataset:{}});
+const nodes={},create=()=>({children:[],setAttribute(){},append(...a){this.children.push(...a)},prepend(){},before(){},replaceChildren(){},dataset:{}});
 const get=id=>nodes[id]??=create();
 let sound=0;let status={state:'tracking'},selected={},requests=[],confirm=true;
 async function fetch(url,options={}){
@@ -12,17 +12,23 @@ async function fetch(url,options={}){
  else{
   requests.push(url);
   if(url==='/api/preset'){assert.equal(req.preset_id,preset.id);selected=preset;data=preset;}
-  else if(url==='/api/listen'){if(confirm)status={state:'recording',terrestrial:true,tuned_frequency_hz:14230000};data={message:'queued'};}
-  else throw Error(url);
+  else if(url==='/api/listen'){if(confirm)status={state:'monitoring',ham_session:'test',terrestrial:true,tuned_frequency_hz:14230000};data={message:'queued'};}
+  else if(url==='/api/ham-record'){assert.equal(req.session,'test');status.state=req.enabled?'recording':'monitoring';data={message:'ok'};}else throw Error(url);
  }
  return {ok:true,json:async()=>data};
 }
 (async()=>{
  const document={getElementById:get,createElement:()=>{const el=create();Object.defineProperty(el,'id',{set(id){nodes[id]=el}});return el},querySelector:()=>null};
- vm.runInNewContext(fs.readFileSync('static/controls.js','utf8'),{document,fetch,window:{enableHamSound(){sound++}},setInterval(){},setTimeout:fn=>fn(),Option:function(){}});
+ const windowMock={enableHamSound(){sound++}};
+ vm.runInNewContext(fs.readFileSync('static/controls.js','utf8'),{document,fetch,window:windowMock,setInterval(){},setTimeout:fn=>fn(),Option:function(){}});
  await new Promise(r=>setImmediate(r));
  const click=get('frequency-presets').children[0].onclick;
- const started=click();assert.equal(sound,1);await started;assert.deepEqual(requests,['/api/preset','/api/listen']);assert.match(get('control-message').textContent,/Recording 14.230 MHz USB/);
+ const started=click();assert.equal(sound,1);await started;assert.deepEqual(requests,['/api/preset','/api/listen']);assert.match(get('control-message').textContent,/Listening on 14.230 MHz USB/);
+ assert.equal(status.state,'monitoring');
+ await get('ham-record').onclick();assert.equal(status.state,'monitoring');
+ windowMock.updateHamRecord(status);
+ await get('ham-record').onclick();assert.equal(status.state,'recording');
+ await get('ham-record').onclick();assert.equal(status.state,'monitoring');
  requests=[];status={state:'recording'};await click();assert.deepEqual(requests,[]);
  status={state:'tracking'};confirm=false;await click();assert.match(get('control-message').textContent,/Could not confirm/);
  requests=[];get('ham-setup-only').checked=true;await click();assert.deepEqual(requests,['/api/preset']);
