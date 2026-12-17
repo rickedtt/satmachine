@@ -83,7 +83,7 @@ class Checks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             c=sqlite3.connect(":memory:",factory=TestConnection);c.row_factory=sqlite3.Row
             c.execute("CREATE TABLE messages(key TEXT PRIMARY KEY,kind TEXT,payload TEXT,attachment TEXT,state TEXT DEFAULT 'pending',attempts INTEGER DEFAULT 0,next_utc TEXT,last_error TEXT,sent_utc TEXT)")
-            p=Path(tmp)/"credential";p.write_text("fake-test-only")
+            p=Path(tmp)/"credential";p.write_text("fake-test-only",encoding="utf-8")
             cfg={"enabled":True,"password_file":str(p)}
             workers.enqueue(c,"one","test",{});workers.enqueue(c,"one","test",{})
             self.assertEqual(c.execute("SELECT count(*) FROM messages").fetchone()[0],1)

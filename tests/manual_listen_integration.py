@@ -29,7 +29,7 @@ for _ in range(100):
  time.sleep(.5)
 else:
  post("/api/stop-listen",{});raise AssertionError("Automatic return did not occur")
-m=json.loads((archive/"manifest.json").read_text());assert m["test"] and m["state"]=="recorded" and not m["errors"],m
+m=json.loads((archive/"manifest.json").read_text(encoding="utf-8"));assert m["test"] and m["state"]=="recorded" and not m["errors"],m
 with wave.open(str(archive/"original.wav")) as w:
  seconds=w.getnframes()/w.getframerate();assert seconds>=10,seconds
 post("/api/preset",{"preset_id":"sat-57172"})

@@ -15,7 +15,7 @@ class AudioMonitor(unittest.TestCase):
   self.status={"state":"recording","archive":str(self.archive),"updated_utc":self.now.isoformat(),"satellite":"SYNTHETIC"}
   self.write()
  def tearDown(self):self.tmp.cleanup()
- def write(self):self.live.write_text(json.dumps(self.status))
+ def write(self):self.live.write_text(json.dumps(self.status),encoding="utf-8")
  def read(self,**kw):return chunk(self.live,self.root/"archive",now=self.now,**kw)
  def test_ham_monitor_rollover(self):
   import ham_monitor as hm
@@ -51,8 +51,8 @@ class AudioMonitor(unittest.TestCase):
    pa.release(self.archive,self.status);self.assertTrue(temp.exists())
    self.status.update(state='recorded')
    state=self.archive/'decode-state.json'
-   state.write_text('{}');pa.release(self.archive,self.status);self.assertTrue(temp.exists())
-   state.write_text('{"finished_duration_seconds":2}');pa.release(self.archive,self.status)
+   state.write_text('{}',encoding="utf-8");pa.release(self.archive,self.status);self.assertTrue(temp.exists())
+   state.write_text('{"finished_duration_seconds":2}',encoding="utf-8");pa.release(self.archive,self.status)
    self.assertFalse(temp.exists());self.assertEqual(original,self.wav.read_bytes())
   pa.set_saving(self.root,True);self.assertTrue(pa.saving(self.root))
   self.assertEqual(pa.source(self.archive,{}),self.wav)
@@ -89,7 +89,7 @@ class AudioMonitor(unittest.TestCase):
   from types import SimpleNamespace
   path=self.root/'request';folder=self.root/'manual';folder.mkdir()
   live=dict(self.status,terrestrial=True,ham_session='a',state='monitoring')
-  recorder=hr.Recorder(folder,'HAM',{},24000,lambda p,v:p.write_text(json.dumps(v)))
+  recorder=hr.Recorder(folder,'HAM',{},24000,lambda p,v:p.write_text(json.dumps(v),encoding="utf-8"))
   recorder.switch(hr.wanted('a',path),self.now);recorder.write(self.pcm)
   self.assertEqual(list(folder.iterdir()),[])
   with self.assertRaises(ValueError):hr.request(dict(live,terrestrial=False),'a',True,self.now,path)
@@ -102,7 +102,7 @@ class AudioMonitor(unittest.TestCase):
   files=list(folder.rglob('original.wav'));self.assertEqual(len(files),2)
   for f in files:
    with wave.open(str(f)) as w:self.assertEqual(w.readframes(999999),self.pcm)
-   self.assertEqual(json.loads((f.parent/'manifest.json').read_text())['state'],'recorded')
+   self.assertEqual(json.loads((f.parent/'manifest.json').read_text(encoding="utf-8"))['state'],'recorded')
   hr.request(live,'a',False,self.now,path);self.assertFalse(hr.wanted('a',path))
   with patch.object(hr.shutil,'disk_usage',return_value=SimpleNamespace(free=123)):
    recorder.switch(True,self.now);self.assertFalse(recorder.wav);self.assertTrue(recorder.error)

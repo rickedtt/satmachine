@@ -20,7 +20,7 @@ def write_wav(path,audio,rate):
 
 def make_archive(root,name,mode):
     a=root/"archive"/name;(a/"images").mkdir(parents=True)
-    (a/"manifest.json").write_text(json.dumps({"state":"recorded","actual_start_utc":"2026-12-16T00:00:00Z","sstv_mode":mode,"satellite":"WINDOW-EDGE","norad_id":57172,"nominal_frequency_hz":437625000,"station":{"latitude":0.0,"longitude":0.0,"elevation_m":0.0},"test":True}))
+    (a/"manifest.json").write_text(json.dumps({"state":"recorded","actual_start_utc":"2026-12-16T00:00:00Z","sstv_mode":mode,"satellite":"WINDOW-EDGE","norad_id":57172,"nominal_frequency_hz":437625000,"station":{"latitude":0.0,"longitude":0.0,"elevation_m":0.0},"test":True}),encoding="utf-8")
     return a
 
 def marker_audio(lead,length,tail,rate):
@@ -98,7 +98,7 @@ class ColaclanthWindowEdge(Base):
             if lead==285:
                 import pass_audio
                 mf=a/"manifest.json"
-                meta=json.loads(mf.read_text());meta["save_pass_audio"]=False;mf.write_text(json.dumps(meta))
+                meta=json.loads(mf.read_text(encoding="utf-8"));meta["save_pass_audio"]=False;mf.write_text(json.dumps(meta),encoding="utf-8")
                 with patch.object(pass_audio,"runtime",return_value=self.root):
                     tmp=pass_audio.source(a,meta)
                     (a/"original.wav").rename(tmp)
@@ -129,7 +129,7 @@ class SmtpClassification(unittest.TestCase):
         c=sqlite3.connect(":memory:",factory=self.Conn);c.row_factory=sqlite3.Row
         c.execute("CREATE TABLE messages(key TEXT PRIMARY KEY,kind TEXT,payload TEXT,attachment TEXT,state TEXT DEFAULT 'pending',attempts INTEGER DEFAULT 0,next_utc TEXT,last_error TEXT,sent_utc TEXT)")
         with tempfile.TemporaryDirectory() as tmp:
-            pw=Path(tmp)/"credential";pw.write_text("fake-test-only");pw.chmod(0o600)
+            pw=Path(tmp)/"credential";pw.write_text("fake-test-only",encoding="utf-8");pw.chmod(0o600)
             cfg={"enabled":True,"password_file":str(pw),"sender":"a@example.invalid","recipient":"b@example.invalid","host":"smtp.example.invalid"}
             class FakeSMTP:
                 def __init__(self,*a,**k):pass

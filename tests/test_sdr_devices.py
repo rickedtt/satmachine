@@ -15,8 +15,8 @@ import sdr_devices as sdr,soapy_bridge as bridge
 def fake_usb(root,devices):
     for i,(vid,pid,serial) in enumerate(devices):
         d=root/f"1-{i}";d.mkdir(parents=True)
-        (d/"idVendor").write_text(vid+"\n");(d/"idProduct").write_text(pid+"\n")
-        if serial:(d/"serial").write_text(serial+"\n")
+        (d/"idVendor").write_text(vid+"\n",encoding="utf-8");(d/"idProduct").write_text(pid+"\n",encoding="utf-8")
+        if serial:(d/"serial").write_text(serial+"\n",encoding="utf-8")
     return root
 
 class FakeSoapy(types.SimpleNamespace):

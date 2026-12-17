@@ -26,7 +26,7 @@ audio[start:start+bit]=0.7*np.sin(2*np.pi*1300*np.arange(bit)/sr)
 sf.write(str(p/"original.wav"),np.concatenate([np.zeros(sr),audio,np.zeros(sr)]),sr,subtype="PCM_16")
 atomic_json(p/"manifest.json",{"state":"recorded","test":True,"satellite":"FORCED-PARTIAL-TEST","norad_id":57172,"actual_start_utc":iso(utcnow()),"nominal_frequency_hz":437625000,"sstv_mode":"Robot 36"})
 scan_archive(p,final=True)
-state=json.loads((p/"decode-state.json").read_text())
+state=json.loads((p/"decode-state.json").read_text(encoding="utf-8"))
 assert len(state["images"])==1,state
 result=state["images"][0]
 assert result["mode"]=="Robot 36" and not result["complete"] and result["best_effort"],result

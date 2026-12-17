@@ -12,7 +12,7 @@ r=c.execute("SELECT min(p.record_start_utc) FROM passes p JOIN events e ON e.id=
 if r and r[0]:
  due=dt.datetime.fromisoformat(r[0].replace("Z","+00:00"));duration=min(duration,int((due-utcnow()).total_seconds())-15)
 if duration<30:raise RuntimeError("Upcoming satellite recording takes priority; test not started")
-lock=LOCK.open("a");fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+lock=LOCK.open("a",encoding="utf-8");fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
 now=utcnow();p=Path(cfg["archive"]["root"])/now.strftime("%Y-%m-%d")/("HT-449500-TEST_"+now.strftime("%Y%m%dT%H%M%SZ"));p.mkdir(parents=True);(p/"images").mkdir()
 m={"state":"starting","test":True,"display_test_images":True,"receive_only":True,"satellite":"HT TEST 449.500 MHz FM","norad_id":None,"nominal_frequency_hz":frequency,"sstv_mode":"Voice test","modulation":"NFM","receiver":cfg["receiver"],"station":cfg["station"],"archive":str(p),"recording_requested_end_utc":iso(now+dt.timedelta(seconds=duration)),"errors":[]}
 atomic_json(p/"manifest.json",m);rtl=sock=log=metrics=None;stopped=False;frames=0
@@ -24,7 +24,7 @@ try:
  probe=socket.socket()
  try:probe.bind(("127.0.0.1",12345))
  finally:probe.close()
- log=(p/"reception.log").open("w")
+ log=(p/"reception.log").open("w",encoding="utf-8")
  rtl=subprocess.Popen(["rtl_tcp","-a","127.0.0.1","-p","12345","-d",cfg["receiver"]["device_serial"],"-f",str(frequency),"-s","240000","-g","0","-P",str(cfg["receiver"]["ppm"])],stdout=log,stderr=subprocess.STDOUT)
  deadline=time.monotonic()+8
  while True:
@@ -36,7 +36,7 @@ try:
  if not recv_exact(sock,12).startswith(b"RTL0"):raise RuntimeError("invalid RTL header")
  command(sock,1,frequency);command(sock,2,240000);configure_gain(sock,cfg["receiver"]);command(sock,5,cfg["receiver"]["ppm"])
  sock.settimeout(2);pairs=IQPairs();demod=FMDemodulator(240000,48000,20000);last=0;deadline=time.monotonic()+duration
- metrics=(p/"signal.csv").open("w",newline="");writer=csv.writer(metrics);writer.writerow(["utc","iq_rms_dbfs","peak_offset_hz","peak_dbfs","audio_rms_dbfs","iq_clip_fraction","audio_clip_fraction"])
+ metrics=(p/"signal.csv").open("w",newline="",encoding="utf-8");writer=csv.writer(metrics);writer.writerow(["utc","iq_rms_dbfs","peak_offset_hz","peak_dbfs","audio_rms_dbfs","iq_clip_fraction","audio_clip_fraction"])
  m.update(state="recording",actual_start_utc=iso(utcnow()),gain_control_mode="manual 0 dB (local HT test only)");atomic_json(p/"manifest.json",m)
  with wave.open(str(p/"original.wav"),"wb") as w:
   w.setnchannels(1);w.setsampwidth(2);w.setframerate(48000)

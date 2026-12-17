@@ -16,12 +16,12 @@ sf.write(str(p/"original.wav"),combined,sr,subtype="PCM_16")
 m={"state":"recorded","test":True,"satellite":"ROBOT36-TEST","norad_id":57172,"actual_start_utc":iso(utcnow()),"nominal_frequency_hz":437625000,"sstv_mode":"Robot 36"}
 atomic_json(p/"manifest.json",m)
 scan_archive(p,final=True)
-state=json.loads((p/"decode-state.json").read_text())
+state=json.loads((p/"decode-state.json").read_text(encoding="utf-8"))
 assert len(state["images"])==2,state
 assert all(i["mode"]=="Robot 36" and i["complete"] for i in state["images"]),state
 for i in state["images"]:
  with Image.open(i["path"]) as output:
   assert output.size==(320,240)
   assert output.getpixel((40,40))[0]>150
-before=[i["path"] for i in state["images"]];scan_archive(p,final=True);assert [i["path"] for i in json.loads((p/"decode-state.json").read_text())["images"]]==before
+before=[i["path"] for i in state["images"]];scan_archive(p,final=True);assert [i["path"] for i in json.loads((p/"decode-state.json").read_text(encoding="utf-8"))["images"]]==before
 print("PASS: two complete Robot36 images decoded, correct dimensions/colors, repeat decode creates no duplicates",flush=True);print(p,flush=True)
