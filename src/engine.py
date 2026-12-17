@@ -13,7 +13,7 @@ import platform_support as ps
 CHILDREN={"decoder":("workers","decode"),"notify":("workers","mail"),"tracker":("continuous",),
           "manual":("manual_receive",),"speaker":("station_speaker",),"refresh":("refresh",),"discovery":("discovery",)}
 ALWAYS=("decoder","notify")
-REFRESH_EVERY=6*3600;DISCOVERY_EVERY=3600;FIRST_JOBS=180
+REFRESH_EVERY=24*3600;DISCOVERY_EVERY=3600;FIRST_JOBS=180
 
 def have_orbits():
     """False on a fresh install (no Keps yet): then the first refresh runs at once, not after FIRST_JOBS."""
@@ -94,7 +94,7 @@ class Engine:
         if name in ("refresh","discover"):
             job="refresh" if name=="refresh" else "discovery"
             if not self.running(job):self.launch(job)
-            return {"message":"Keps refresh started for every catalog satellite and approved event; valid cache is retained on failures" if job=="refresh" else "Discovery started; results appear as pending review"}
+            return {"message":"Keps refresh started. Each satellite is downloaded at most once a day; valid cache is retained on failures" if job=="refresh" else "Discovery started; results appear as pending review"}
         if name=="ensure_tracker":
             if self.tracker_wanted() and not self.listening:self.state["tracker"].next_try=0
             return {"message":"Tracking"}

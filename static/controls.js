@@ -76,7 +76,7 @@ async function refresh(){
  if(selected.mode)q('decoder-mode').value=mode?.id||selected.mode;
  q('listen-ham').disabled=selected.kind!=='terrestrial'||selected.mode==='KG-STV';
  const freshCount=d.satellites.filter(s=>s.orbit_fresh).length;
- q('orbit-summary').textContent='Automatic Keps / TLE · '+freshCount+'/'+d.satellites.length+' fresh · boot + every 6 hours';
+ q('orbit-summary').textContent='Automatic Keps / TLE · '+freshCount+'/'+d.satellites.length+' fresh · once a day';
  q('orbit-status').replaceChildren();
  for(const sat of d.satellites){
   const row=text('p',sat.name+' · '+(sat.orbit_fresh?'FRESH':'UNAVAILABLE / STALE')+' · epoch '+(sat.orbit_epoch_utc?new Date(sat.orbit_epoch_utc).toLocaleString('en-US',{timeZone:'America/Chicago',timeZoneName:'short'}):'unknown')+' · downloaded '+(sat.orbit_download_utc?new Date(sat.orbit_download_utc).toLocaleString('en-US',{timeZone:'America/Chicago',timeZoneName:'short'}):'never')+' · last check '+(sat.orbit_check.outcome||'not yet run'));

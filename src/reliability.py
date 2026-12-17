@@ -169,6 +169,17 @@ def redecode(args):
     (out/"manifest.json").write_text(json.dumps(m,indent=2),encoding="utf-8")
     scan_archive(out,final=True);print(out)
 
+CHECK_EVERY=23*3600;RETRY_MISSING=2*3600
+def recently_checked(c,norad,now=None):
+    """Once a day per satellite, whoever asks (timer, restart, button, CLI): CelesTrak blocks
+    addresses that download too often. A satellite with no usable orbit is retried after 2 h."""
+    now=now or utcnow();row=c.execute("SELECT checked_utc FROM orbital_checks WHERE norad_id=?",(norad,)).fetchone()
+    if not row or not row[0]:return ""
+    age=(now-parse_time(row[0])).total_seconds()
+    usable=fresh(c.execute("SELECT * FROM tle WHERE norad_id=?",(norad,)).fetchone(),now)
+    limit=CHECK_EVERY if usable else RETRY_MISSING
+    return f"checked {age/3600:.1f} h ago; next check in {(limit-age)/3600:.1f} h" if 0<=age<limit else ""
+
 def refresh_tle(args):
     from station import fetch_tle
     cfg=config();c=db();failed=[]
@@ -178,6 +189,11 @@ def refresh_tle(args):
         requested=sorted(set(requested)|{r["norad_id"] for r in c.execute("SELECT DISTINCT norad_id FROM events WHERE status='active' AND end_utc>?",(iso(utcnow()),))})
     ts=load.timescale(builtin=True)
     for norad in requested:
+        wait=recently_checked(c,norad)
+        if wait:
+            print("orbital data",norad,wait,flush=True)
+            if not fresh(c.execute("SELECT * FROM tle WHERE norad_id=?",(norad,)).fetchone()):failed.append(norad)
+            continue
         try:
             name,l1,l2,url=fetch_tle(norad)
             if int(l1[2:7])!=norad or int(l2[2:7])!=norad:raise ValueError("wrong NORAD identity in orbit response")
