@@ -6,7 +6,7 @@ decoders on sys.path for a source checkout, a pip/pipx install and the frozen Wi
 import os,sys
 from pathlib import Path
 
-__version__="0.4.0"
+__version__="0.4.1"
 
 def _root():
     here=Path(__file__).resolve().parent

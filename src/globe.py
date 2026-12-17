@@ -24,7 +24,7 @@ def position_payload():
         c=sqlite3.connect("file:"+str(DB_PATH)+"?mode=ro",uri=True,timeout=3);c.row_factory=sqlite3.Row
         try:tle=c.execute("SELECT * FROM tle WHERE norad_id=?",(norad,)).fetchone()
         finally:c.close()
-        if not tle:raise RuntimeError("No orbital elements available for the selected satellite")
+        if not tle:raise RuntimeError("No orbital elements yet: they download when the engine starts (Keps tab shows progress)")
         identity=(norad,tle["line1"],tle["line2"])
         if identity!=_cache["identity"]:
             _cache["satellite"]=EarthSatellite(tle["line1"],tle["line2"],tle["name"],_ts);_cache["identity"]=identity
