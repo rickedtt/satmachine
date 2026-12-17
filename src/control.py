@@ -103,7 +103,41 @@ def status():
     data.update(engine_running=engine["fresh"],engine=engine,station_speaker=bool(children.get("speaker",{}).get("running")),
                 listening=bool(children.get("manual",{}).get("running")),station_volume=level(),next_pass_save_audio=saving(HOME),
                 free_gib=shutil.disk_usage(HOME).free/1024**3,timezone=str(local_zone()))
+    which="manual" if engine.get("listening") else "tracker"
+    child=children.get(which,{})
+    err=(child.get("last_error") or {}).get("message","")
+    if engine["fresh"] and err and not child.get("running") and data.get("state") in ("idle","armed",None):
+        data["receiver_error"]=err
+        data["state"]="no receiver" if err.startswith("No receiver connected") else which+" error"
+        retry=child.get("retry_in");data["receiver_note"]=err+(f" · retry in {retry} s" if retry else "")
+    if data.get("state") not in ("recording","tracking","monitoring","armed"):
+        chosen=selection(listening=bool(engine.get("listening")))
+        if chosen:
+            # Show what the receiver will tune to, even before a receiver is connected.
+            data.update(satellite=chosen["name"],planned_frequency_hz=chosen["frequency_hz"],selected_mode=chosen.get("mode"))
     return data
+
+def selection(listening=False):
+    """The target chosen in the window (newest of: satellite tracked, preset loaded), or None."""
+    try:
+        c=sqlite3.connect("file:"+str(DB_PATH)+"?mode=ro",uri=True,timeout=3);c.row_factory=sqlite3.Row
+        try:
+            rows=[]
+            for table in ("receiver_control","receiver_setup"):
+                try:r=c.execute(f"SELECT satellite,frequency_hz,mode,updated_utc FROM {table} WHERE id=1").fetchone()
+                except sqlite3.OperationalError:r=None
+                if r and r["frequency_hz"]:rows.append(r)
+            if listening:
+                try:p=c.execute("SELECT payload FROM preset_selection WHERE id=1").fetchone()
+                except sqlite3.OperationalError:p=None
+                if p:
+                    p=json.loads(p[0])
+                    if p.get("kind")=="terrestrial":return {"name":p["name"],"frequency_hz":p["frequency_hz"],"mode":p.get("mode")}
+        finally:c.close()
+    except (sqlite3.Error,ValueError):return None
+    if not rows:return None
+    r=max(rows,key=lambda r:r["updated_utc"] or "")
+    return {"name":r["satellite"],"frequency_hz":r["frequency_hz"],"mode":r["mode"]}
 
 def controls():
     from features import payload
@@ -156,8 +190,11 @@ def listen():
 def tune_ham(preset_id,mode=None):
     """Choose a ham preset; while listening the receiver retunes in place, otherwise listening starts."""
     result=preset(preset_id=preset_id,mode=mode)
-    if engine_status().get("children",{}).get("manual",{}).get("running"):
+    engine=engine_status()
+    if engine.get("children",{}).get("manual",{}).get("running"):
         return dict(result,message="Retuning to "+result["name"])
+    if engine.get("listening"):   # listening was asked for but no receiver is connected yet
+        return dict(result,message=f"Tuned to {result['name']}; listening starts when a receiver is connected")
     return dict(result,message=listen()["message"])
 
 def stop_listen():

@@ -14,6 +14,24 @@ def run_dir():
 def log_path(name):
     path=HOME/"data/logs";path.mkdir(parents=True,exist_ok=True);return path/(name+".log")
 def pid_file(name):return run_dir()/(name+".json")
+def error_file(name):return run_dir()/(name+".error")
+
+def report_error(exc):
+    """Called in a child that is failing: keep its error for the engine status and the window."""
+    stop=os.environ.get("SATMACHINE_STOP")
+    if not stop:return
+    try:
+        path=Path(stop).with_suffix(".error")
+        path.write_text(json.dumps({"message":str(exc) or type(exc).__name__,"type":type(exc).__name__,"time":time.time()}),encoding="utf-8")
+    except OSError:pass
+
+def last_error(name):
+    try:return json.loads(error_file(name).read_text(encoding="utf-8"))
+    except (OSError,ValueError):return None
+
+def clear_error(name):
+    try:error_file(name).unlink()
+    except OSError:pass
 def stop_file(name):return run_dir()/(name+".stop")
 
 def command(module,*args):

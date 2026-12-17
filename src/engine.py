@@ -15,14 +15,24 @@ CHILDREN={"decoder":("workers","decode"),"notify":("workers","mail"),"tracker":(
 ALWAYS=("decoder","notify")
 REFRESH_EVERY=6*3600;DISCOVERY_EVERY=3600;FIRST_JOBS=180
 
+def have_orbits():
+    """False on a fresh install (no Keps yet): then the first refresh runs at once, not after FIRST_JOBS."""
+    import sqlite3
+    from station import DB_PATH
+    try:
+        c=sqlite3.connect("file:"+str(DB_PATH)+"?mode=ro",uri=True,timeout=3)
+        try:return c.execute("SELECT COUNT(*) FROM tle").fetchone()[0]>0
+        finally:c.close()
+    except sqlite3.Error:return False
+
 class Child:
-    def __init__(self):self.started=0.;self.failures=0;self.next_try=0.;self.last_exit=None;self.restarts=0
+    def __init__(self):self.started=0.;self.wall_started=0.;self.failures=0;self.next_try=0.;self.last_exit=None;self.restarts=0
 
 class Engine:
     def __init__(self,children=None,timers=True,tick=True,clock=time.monotonic):
         self.children=dict(children or CHILDREN);self.state={n:Child() for n in self.children}
         self.clock=clock;self.stop=threading.Event();self.listening=False;self.timers=timers;self.tick_passes=tick
-        now=clock();self.next_job={"refresh":now+FIRST_JOBS,"discovery":now+FIRST_JOBS};self.last_tick=0.
+        now=clock();self.next_job={"refresh":now+(0 if timers and not have_orbits() else FIRST_JOBS),"discovery":now+FIRST_JOBS};self.last_tick=0.
         self.adopted=[n for n in list(self.children)+registry.names("pass-") if registry.running(n)]
         for name in self.adopted:
             if name in self.state:self.state[name].started=now
@@ -33,13 +43,15 @@ class Engine:
 
     def launch(self,name):
         module,*args=self.children[name];state=self.state[name]
-        registry.start(name,module,*args);state.started=self.clock();state.restarts+=1
+        registry.start(name,module,*args);state.started=self.clock();state.wall_started=time.time();state.restarts+=1
         print("started",name,flush=True)
 
     def supervise(self,name):
         """Keep a child running; back off (5 s doubling to 5 min) after quick failures."""
         state=self.state[name]
-        if self.running(name):return
+        if self.running(name):
+            if state.started and self.clock()-state.started>60:registry.clear_error(name)
+            return
         if state.started:
             code=registry.exit_code(name);state.last_exit=code
             ran=self.clock()-state.started;state.started=0.
@@ -49,6 +61,11 @@ class Engine:
             return
         if self.clock()>=state.next_try:
             self.launch(name)
+
+    def waiting_for_receiver(self,name):
+        """The child's last run failed only because no receiver is plugged in (so retrying is right)."""
+        err=registry.last_error(name);state=self.state[name]
+        return bool(err and str(err.get("message","")).startswith("No receiver connected") and err.get("time",0)>=state.wall_started-1)
 
     def halt(self,name,timeout=10):
         state=self.state.get(name)
@@ -67,7 +84,7 @@ class Engine:
             if "speaker" in self.children and not self.running("speaker"):self.launch("speaker")
             return {"message":"Starting ham reception with station speakers"}
         if name=="stop_listen":
-            self.listening=False;self.halt("manual",20)
+            self.listening=False;self.halt("manual",20);registry.clear_error("manual")
             return {"message":"Ham listening stopped. Satellite tracking resuming"}
         if name=="speaker_on":
             if not self.running("speaker"):self.launch("speaker")
@@ -102,8 +119,10 @@ class Engine:
         for name in ALWAYS:
             if name in self.children:self.supervise(name)
         if "manual" in self.children and self.listening and not self.running("manual"):
-            self.listening=False;self.state["manual"].started=0.  # ended itself (pass due) or failed
-            print("ham listening ended; tracking resumes",flush=True)
+            if self.waiting_for_receiver("manual"):self.supervise("manual")   # keep listening; retry with back-off
+            else:
+                self.listening=False;self.state["manual"].started=0.  # ended itself (pass due) or failed
+                print("ham listening ended; tracking resumes",flush=True)
         if "tracker" in self.children:
             if self.tracker_wanted() and not self.listening:self.supervise("tracker")
             elif self.running("tracker") and not self.listening:self.halt("tracker")
@@ -122,7 +141,7 @@ class Engine:
     def write_status(self):
         now=self.clock();names=list(self.children)+[n for n in registry.names("pass-") if n not in self.children]
         children={n:{"running":self.running(n),"pid":registry.pid(n),"restarts":self.state[n].restarts if n in self.state else 0,
-                     "last_exit":self.state[n].last_exit if n in self.state else None,
+                     "last_exit":self.state[n].last_exit if n in self.state else None,"last_error":registry.last_error(n),
                      "retry_in":max(0,round(self.state[n].next_try-now)) if n in self.state and not self.running(n) else 0} for n in names}
         data={"pid":os.getpid(),"updated":time.time(),"updated_utc":iso(utcnow()),"home":str(HOME),"listening":self.listening,"children":children,
               "next_refresh_in":round(self.next_job["refresh"]-now),"next_discovery_in":round(self.next_job["discovery"]-now)}

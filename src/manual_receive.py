@@ -92,7 +92,9 @@ def main():
                     s.close();s=Session(cfg,wanted_preset);last=last_publish=0
                     continue
             raw=s.read(1)
-            if raw is None:raise RuntimeError("Monitor ended")
+            if raw is None:
+                if s.frames==0:raise RuntimeError("No receiver connected: the receiver ended before any audio arrived; listening resumes when one is plugged in")
+                raise RuntimeError("Monitor ended")
             if not raw:
                 if clock-s.last_audio>5:raise RuntimeError("Monitor stalled")
                 continue

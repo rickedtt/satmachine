@@ -56,6 +56,34 @@ class Registry(unittest.TestCase):
         registry.pid_file("ghost").write_text(json.dumps({"pid":2**22+12345,"module":"x"}))
         self.assertFalse(registry.running("ghost"));self.assertFalse(registry.stop("ghost"))
 
+class ChildFailures(unittest.TestCase):
+    """A failing child logs its error and exits 1; it never raises out (a dialog on Windows)."""
+    def test_child_exception_is_logged_reported_and_exits_1(self):
+        from satmachine import __main__ as cli
+        stop=registry.stop_file("tracker");registry.clear_error("tracker")
+        with patch.dict(os.environ,{"SATMACHINE_STOP":str(stop)}),patch("runpy.run_module",side_effect=RuntimeError("No receiver connected: test")),\
+             patch.object(registry,"watch_stop_file"),patch("sys.stderr",new_callable=__import__("io").StringIO) as err:
+            with self.assertRaises(SystemExit) as end:cli.run_module("continuous",[])
+        self.assertEqual(end.exception.code,1);self.assertIn("Traceback",err.getvalue())
+        self.assertEqual(registry.last_error("tracker")["message"],"No receiver connected: test")
+        registry.clear_error("tracker");self.assertIsNone(registry.last_error("tracker"))
+    def test_status_says_no_receiver(self):
+        eng={"fresh":True,"children":{"tracker":{"running":False,"retry_in":20,"last_error":{"message":"No receiver connected: rtl_tcp did not start"}}}}
+        with patch.object(control,"engine_status",return_value=eng):s=control.status()
+        self.assertEqual(s["state"],"no receiver");self.assertIn("retry in 20 s",s["receiver_note"])
+        eng["children"]["tracker"]["running"]=True
+        with patch.object(control,"engine_status",return_value=eng):self.assertNotIn("receiver_error",control.status())
+    def test_selection_shows_without_receiver(self):
+        import features
+        features.preset(preset_id=features.all_presets()[0]["id"])
+        chosen=features.all_presets()[0]
+        with patch.object(control,"engine_status",return_value={"fresh":True,"children":{}}):s=control.status()
+        self.assertEqual((s["satellite"],s["planned_frequency_hz"]),(chosen["name"],chosen["frequency_hz"]))
+    def test_fresh_install_fetches_keps_at_once(self):
+        for have,delay in ((False,0),(True,engine.FIRST_JOBS)):
+            with patch.object(engine,"have_orbits",return_value=have):e=engine.Engine({},timers=True,tick=False,clock=lambda:500.)
+            self.assertEqual(e.next_job["refresh"],500.+delay)
+
 class Supervisor(unittest.TestCase):
     def setUp(self):
         p=patch.object(registry,"command",side_effect=fake_command);p.start();self.addCleanup(p.stop)
@@ -73,6 +101,15 @@ class Supervisor(unittest.TestCase):
         self.step(advance=6);self.assertEqual(st.restarts,2)
         status=json.loads((station.HOME/"data/engine-status.json").read_text())
         self.assertTrue(status["children"]["decoder"]["running"]);self.assertEqual(status["pid"],os.getpid())
+    def test_listening_waits_for_a_receiver(self):
+        self.e.listening=True;self.e.state["manual"].wall_started=time.time()-5
+        stop=registry.stop_file("manual")
+        with patch.dict(os.environ,{"SATMACHINE_STOP":str(stop)}):registry.report_error(RuntimeError("No receiver connected: test"))
+        self.assertTrue(self.e.waiting_for_receiver("manual"))
+        self.step();self.assertTrue(self.e.listening)                    # kept, and the child is retried
+        self.assertTrue(registry.running("manual") or self.e.state["manual"].next_try>0)
+        registry.clear_error("manual");self.e.halt("manual")
+        self.step();self.assertFalse(self.e.listening)                   # any other end stops listening
     def test_restart_after_child_dies(self):
         self.step();pid=registry.pid("decoder");ps.kill_pid(pid)
         self.assertTrue(wait(lambda:not registry.running("decoder")));self.step();self.step(advance=6)

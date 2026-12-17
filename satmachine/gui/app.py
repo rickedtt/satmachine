@@ -173,7 +173,7 @@ class MainWindow(QMainWindow):
         self.act(lambda:(control.status(),control.decode()),then=self.show_status,quiet=True)
     def show_status(self,pair):
         s,d=pair;self.status_data=s;state=s.get("state","idle")
-        self.cards["state"].set(state.upper(),s.get("spectrum_kind") or ("Station engine stopped" if not s.get("engine_running") else "Continuous tracking"),"#80e6b8" if state in ("tracking","recording","monitoring") else None)
+        self.cards["state"].set(state.upper(),s.get("receiver_note") or s.get("spectrum_kind") or ("Station engine stopped" if not s.get("engine_running") else "Continuous tracking"),"#80e6b8" if state in ("tracking","recording","monitoring") else "#f0b070" if s.get("receiver_error") else None)
         self.cards["target"].set(s.get("satellite","—"),"NORAD "+str(s.get("norad_id") or "—"))
         self.cards["freq"].set(mhz(s.get("tuned_frequency_hz") or s.get("planned_frequency_hz") or s.get("last_tuned_frequency_hz")),"Nominal "+mhz(s.get("nominal_frequency_hz")))
         self.cards["doppler"].set("—" if s.get("doppler_hz") is None else f"{s['doppler_hz']:+,} Hz")
@@ -218,7 +218,9 @@ class MainWindow(QMainWindow):
         sats=[];pres=[];hams=[]
         for s in data.get("satellites",[]):
             b=QPushButton(f"{s['name']}\n{'Keps fresh' if s.get('orbit_fresh') else 'Keps stale'}");b.clicked.connect(lambda _=False,n=s["norad_id"]:self.act(control.track,(n,None,self.mode_combo.currentData())))
-            b.setEnabled(bool(s.get("orbit_fresh")));sats.append(b)
+            b.setEnabled(bool(s.get("orbit_fresh")))
+            if not s.get("orbit_fresh"):b.setToolTip("Needs fresh orbital elements: they download when the engine starts (Keps tab)")
+            sats.append(b)
         for p in data.get("presets",[]):
             label=f"{p.get('band') or p['name']}\n{p['frequency_hz']/1e6:.3f} {p['modulation']}"
             b=QPushButton(label);b.setToolTip(p.get("notes",""))
