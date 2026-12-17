@@ -121,7 +121,9 @@ jobs:
           cmake --build "$work/build" --config Release; if ($LASTEXITCODE -ne 0) { throw "build failed" }
           $dll = Get-ChildItem "$work/build" -Recurse -Filter sdrPlaySupport.dll | Select-Object -First 1
           if (-not $dll) { throw "sdrPlaySupport.dll was not produced" }
-          Copy-Item $dll.FullName "dist/SATMACHINE/soapy/modules"
+          # Own folder: SoapySDR adds it only when the SDRplay API is installed (else the DLL cannot load).
+          New-Item -ItemType Directory -Force "dist/SATMACHINE/soapy/modules-sdrplay" | Out-Null
+          Copy-Item $dll.FullName "dist/SATMACHINE/soapy/modules-sdrplay"
           Add-Content "dist/SATMACHINE/soapy/PACKAGES.txt" "SoapySDRPlay3 (MIT) built from https://github.com/pothosware/SoapySDRPlay3 commit $env:SOAPYSDRPLAY3_COMMIT; needs the SDRplay API from sdrplay.com"
           Write-Host "SDRplay module bundled: $($dll.Name)"
       - name: Smoke test the frozen program
@@ -133,6 +135,7 @@ jobs:
           Write-Output $out
           if ($LASTEXITCODE -ne 0) { throw "bundled SoapySDR failed to load" }
           if ($out -match "loadModule|LoadLibrary") { throw "a bundled SoapySDR module failed to load" }
+          if (-not (Test-Path dist\SATMACHINE\soapy\modules-sdrplay\sdrPlaySupport.dll)) { Write-Warning "SDRplay module not bundled" }
           dist\SATMACHINE\satmachine-cli.exe sdr
           if ($LASTEXITCODE -ne 0) { throw "satmachine sdr failed" }
           python -c "import sys,subprocess;r=subprocess.run([r'dist\SATMACHINE\satmachine-cli.exe','doctor'],capture_output=True,text=True);print(r.stdout);sys.exit('NO  Station settings' in r.stdout)"

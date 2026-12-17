@@ -114,7 +114,7 @@ def sdrplay_service(proc=Path("/proc")):
 
 def sdrplay_module(roots=("/usr/lib","/usr/lib64","/usr/local/lib","/usr/local/lib64")):
     """Is SoapySDR's SDRplay module (SoapySDRPlay3, sdrPlaySupport) installed?"""
-    if getattr(sys,"frozen",False):return (Path(sys.executable).parent/"soapy"/"modules"/"sdrPlaySupport.dll").is_file()
+    if getattr(sys,"frozen",False):return (Path(sys.executable).parent/"soapy"/"modules-sdrplay"/"sdrPlaySupport.dll").is_file()
     for r in roots:
         if any(Path(r).glob("**/SoapySDR/modules*/libsdrPlaySupport.so")):return True
     return False

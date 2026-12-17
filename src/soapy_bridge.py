@@ -27,7 +27,9 @@ def _bundled_soapy():
     base=Path(sys.executable).parent/"soapy"
     if not base.is_dir():return
     sys.path.insert(0,str(base))
-    os.environ.setdefault("SOAPY_SDR_PLUGIN_PATH",str(base/"modules"))
+    # The SDRplay module needs the user's sdrplay_api.dll: load it only when the API is installed.
+    plugins=[str(base/"modules")]+([str(base/"modules-sdrplay")] if _sdrplay_dirs() and (base/"modules-sdrplay").is_dir() else [])
+    os.environ.setdefault("SOAPY_SDR_PLUGIN_PATH",os.pathsep.join(plugins))
     # SoapySDR loads its modules with plain LoadLibrary, which ignores add_dll_directory and
     # searches PATH for the modules' own DLLs (airspy.dll, hackrf.dll, libusb, ...).
     os.environ["PATH"]=os.pathsep.join([str(base/"bin"),str(base),*_sdrplay_dirs(),os.environ.get("PATH","")])
