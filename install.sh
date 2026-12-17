@@ -85,7 +85,46 @@ if [ "$SYSTEM" = 1 ]; then
     *" suse "*|*" opensuse "*) SOAPY="soapy-sdr python3-SoapySDR python3-numpy soapysdr0.8-module-rtlsdr soapysdr0.8-module-airspy soapysdr0.8-module-hackrf soapysdr0.8-module-lms7"; PM="$SUDO zypper --non-interactive install";;
   esac
   for pkg in $SOAPY; do $PM "$pkg" >/dev/null 2>&1 || echo "  (package $pkg not available here; skipped)"; done
-  echo "  SDRplay receivers also need the SDRplay API from sdrplay.com (not redistributable)."
+
+  # SDRplay (RSP1/1A/1B/2/duo/dx/dx-R2): needs the SDRplay API 3.x, which only sdrplay.com may
+  # distribute (it asks you to accept its licence), plus the SoapySDRPlay3 module built against it.
+  SDRPLAY_API=$(ls /usr/local/lib/libsdrplay_api.so* /usr/lib/libsdrplay_api.so* /usr/lib64/libsdrplay_api.so* 2>/dev/null | head -n1 || true)
+  SDRPLAY_USB=$(grep -lsx 1df7 /sys/bus/usb/devices/*/idVendor 2>/dev/null | head -n1 || true)
+  SDRPLAY_MOD=$(ls /usr/lib*/SoapySDR/modules*/libsdrPlaySupport.so /usr/lib/*/SoapySDR/modules*/libsdrPlaySupport.so /usr/local/lib*/SoapySDR/modules*/libsdrPlaySupport.so 2>/dev/null | head -n1 || true)
+  if [ -n "$SDRPLAY_API" ] && [ -z "$SDRPLAY_MOD" ]; then
+    say "SDRplay API found: building the SoapySDRPlay3 module"
+    case "$FAMILY" in
+      *" debian "*|*" ubuntu "*) BUILD="git cmake g++ libsoapysdr-dev";;
+      *" fedora "*|*" rhel "*) BUILD="git cmake gcc-c++ SoapySDR-devel";;
+      *" arch "*) BUILD="git cmake gcc make";;
+      *" suse "*|*" opensuse "*) BUILD="git cmake gcc-c++ soapy-sdr-devel";;
+    esac
+    for pkg in $BUILD; do $PM "$pkg" >/dev/null 2>&1 || echo "  (package $pkg not available here; skipped)"; done
+    SRC=$(mktemp -d)
+    # Pinned commit of https://github.com/pothosware/SoapySDRPlay3 (MIT).
+    if git clone -q https://github.com/pothosware/SoapySDRPlay3 "$SRC/SoapySDRPlay3" \
+       && git -C "$SRC/SoapySDRPlay3" checkout -q f8cbb81a5215e16da2334bd5215f8d95d50675f1 \
+       && cmake -S "$SRC/SoapySDRPlay3" -B "$SRC/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local >/dev/null \
+       && cmake --build "$SRC/build" -j"$(nproc 2>/dev/null || echo 2)" >/dev/null \
+       && $SUDO cmake --install "$SRC/build" >/dev/null; then
+      $SUDO ldconfig 2>/dev/null || true
+      echo "  SoapySDRPlay3 installed in /usr/local."
+    else
+      echo "  SoapySDRPlay3 could not be built here; see https://github.com/pothosware/SoapySDRPlay3/wiki"
+    fi
+    rm -rf "$SRC"
+  elif [ -z "$SDRPLAY_API" ]; then
+    if [ -n "$SDRPLAY_USB" ]; then
+      say "SDRplay receiver found, but the SDRplay API is not installed"
+      echo "  Download the API 3.x for Linux from https://www.sdrplay.com/api/, run it with sudo"
+      echo "  (sh SDRplay_RSP_API-Linux-3.*.run), then run this installer again to add SoapySDRPlay3."
+    else
+      echo "  SDRplay receivers: install the SDRplay API from sdrplay.com/api, then rerun this installer."
+    fi
+  fi
+  if [ -n "$SDRPLAY_API" ] && command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files sdrplay.service >/dev/null 2>&1; then
+    $SUDO systemctl enable --now sdrplay.service >/dev/null 2>&1 && echo "  SDRplay API service enabled." || true
+  fi
 
   if ! ls /etc/udev/rules.d/*rtl* /usr/lib/udev/rules.d/*rtl* /lib/udev/rules.d/*rtl* >/dev/null 2>&1; then
     say "Adding RTL-SDR udev rule (lets your user open the dongle)"

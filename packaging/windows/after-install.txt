@@ -5,7 +5,8 @@ Before the first pass:
 1. RTL-SDR driver: plug in the dongle, run Zadig (https://zadig.akeo.ie), choose
    "Bulk-In, Interface (Interface 0)" (Options > List All Devices) and install the WinUSB driver.
    Other receivers (Airspy, HackRF, LimeSDR, SDRplay, ...): install the maker's driver
-   (SDRplay: the SDRplay API). SATMACHINE finds the receiver itself; Settings shows which.
+   (SDRplay: install the SDRplay API 3.x from sdrplay.com/api; SATMACHINE carries the
+   SoapySDR SDRplay module). SATMACHINE finds the receiver itself; Settings shows which.
 2. Station location: if you entered a grid square during setup it is already set.
    Otherwise SATMACHINE asks for your Maidenhead grid square when it first starts
    (or enter latitude/longitude in Settings, tick "Location is set" and Save).

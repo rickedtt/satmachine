@@ -373,6 +373,8 @@ def doctor():
     choice=sdr["choice"];rtl=choice["backend"]=="rtl"
     for name in ("rtl_tcp","rtl_fm"):
         path=tool_path(name);add(name,path or not rtl,path or ("not found: install the RTL-SDR tools" if rtl else "not needed for "+choice["label"]))
+    if "sdrplay" in sdr:
+        sp=sdr["sdrplay"];add("SDRplay API, service and SoapySDRPlay3",sp["ok"],"ready" if sp["ok"] else sp["advice"])
     add("SoapySDR (receivers other than RTL-SDR)",sdr["soapysdr"] or rtl,"available" if sdr["soapysdr"] else "not installed"+("" if rtl else ": needed for "+choice["label"]))
     add("PD decoder bridge (optional)",True,tool_path("sstv-decoder-bridge") or "not installed: PD modes use other decoders")
     add("QSSTV (optional, Linux)",True,"installed" if qsstv_available() else "not installed: Auto uses the built-in decoder")

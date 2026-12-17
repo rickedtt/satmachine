@@ -162,6 +162,51 @@ class BiasTee(unittest.TestCase):
         self.assertEqual(fake.devices[0].calls,[("set","bias_tx","false")])
         self.assertTrue(bridge.parser().parse_args(["tcp","--device","d","-f","1","--bias-tee"]).bias_tee)
 
+class SDRplay(unittest.TestCase):
+    def tmp(self):d=tempfile.TemporaryDirectory();self.addCleanup(d.cleanup);return Path(d.name)
+    def test_api_service_and_module_found_from_files(self):
+        root=self.tmp();lib=root/"lib";lib.mkdir();proc=root/"proc"
+        with patch.object(sdr.ps,"IS_WIN",False):
+            self.assertIsNone(sdr.sdrplay_api(roots=(str(lib),)))
+            (lib/"libsdrplay_api.so.3.15").write_bytes(b"")
+            self.assertEqual(sdr.sdrplay_api(roots=(str(lib),)),str(lib/"libsdrplay_api.so.3.15"))
+            (proc/"12").mkdir(parents=True);(proc/"12"/"comm").write_text("bash\n",encoding="utf-8")
+            self.assertIs(sdr.sdrplay_service(proc),False)
+            (proc/"99").mkdir();(proc/"99"/"comm").write_text("sdrplay_apiServ\n",encoding="utf-8")
+            self.assertIs(sdr.sdrplay_service(proc),True);self.assertIsNone(sdr.sdrplay_service(root/"none"))
+            self.assertFalse(sdr.sdrplay_module(roots=(str(lib),)))
+            m=lib/"x86_64-linux-gnu/SoapySDR/modules0.8";m.mkdir(parents=True);(m/"libsdrPlaySupport.so").write_bytes(b"")
+            self.assertTrue(sdr.sdrplay_module(roots=(str(lib),)))
+    def test_windows_service_query(self):
+        with patch.object(sdr.ps,"IS_WIN",True),patch.object(sdr.ps,"popen_kwargs",return_value={}),patch.object(sdr.subprocess,"run",return_value=types.SimpleNamespace(stdout="SERVICE_NAME: SDRplayAPIService\n        STATE              : 4  RUNNING\n")) as run:
+            self.assertTrue(sdr.sdrplay_service())
+        self.assertEqual(run.call_args[0][0],["sc","query","SDRplayAPIService"])
+    def test_status_advice(self):
+        cases=((None,None,False,False,"install the SDRplay API"),("/l",False,True,False,"start the SDRplay API service"),
+               ("/l",True,False,False,"SoapySDRPlay3"),("/l",True,True,True,""),("/l",None,True,True,""))
+        for api,service,module,ok,advice in cases:
+            with patch.object(sdr.ps,"IS_WIN",False),patch.object(sdr,"sdrplay_api",return_value=api),patch.object(sdr,"sdrplay_service",return_value=service),patch.object(sdr,"sdrplay_module",return_value=module):
+                st=sdr.sdrplay_status()
+            self.assertEqual(st["ok"],ok,api);self.assertIn(advice,st["advice"])
+    def test_summary_reports_sdrplay_only_when_relevant(self):
+        sp=dict(api=None,service=False,module=False,ok=False,advice="x")
+        with patch.object(sdr,"soapy_available",return_value=True),patch.object(sdr,"sdrplay_status",return_value=sp):
+            with patch.object(sdr,"detect",return_value=[dict(driver="sdrplay",label="SDRplay RSP1A/RSP2",serial="",source="usb")]):
+                s=sdr.summary({"receiver":{"device_serial":"0","sdr_driver":"auto"}})
+            self.assertEqual((s["choice"]["args"],s["sdrplay"]),("driver=sdrplay",sp))
+            with patch.object(sdr,"detect",return_value=[]):self.assertNotIn("sdrplay",sdr.summary({"receiver":{"device_serial":"0","sdr_driver":"auto"}}))
+    def test_open_failure_explains_what_sdrplay_needs(self):
+        fake=FakeSoapy(settings=("biasT_ctrl",))
+        def boom(args):raise RuntimeError("sdrplay_api_Open() failed")
+        fake.Device=boom
+        with self.assertRaisesRegex(RuntimeError,"SDRplay API 3.x.*sdrplay_apiService"):bridge.Receiver("driver=sdrplay",240000,fake)
+        with self.assertRaisesRegex(RuntimeError,r"^sdrplay_api_Open\(\) failed$"):bridge.open_device(fake,"driver=airspy")
+    def test_sdrplay_bias_and_antenna_arguments(self):
+        fake=FakeSoapy(settings=("biasT_ctrl","rfnotch_ctrl"))
+        rx=bridge.Receiver("driver=sdrplay,antenna=Antenna B",240000,fake,bias_tee=True);dev=fake.devices[-1];rx.close()
+        self.assertEqual(dev.args,"driver=sdrplay,antenna=Antenna B")
+        self.assertEqual([c for c in dev.calls if c[0]=="set"],[("set","biasT_ctrl","true"),("set","biasT_ctrl","false")])
+
 class Bridge(unittest.TestCase):
     def receiver(self,fake,rate,freq,**kw):
         rx=bridge.Receiver("driver=airspy",rate,fake,**kw);dev=fake.devices[-1]

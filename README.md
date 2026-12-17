@@ -42,7 +42,14 @@ present. Anything else with a SoapySDR module (Airspy R2/Mini, Airspy HF+, HackR
 LimeSDR, bladeRF, PlutoSDR, USRP, ...) is driven through a built-in receive-only SoapySDR
 bridge. To force a type, set **SDR receiver type** in Settings (`auto`, `rtlsdr`, `airspy`,
 `hackrf`, `sdrplay`, `lime`, ...); a serial or extra SoapySDR arguments go in the fields below.
-SDRplay receivers also need the SDRplay API from sdrplay.com, which cannot be bundled.
+
+**SDRplay** (RSP1, RSP1A, RSP1B, RSP2, RSPduo, RSPdx, RSPdx-R2) runs through SoapySDRPlay3 and
+needs the SDRplay API 3.x, which only sdrplay.com may distribute: install it from
+[sdrplay.com/api](https://www.sdrplay.com/api/) first. On Windows the program already carries
+the SoapySDRPlay3 module. On Linux, run `install.sh` again after the API: it builds
+SoapySDRPlay3 and enables the `sdrplay` API service. `satmachine sdr` and **Run checks** say
+what an SDRplay still needs (API, service or module). The antenna port of an RSP2/RSPdx/RSPduo
+is chosen with `antenna=...` in Extra SoapySDR arguments (e.g. `antenna=Antenna B`).
 
 **Bias-T (LNA power).** Settings → **Bias-T power** sends DC up the antenna coax to an LNA or
 other inline gear while the station receives. It is off by default: leave it off unless
