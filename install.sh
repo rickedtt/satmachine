@@ -38,14 +38,24 @@ if [ "$SYSTEM" = 1 ]; then
     *" fedora "*|*" rhel "*)
       $SUDO dnf install -y --refresh python3 pipx rtl-sdr portaudio libsndfile bubblewrap xcb-util-cursor alsa-utils;;
     *" arch "*)
-      # Arch does not support partial upgrades: sync and upgrade together (-Syu), or a stale package
-      # database makes pacman fetch versions the mirrors have already dropped (404). On a terminal,
-      # pacman shows the upgrade and asks before going ahead.
+      PKGS="python python-pipx rtl-sdr portaudio libsndfile bubblewrap xcb-util-cursor alsa-utils"
       PACMAN_YES=""; [ -t 0 ] || PACMAN_YES=--noconfirm
-      $SUDO pacman -Syu --needed $PACMAN_YES python python-pipx rtl-sdr portaudio libsndfile bubblewrap xcb-util-cursor alsa-utils || {
-        echo "pacman could not update the system and install the packages. Run 'sudo pacman -Syu' on its own," >&2
-        echo "fix anything it reports (for example a file conflict after an earlier partial upgrade), then rerun ./install.sh." >&2
-        exit 1; };;
+      if command -v omarchy >/dev/null 2>&1 || grep -qis '^\(ID\|NAME\|PRETTY_NAME\)=.*omarchy' /etc/os-release; then
+        # Omarchy blocks direct pacman system upgrades (pre-transaction hook): upgrade through its own
+        # updater, then install only what is missing. After a full upgrade this is not a partial upgrade.
+        say "Omarchy: updating the system with 'omarchy update' first"
+        omarchy update || { echo "'omarchy update' did not finish. Run it on its own, fix anything it reports, then rerun ./install.sh." >&2; exit 1; }
+        $SUDO pacman -S --needed $PACMAN_YES $PKGS || {
+          echo "pacman could not install: $PKGS. Run 'omarchy update' again, then rerun ./install.sh." >&2; exit 1; }
+      else
+        # Arch does not support partial upgrades: sync and upgrade together (-Syu), or a stale package
+        # database makes pacman fetch versions the mirrors have already dropped (404) or hit file
+        # conflicts. On a terminal, pacman shows the upgrade and asks before going ahead.
+        $SUDO pacman -Syu --needed $PACMAN_YES $PKGS || {
+          echo "pacman could not update the system and install the packages. Run 'sudo pacman -Syu' on its own," >&2
+          echo "fix anything it reports (for example a file conflict after an earlier partial upgrade), then rerun ./install.sh." >&2
+          exit 1; }
+      fi;;
     *" suse "*|*" opensuse "*)
       $SUDO zypper --non-interactive refresh
       $SUDO zypper --non-interactive install python3 python3-pipx rtl-sdr portaudio libsndfile1 bubblewrap libxcb-cursor0 alsa-utils;;
