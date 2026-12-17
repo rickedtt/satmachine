@@ -200,7 +200,7 @@ class SDRplay(unittest.TestCase):
         def boom(args):raise RuntimeError("sdrplay_api_Open() failed")
         fake.Device=boom
         with self.assertRaisesRegex(RuntimeError,"SDRplay API 3.x.*sdrplay_apiService"):bridge.Receiver("driver=sdrplay",240000,fake)
-        with self.assertRaisesRegex(RuntimeError,"^sdrplay_api_Open\(\) failed$"):bridge.open_device(fake,"driver=airspy")
+        with self.assertRaisesRegex(RuntimeError,r"^sdrplay_api_Open\(\) failed$"):bridge.open_device(fake,"driver=airspy")
     def test_sdrplay_bias_and_antenna_arguments(self):
         fake=FakeSoapy(settings=("biasT_ctrl","rfnotch_ctrl"))
         rx=bridge.Receiver("driver=sdrplay,antenna=Antenna B",240000,fake,bias_tee=True);dev=fake.devices[-1];rx.close()
