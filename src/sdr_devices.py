@@ -9,6 +9,12 @@ rest of the station is unchanged.
   sdr_driver = "auto"   auto | rtlsdr | any SoapySDR driver name (airspy, hackrf, sdrplay, lime, ...)
   sdr_args   = ""       extra SoapySDR device arguments, e.g. "serial=1234" (optional)
   device_serial         RTL-SDR serial or index; for other receivers a serial (an index is ignored)
+  bias_tee   = false    power an LNA or other inline gear over the antenna coax (Bias-T)
+
+Bias-T: RTL-SDR (V3, V4) uses rtl_tcp/rtl_fm -T, or rtl_biast -b 1 when the installed tools are
+too old for -T; SoapySDR receivers use the driver's own setting (biastee on RTL-SDR and Airspy,
+biasT_ctrl on SDRplay, bias_tx (antenna power) on HackRF, biastee_rx on bladeRF). librtlsdr
+leaves the bias line on when a tool exits, so release() switches it off after every stop.
 """
 import json,os,shutil,subprocess,sys
 from pathlib import Path
@@ -135,6 +141,53 @@ def _choose(cfg,devices):
     parts=["driver="+driver]+(["serial="+serial] if serial and "serial=" not in extra else [])+([extra] if extra else [])
     return dict(driver=driver,backend="soapy",label=label,args=",".join(parts),reason=reason)
 
+def bias_tee(cfg):
+    """True only when [receiver] bias_tee is literally true: off is the safe default."""
+    return cfg.get("receiver",{}).get("bias_tee") is True
+
+_tflag={}
+def rtl_has_bias_flag(tool):
+    """Does this rtl_tcp/rtl_fm accept -T? (rtl-sdr 0.6+ and rtl-sdr-blog do; 0.5.x does not.)
+    Reads the usage text only: -h is not a valid option, so the tool prints usage and exits
+    without opening the receiver."""
+    if tool not in _tflag:
+        try:r=subprocess.run([tool,"-h"],capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=10,**ps.popen_kwargs());text=(r.stdout or "")+(r.stderr or "")
+        except (OSError,subprocess.SubprocessError):text=""
+        _tflag[tool]="-T" in text and "bias" in text.lower()
+    return _tflag[tool]
+
+def rtl_biast(device,on,log=None,timeout=15):
+    """Switch the RTL-SDR Bias-T with rtl_biast. Returns True when it ran successfully."""
+    tool=ps.tool_path("rtl_biast")
+    if not tool:return False
+    try:r=subprocess.run([tool,"-d",str(device),"-b","1" if on else "0"],stdout=log or subprocess.DEVNULL,stderr=subprocess.STDOUT,timeout=timeout,**ps.popen_kwargs())
+    except (OSError,subprocess.SubprocessError):return False
+    return r.returncode==0
+
+def _rtl_bias(cfg,tool,cmd,log=None):
+    """Add -T to an rtl_tcp/rtl_fm argv when Bias-T is on (rtl_biast if the tool is too old)."""
+    if not bias_tee(cfg):return cmd
+    if rtl_has_bias_flag(tool):return cmd[:1]+["-T"]+cmd[1:]
+    if rtl_biast(cfg["receiver"]["device_serial"],True,log):return cmd
+    raise RuntimeError("Bias-T is on, but these RTL-SDR tools have no -T and rtl_biast was not found; "
+                       "update the RTL-SDR tools (rtl-sdr 0.6 or newer, or rtl-sdr-blog), or turn Bias-T off")
+
+def release(cfg,choice=None,log=None):
+    """After the receiver process has stopped: switch Bias-T off again (a killed process,
+    and librtlsdr even on a clean exit, leave the antenna port powered). Best effort."""
+    if not bias_tee(cfg):return None
+    choice=choice or choose(cfg)
+    if choice["backend"]=="rtl":ok=rtl_biast(cfg["receiver"]["device_serial"],False,log)
+    else:
+        cmd=bridge_command("bias","--device",choice["args"],"off");ok=False
+        if cmd:
+            try:ok=subprocess.run(cmd,stdout=log or subprocess.DEVNULL,stderr=subprocess.STDOUT,timeout=30,**ps.popen_kwargs()).returncode==0
+            except (OSError,subprocess.SubprocessError):ok=False
+    if not ok and log:
+        try:log.write("Bias-T: could not confirm it is off; unplug the receiver to be sure\n");log.flush()
+        except (OSError,ValueError):pass
+    return ok
+
 def gain_arg(receiver):
     return 0 if receiver.get("gain_mode")=="auto" else receiver["gain_db"]
 
@@ -146,9 +199,10 @@ def start_iq_server(cfg,frequency,log,port=12345,choice=None):
         if not tool:raise RuntimeError("rtl_tcp not found; install the RTL-SDR tools (see README)")
         cmd=[tool,"-a","127.0.0.1","-p",str(port),"-d",str(rx["device_serial"]),"-f",str(frequency),"-s",str(rx["iq_sample_rate"]),
              "-g",str(gain_arg(rx)),"-P",str(rx["ppm"])]
+        cmd=_rtl_bias(cfg,tool,cmd,log)
     else:
         cmd=bridge_command("tcp","--device",choice["args"],"-a","127.0.0.1","-p",str(port),"-f",str(frequency),
-                           "-s",str(rx["iq_sample_rate"]),"-g",str(gain_arg(rx)),"-P",str(rx["ppm"]))
+                           "-s",str(rx["iq_sample_rate"]),"-g",str(gain_arg(rx)),"-P",str(rx["ppm"]),*(["--bias-tee"] if bias_tee(cfg) else []))
         if not cmd:raise RuntimeError(f"{choice['label']} needs SoapySDR and its {choice['driver']} module; install them (see README)")
     return subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT,**ps.popen_kwargs())
 
@@ -158,10 +212,10 @@ def audio_command(cfg,frequency,modulation,rate,choice=None):
     if choice["backend"]=="rtl":
         tool=ps.tool_path("rtl_fm")
         if not tool:raise RuntimeError("rtl_fm not found; install the RTL-SDR tools (see README)")
-        return [tool,"-d",rx["device_serial"],"-f",str(frequency),"-M",modulation,"-s",str(rate),"-r",str(rate),
-                "-g",str(gain_arg(rx)),"-p",str(rx["ppm"]),"-F","9","-"]
+        return _rtl_bias(cfg,tool,[tool,"-d",rx["device_serial"],"-f",str(frequency),"-M",modulation,"-s",str(rate),"-r",str(rate),
+                "-g",str(gain_arg(rx)),"-p",str(rx["ppm"]),"-F","9","-"])
     cmd=bridge_command("audio","--device",choice["args"],"-f",str(frequency),"-M",modulation,"-s",str(rate),
-                       "-g",str(gain_arg(rx)),"-p",str(rx["ppm"]))
+                       "-g",str(gain_arg(rx)),"-p",str(rx["ppm"]),*(["--bias-tee"] if bias_tee(cfg) else []))
     if not cmd:raise RuntimeError(f"{choice['label']} needs SoapySDR and its {choice['driver']} module; install them (see README)")
     return cmd
 
@@ -172,9 +226,10 @@ def summary(cfg):
 
 def main(argv=None):
     from station import config
-    s=summary(config())
+    cfg=config();s=summary(cfg)
     print("Receivers found:" if s["devices"] else "No receiver found (plug it in, then run `satmachine sdr` again).")
     for d in s["devices"]:print(f"  {d['label']:28} driver={d['driver']:9} serial={d['serial'] or '-':18} via {d['source']}")
     c=s["choice"];print(f"Using: {c['label']} ({'rtl_tcp/rtl_fm' if c['backend']=='rtl' else 'SoapySDR '+c['args']}) - {c['reason']}")
+    print("Bias-T:", "ON (antenna port powered while receiving)" if bias_tee(cfg) else "off")
     print("SoapySDR:", "available" if s["soapysdr"] else "not installed (only needed for receivers other than RTL-SDR)")
     return 0

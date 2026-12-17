@@ -69,9 +69,9 @@ jobs:
           if ((Get-FileHash rtlsdr.zip -Algorithm SHA256).Hash.ToLower() -ne $env:RTLSDR_ZIP_SHA256) { throw "rtl-sdr-blog checksum mismatch" }
           Expand-Archive rtlsdr.zip -DestinationPath rtlsdr
           $tools = "dist/SATMACHINE/tools"; New-Item -ItemType Directory -Force $tools | Out-Null
-          Copy-Item rtlsdr/x64/*.dll, rtlsdr/x64/rtl_tcp.exe, rtlsdr/x64/rtl_fm.exe, rtlsdr/x64/rtl_test.exe $tools
+          Copy-Item rtlsdr/x64/*.dll, rtlsdr/x64/rtl_tcp.exe, rtlsdr/x64/rtl_fm.exe, rtlsdr/x64/rtl_test.exe, rtlsdr/x64/rtl_biast.exe $tools
           Copy-Item tools/decoder-bridge/target/release/sstv-decoder-bridge.exe $tools
-          Set-Content "$tools/README-rtl-sdr.txt" "rtl_tcp, rtl_fm, rtl_test and rtlsdr.dll: rtl-sdr-blog V1.4.1 (https://github.com/rtlsdrblog/rtl-sdr-blog), GPL-2.0-or-later. Source is available at that address."
+          Set-Content "$tools/README-rtl-sdr.txt" "rtl_tcp, rtl_fm, rtl_test, rtl_biast and rtlsdr.dll: rtl-sdr-blog V1.4.1 (https://github.com/rtlsdrblog/rtl-sdr-blog), GPL-2.0-or-later. Source is available at that address."
       - name: Bundle SoapySDR for other receivers (conda-forge; BSL-1.0, modules MIT/Apache-2.0/LGPL)
         shell: pwsh
         run: |

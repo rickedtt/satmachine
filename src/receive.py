@@ -93,7 +93,7 @@ def main(pass_id,simulate_seconds=None):
     atomic_json(archive/"event-sources.json",m["event_sources"]);atomic_json(archive/"receiver-settings.json",cfg["receiver"])
     c.execute("UPDATE passes SET archive_path=? WHERE id=?",(str(archive),pass_id));c.commit()
     ts=load.timescale(builtin=True);site=cfg["station"];observer=wgs84.latlon(site["latitude"],site["longitude"],elevation_m=site["elevation_m"]);sat=EarthSatellite(tle["line1"],tle["line2"],tle["name"],ts);nominal=int(row["frequency_hz"])
-    rtl=sock=log=tuning_file=None;stop=threading.Event();last_live={};error=None
+    rtl=sock=log=tuning_file=choice=None;stop=threading.Event();last_live={};error=None
     def interrupted(signum,frame): stop.set()
     signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted)
     try:
@@ -179,6 +179,7 @@ def main(pass_id,simulate_seconds=None):
             except OSError: pass
             sock.close()
         ps.stop_child(rtl)
+        if choice is not None:sdr.release(cfg,choice,log)     # Bias-T off once the receiver has stopped
         if log:log.close()
         if tuning_file:tuning_file.close()
         if wavpath.exists():
