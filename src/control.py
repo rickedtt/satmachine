@@ -33,6 +33,12 @@ def engine_running():
     except (OSError,ValueError):pid=None
     return bool(pid and pid_alive(pid) and engine_status()["fresh"])
 
+def current_instance_id():
+    """The running engine generation's ID, or None when no live engine has published one."""
+    if not engine_running():return None
+    value=engine_status().get("instance_id")
+    return value if isinstance(value,str) and value else None
+
 def start_engine(wait=5):
     """Start the background engine if it is not running (detached from this window)."""
     if engine_running():return False
@@ -54,12 +60,17 @@ def engine_argv():
 def send(name,wait=10.,**args):
     """Queue an engine command and wait for its result message."""
     if name not in ENGINE_COMMANDS:raise ValueError("Unknown engine command")
+    if "instance_id" in args:raise ValueError("instance_id is set by the control API, not the caller")
     if not engine_running():
         if name=="shutdown":return {"message":"Station engine is not running"}
         start_engine()
+    instance=current_instance_id()
+    if not instance:
+        if name=="shutdown":return {"message":"Station engine is not running"}
+        raise RuntimeError("Station engine is not running; inspect the engine log")
     c=engine_db()
     try:
-        cur=c.execute("INSERT INTO commands(name,args,created_utc) VALUES(?,?,?)",(name,json.dumps(args),iso(utcnow())));c.commit();cid=cur.lastrowid
+        cur=c.execute("INSERT INTO commands(name,args,created_utc) VALUES(?,?,?)",(name,json.dumps(dict(args,instance_id=instance)),iso(utcnow())));c.commit();cid=cur.lastrowid
         deadline=time.monotonic()+wait
         while time.monotonic()<deadline:
             row=c.execute("SELECT state,result FROM commands WHERE id=?",(cid,)).fetchone()
