@@ -269,7 +269,7 @@ def load_settings():
 
 SETTINGS={"station":{"latitude":(float,-90,90),"longitude":(float,-180,180),"elevation_m":(float,-500,9000),
     "location_configured":(bool,),"grid_square":(str,),"callsign":(str,),"place":(str,),"timezone":(str,),"radio_horizon_degrees":(float,-5,45)},
-  "receiver":{"shared_stream":(bool,),"continuous_norad_id":(int,1,999999),"sdr_driver":(str,),"sdr_args":(str,),"device_serial":(str,),"gain_mode":(str,),
+  "receiver":{"shared_stream":(bool,),"continuous_norad_id":(int,1,999999),"sdr_driver":(str,),"sdr_args":(str,),"bias_tee":(bool,),"device_serial":(str,),"gain_mode":(str,),
     "gain_db":(float,0,60),"ppm":(int,-500,500),"iq_sample_rate":(int,225001,3200000),"audio_sample_rate":(int,8000,96000),"minimum_free_gib":(float,0,10000)},
   "archive":{"root":(str,),"latest":(str,)}}
 

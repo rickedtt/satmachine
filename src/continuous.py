@@ -99,7 +99,7 @@ def select_target(c,cfg,now):
 def main():
     cfg=config();lock=LOCK.open("a",encoding="utf-8");ps.lock(lock,blocking=False)
     lock.write("continuous tracker pid="+str(os.getpid())+"\n");lock.flush()
-    bridge=Bridge();rtl=sock=log=None
+    bridge=Bridge();rtl=sock=log=choice=None
     signal.signal(signal.SIGTERM,lambda *a:STOP.set());signal.signal(signal.SIGINT,lambda *a:STOP.set())
     c=sqlite3.connect("file:"+str(DB_PATH)+"?mode=ro",uri=True,timeout=15);c.row_factory=sqlite3.Row
     ts=load.timescale(builtin=True);site=cfg["station"];observer=wgs84.latlon(site["latitude"],site["longitude"],elevation_m=site["elevation_m"])
@@ -107,7 +107,7 @@ def main():
         norad,nominal,name=select_target(c,cfg,utcnow())
         log=(HOME/"data/radio.log").open("a",encoding="utf-8")
         # One receive-only IQ server (rtl_tcp, or the SoapySDR bridge for other receivers) owns the hardware. Never transmit.
-        rtl=sdr.start_iq_server(cfg,nominal,log)
+        choice=sdr.choose(cfg);rtl=sdr.start_iq_server(cfg,nominal,log,choice=choice)
         deadline=time.monotonic()+8
         while True:
             if rtl.poll() is not None:raise RuntimeError("No receiver connected: the receiver (rtl_tcp or SoapySDR bridge) did not start; plug in the SDR, or see tracker.log")
@@ -161,6 +161,7 @@ def main():
             except OSError:pass
             sock.close()
         ps.stop_child(rtl)
+        if choice is not None:sdr.release(cfg,choice,log)     # Bias-T off once the receiver has stopped
         if log:log.close()
         c.close();ps.unlock(lock);lock.close()
 

@@ -163,13 +163,16 @@ class Settings(unittest.TestCase):
         self.assertIn('callsign="A"',path.with_suffix(".toml.bak").read_text(encoding="utf-8"))
     def test_save_settings_validates(self):
         for bad in ({"station":{"latitude":"91"}},{"station":{"nope":1}},{"receiver":{"gain_mode":"loud"}},{"station":{"timezone":"Mars/Base"}},
-                    {"receiver":{"iq_sample_rate":250000}},{"station":{"location_configured":"yes"}},{"bogus":{}}):
+                    {"receiver":{"iq_sample_rate":250000}},{"station":{"location_configured":"yes"}},{"receiver":{"bias_tee":"true"}},{"bogus":{}}):
             with self.assertRaises(ValueError,msg=bad):control.save_settings(bad)
         control.save_settings({"station":{"latitude":"35.5","callsign":" N0CALL ","timezone":"Europe/Berlin","location_configured":True}})
         s=control.load_settings()["station"]
         self.assertEqual((s["latitude"],s["callsign"],s["timezone"],s["location_configured"]),(35.5,"N0CALL","Europe/Berlin",True))
         self.assertEqual(str(station.local_zone()),"Europe/Berlin")
         self.assertTrue(station.config()["satellites"])                # catalog entries still merge
+        self.assertIs(control.load_settings()["receiver"].get("bias_tee",False),False)  # off unless switched on
+        control.save_settings({"receiver":{"bias_tee":True}});self.assertIs(control.load_settings()["receiver"]["bias_tee"],True)
+        control.save_settings({"receiver":{"bias_tee":False}});self.assertIs(control.load_settings()["receiver"]["bias_tee"],False)
     def test_email_password_kept_out_of_toml(self):
         control.setup_email("a@example.invalid","b@example.invalid","smtp.example.invalid",465,"secret-test-only",True)
         text=control.MAIL_PATH.read_text(encoding="utf-8");self.assertNotIn("secret-test-only",text)

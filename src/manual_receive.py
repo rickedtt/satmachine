@@ -47,6 +47,7 @@ class Session:
         choice=sdr.choose(cfg);self.meta["receiver"].update(software="rtl_fm" if choice["backend"]=="rtl" else "soapy_bridge",device=choice["label"])
         self.recorder=Recorder(Path(cfg["archive"]["root"]),name,self.meta,self.rate,atomic_json)
         args=sdr.audio_command(cfg,preset["frequency_hz"],modulation,self.rate,choice=choice)
+        self.cfg=cfg;self.choice=choice
         self.proc=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=None,**ps.popen_kwargs())
         self.data=b"";self.frames=0;self.tail=b"";self.last_audio=time.monotonic()
         # A reader thread replaces select(), which cannot wait on pipes on Windows.
@@ -65,6 +66,7 @@ class Session:
         except queue.Empty:return b""
     def close(self):
         ps.stop_child(self.proc)
+        sdr.release(self.cfg,self.choice)                 # Bias-T off once the receiver has stopped
         self.pump.join(timeout=3)
         if not self.pump.is_alive():self.proc.stdout.close()
         self.recorder.finish(utcnow())

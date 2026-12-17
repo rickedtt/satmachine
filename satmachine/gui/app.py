@@ -124,7 +124,7 @@ class MainWindow(QMainWindow):
     def tab_settings(self):
         w=QWidget();v=QVBoxLayout(w);self.fields={}
         labels={"location_configured":"Location is set","grid_square":"Grid square (sets lat/lon)","radio_horizon_degrees":"Radio horizon (°)","elevation_m":"Elevation (m)","timezone":"Time zone (blank = computer's)",
-                "shared_stream":"Shared tracker feed","continuous_norad_id":"Track when idle (NORAD)","device_serial":"Receiver serial (RTL-SDR: serial or index)","sdr_driver":"SDR receiver type","sdr_args":"Extra SoapySDR arguments","gain_db":"Gain (dB)","ppm":"Frequency correction (ppm)"}
+                "shared_stream":"Shared tracker feed","continuous_norad_id":"Track when idle (NORAD)","device_serial":"Receiver serial (RTL-SDR: serial or index)","sdr_driver":"SDR receiver type","sdr_args":"Extra SoapySDR arguments","bias_tee":"Bias-T power (LNA on the coax)","gain_db":"Gain (dB)","ppm":"Frequency correction (ppm)"}
         for table,keys in control.SETTINGS.items():
             box=QGroupBox(table.title());form=QFormLayout(box)
             for key,(kind,*_) in keys.items():
@@ -133,6 +133,8 @@ class MainWindow(QMainWindow):
                 if key=="sdr_driver":
                     import sdr_devices;widget.addItems(sdr_devices.DRIVERS);widget.setEditable(True)
                     widget.setToolTip("auto picks the receiver that is plugged in (RTL-SDR first). Other types need SoapySDR and its module.")
+                if key=="bias_tee":widget.setToolTip("Sends DC power up the antenna coax to an LNA or other inline gear while receiving. "
+                    "Leave off unless something on the coax needs power: it can damage gear that shorts DC. Switched off when the receiver stops.")
                 self.fields[(table,key)]=widget;form.addRow(labels.get(key,key.replace("_"," ").capitalize()),widget)
             if table=="receiver":
                 row=QHBoxLayout();self.sdr_info=QLabel("Receiver: detecting…");self.sdr_info.setWordWrap(True)

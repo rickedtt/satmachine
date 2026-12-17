@@ -44,6 +44,15 @@ bridge. To force a type, set **SDR receiver type** in Settings (`auto`, `rtlsdr`
 `hackrf`, `sdrplay`, `lime`, ...); a serial or extra SoapySDR arguments go in the fields below.
 SDRplay receivers also need the SDRplay API from sdrplay.com, which cannot be bundled.
 
+**Bias-T (LNA power).** Settings → **Bias-T power** sends DC up the antenna coax to an LNA or
+other inline gear while the station receives. It is off by default: leave it off unless
+something on the coax needs power, because DC can damage gear that shorts it. RTL-SDR Blog V3/V4
+and other RTL-SDRs use `rtl_tcp -T`/`rtl_fm -T` (or `rtl_biast` with older tools; the V4 needs
+rtl-sdr 2.0.2+ or the rtl-sdr-blog drivers, which the Windows build bundles). SoapySDR receivers
+use the driver's own switch (Airspy, RTL-SDR, SDRplay RSP1A/RSP2/RSPduo/RSPdx, HackRF antenna
+power, bladeRF); one without a switch reports an error instead of receiving unpowered. The
+program switches Bias-T off every time the receiver stops; `satmachine sdr` shows its state.
+
 ## Install
 You need an SDR receiver and an antenna. The program only ever receives.
 

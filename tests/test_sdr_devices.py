@@ -22,8 +22,8 @@ def fake_usb(root,devices):
 class FakeSoapy(types.SimpleNamespace):
     """Just enough of the SoapySDR API. Raises on anything that would transmit."""
     SOAPY_SDR_RX=1;SOAPY_SDR_TX=0;SOAPY_SDR_CF32="CF32";SOAPY_SDR_TIMEOUT=-1;SOAPY_SDR_OVERFLOW=-4
-    def __init__(self,rates=(2.5e6,10e6),tone=30000.0,fm_dev=None):
-        super().__init__();owner=self;self.devices=[];self.tone=tone;self.fm_dev=fm_dev
+    def __init__(self,rates=(2.5e6,10e6),tone=30000.0,fm_dev=None,settings=("biastee",)):
+        super().__init__();owner=self;self.devices=[];self.tone=tone;self.fm_dev=fm_dev;self.settings=list(settings)
         class Device:
             @staticmethod
             def enumerate():return [{"driver":"airspy","label":"AirSpy One [123]","serial":"123"},{"driver":"audio","label":"sound card"}]
@@ -53,6 +53,9 @@ class FakeSoapy(types.SimpleNamespace):
                 bufs[0][:n]=(.5*x).astype(np.complex64);return types.SimpleNamespace(ret=n)
             def wanted(dev):return dev.wanted_freq
             def writeStream(dev,*a,**k):raise AssertionError("transmit")
+            def getSettingInfo(dev):return [types.SimpleNamespace(key=k) for k in owner.settings]
+            def writeSetting(dev,k,v):
+                assert k in owner.settings,k;dev.calls.append(("set",k,v))
         self.Device=Device
 
 def peak_hz(iq,rate):
@@ -97,6 +100,67 @@ class Detection(unittest.TestCase):
         cfg={"receiver":{"device_serial":"0","gain_mode":"auto","gain_db":0,"ppm":0,"iq_sample_rate":240000}}
         with patch.object(sdr,"bridge_command",return_value=None):
             with self.assertRaisesRegex(RuntimeError,"SoapySDR"):sdr.start_iq_server(cfg,1,None,choice=dict(backend="soapy",label="HackRF",driver="hackrf",args="driver=hackrf"))
+
+class BiasTee(unittest.TestCase):
+    CFG={"receiver":{"device_serial":"0","gain_mode":"auto","gain_db":0,"ppm":0,"iq_sample_rate":240000,"bias_tee":True}}
+    def setUp(self):sdr._tflag.clear()
+    def test_off_by_default_and_only_literal_true_enables(self):
+        for v in (None,False,"true",1,"yes"):
+            self.assertFalse(sdr.bias_tee({"receiver":{} if v is None else {"bias_tee":v}}),v)
+        self.assertTrue(sdr.bias_tee(self.CFG))
+    def test_rtl_adds_T_when_tools_support_it(self):
+        usage=types.SimpleNamespace(returncode=1,stdout="",stderr="\t[-T enable bias-T on GPIO PIN 0 (works for rtl-sdr.com v3/v4 dongles)]\n")
+        with patch.object(sdr.ps,"tool_path",side_effect=lambda n:n),patch.object(sdr.subprocess,"run",return_value=usage) as run,patch.object(sdr.subprocess,"Popen") as popen:
+            sdr.start_iq_server(self.CFG,437800000,None,choice=dict(backend="rtl"))
+            cmd=sdr.audio_command(self.CFG,14230000,"usb",24000,choice=dict(backend="rtl"))
+        self.assertEqual(popen.call_args[0][0][:2],["rtl_tcp","-T"]);self.assertEqual(cmd[:2],["rtl_fm","-T"])
+        self.assertEqual([c[0][0] for c in run.call_args_list],[["rtl_tcp","-h"],["rtl_fm","-h"]])   # usage only, never rtl_biast
+    def test_rtl_old_tools_fall_back_to_rtl_biast_or_refuse(self):
+        calls=[]
+        def run(cmd,**k):calls.append(cmd);return types.SimpleNamespace(returncode=0,stdout="usage: rtl_tcp [-a listen address]",stderr="")
+        with patch.object(sdr.ps,"tool_path",side_effect=lambda n:n),patch.object(sdr.subprocess,"run",side_effect=run),patch.object(sdr.subprocess,"Popen") as popen:
+            sdr.start_iq_server(self.CFG,437800000,None,choice=dict(backend="rtl"))
+        self.assertNotIn("-T",popen.call_args[0][0]);self.assertEqual(calls[-1],["rtl_biast","-d","0","-b","1"])
+        sdr._tflag.clear()
+        with patch.object(sdr.ps,"tool_path",side_effect=lambda n:None if n=="rtl_biast" else n),patch.object(sdr.subprocess,"run",side_effect=run),patch.object(sdr.subprocess,"Popen") as popen:
+            with self.assertRaisesRegex(RuntimeError,"Bias-T"):sdr.start_iq_server(self.CFG,1,None,choice=dict(backend="rtl"))
+        popen.assert_not_called()
+    def test_bias_off_leaves_commands_unchanged(self):
+        cfg={"receiver":dict(self.CFG["receiver"],bias_tee=False)}
+        with patch.object(sdr.ps,"tool_path",side_effect=lambda n:n),patch.object(sdr.subprocess,"run") as run,patch.object(sdr.subprocess,"Popen") as popen:
+            sdr.start_iq_server(cfg,1,None,choice=dict(backend="rtl"));self.assertIsNone(sdr.release(cfg,dict(backend="rtl")))
+        self.assertNotIn("-T",popen.call_args[0][0]);run.assert_not_called()
+    def test_soapy_passes_flag_and_release_switches_off(self):
+        choice=dict(backend="soapy",label="Airspy",driver="airspy",args="driver=airspy")
+        with patch.object(sdr,"bridge_command",side_effect=lambda *a:["bridge",*a]),patch.object(sdr.subprocess,"Popen") as popen,\
+             patch.object(sdr.subprocess,"run",return_value=types.SimpleNamespace(returncode=0)) as run:
+            sdr.start_iq_server(self.CFG,1,None,choice=choice)
+            self.assertIn("--bias-tee",sdr.audio_command(self.CFG,1,"fm",48000,choice=choice))
+            self.assertTrue(sdr.release(self.CFG,choice))
+        self.assertIn("--bias-tee",popen.call_args[0][0]);self.assertEqual(run.call_args[0][0],["bridge","bias","--device","driver=airspy","off"])
+    def test_rtl_release_runs_rtl_biast_off_and_logs_failure(self):
+        log=io.StringIO()
+        with patch.object(sdr.ps,"tool_path",side_effect=lambda n:n),patch.object(sdr.subprocess,"run",return_value=types.SimpleNamespace(returncode=0)) as run:
+            self.assertTrue(sdr.release(self.CFG,dict(backend="rtl"),log))
+        self.assertEqual(run.call_args[0][0],["rtl_biast","-d","0","-b","0"])
+        with patch.object(sdr.ps,"tool_path",return_value=None):self.assertFalse(sdr.release(self.CFG,dict(backend="rtl"),log))
+        self.assertIn("unplug",log.getvalue())
+    def test_bridge_keys_per_driver(self):
+        for settings,key in ((("biastee",),"biastee"),(("biasT_ctrl","rfnotch_ctrl"),"biasT_ctrl"),(("bias_tx",),"bias_tx"),
+                             (("biastee_tx","biastee_rx"),"biastee_rx"),(("biastee_tx",),None),((),None)):
+            fake=FakeSoapy(settings=settings);self.assertEqual(bridge.bias_key(fake.Device("x")),key,settings)
+    def test_bridge_powers_on_then_off_on_close(self):
+        fake=FakeSoapy();rx=bridge.Receiver("driver=airspy",240000,fake,bias_tee=True);dev=fake.devices[-1]
+        bridge.handle_command(rx,14,0);bridge.handle_command(rx,14,1);rx.close()
+        self.assertEqual([c for c in dev.calls if c[0]=="set"],[("set","biastee","true"),("set","biastee","false"),("set","biastee","true"),("set","biastee","false")])
+        fake=FakeSoapy();rx=bridge.Receiver("driver=airspy",240000,fake);self.assertEqual(fake.devices[-1].calls[0],("set","biastee","false"))
+        with self.assertRaisesRegex(RuntimeError,"no Bias-T"):bridge.Receiver("driver=lime",240000,FakeSoapy(settings=()),bias_tee=True)
+    def test_bridge_bias_command(self):
+        fake=FakeSoapy(settings=("bias_tx",));a=bridge.parser().parse_args(["bias","--device","driver=hackrf","off"])
+        with patch("sys.stdout",io.StringIO()):
+            self.assertEqual(bridge.run_bias(a,fake),0);self.assertEqual(bridge.run_bias(a,FakeSoapy(settings=())),2)
+        self.assertEqual(fake.devices[0].calls,[("set","bias_tx","false")])
+        self.assertTrue(bridge.parser().parse_args(["tcp","--device","d","-f","1","--bias-tee"]).bias_tee)
 
 class Bridge(unittest.TestCase):
     def receiver(self,fake,rate,freq,**kw):

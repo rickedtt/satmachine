@@ -16,6 +16,7 @@ shared_stream=true
 continuous_norad_id=57172
 sdr_driver="auto"
 sdr_args=""
+bias_tee=false
 device_serial="REVIEW_NO_DEVICE"
 gain_mode="auto"
 gain_db=28.0
