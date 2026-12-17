@@ -5,7 +5,7 @@ speaker, one recorder per pass (through reliability.tick) and the refresh/discov
 Commands arrive in HOME/data/engine.sqlite3; status goes to HOME/data/engine-status.json.
 Receive only.
 """
-import datetime as dt,json,os,signal,sys,threading,time
+import datetime as dt,hmac,json,os,secrets,signal,sys,threading,time
 from station import HOME,config,ensure_home,iso,utcnow
 import process_registry as registry
 import platform_support as ps
@@ -32,6 +32,7 @@ class Engine:
     def __init__(self,children=None,timers=True,tick=True,clock=time.monotonic):
         self.children=dict(children or CHILDREN);self.state={n:Child() for n in self.children}
         self.clock=clock;self.stop=threading.Event();self.listening=False;self.timers=timers;self.tick_passes=tick
+        self.instance_id=secrets.token_hex(16)   # this engine generation; every external command must name it
         now=clock();self.next_job={"refresh":now+(0 if timers and not have_orbits() else FIRST_JOBS),"discovery":now+FIRST_JOBS};self.last_tick=0.
         self.adopted=[n for n in list(self.children)+registry.names("pass-") if registry.running(n)]
         for name in self.adopted:
@@ -77,7 +78,14 @@ class Engine:
         except Exception:return False
 
     # -- commands ---------------------------------------------------------------
+    def check_instance(self,args):
+        """Refuse a command not addressed to this engine generation (missing, null, empty, wrong type or old ID)."""
+        given=args.get("instance_id") if isinstance(args,dict) else None
+        if not isinstance(given,str) or not given or not hmac.compare_digest(given.encode(),self.instance_id.encode()):
+            raise PermissionError("Command is not for this station engine instance; it was refused")
+
     def command(self,name,args):
+        self.check_instance(args)
         if name=="listen":
             if self.running("manual"):raise RuntimeError("Ham-band reception is already active; stop it before starting another")
             self.halt("tracker",15);self.listening=True;self.launch("manual")
@@ -107,7 +115,7 @@ class Engine:
         c=engine_db()
         try:
             for row in c.execute("SELECT * FROM commands WHERE state='pending' ORDER BY id").fetchall():
-                try:result=self.command(row["name"],json.loads(row["args"] or "{}"));state="done"
+                try:result=self.command(row["name"],json.loads(row["args"] or "null"));state="done"
                 except Exception as exc:result={"error":str(exc)};state="error"
                 c.execute("UPDATE commands SET state=?,result=?,done_utc=? WHERE id=?",(state,json.dumps(result),iso(utcnow()),row["id"]))
             c.execute("DELETE FROM commands WHERE state!='pending' AND done_utc<?",(iso(utcnow()-dt.timedelta(days=1)),));c.commit()
@@ -143,7 +151,7 @@ class Engine:
         children={n:{"running":self.running(n),"pid":registry.pid(n),"restarts":self.state[n].restarts if n in self.state else 0,
                      "last_exit":self.state[n].last_exit if n in self.state else None,"last_error":registry.last_error(n),
                      "retry_in":max(0,round(self.state[n].next_try-now)) if n in self.state and not self.running(n) else 0} for n in names}
-        data={"pid":os.getpid(),"updated":time.time(),"updated_utc":iso(utcnow()),"home":str(HOME),"listening":self.listening,"children":children,
+        data={"pid":os.getpid(),"instance_id":self.instance_id,"updated":time.time(),"updated_utc":iso(utcnow()),"home":str(HOME),"listening":self.listening,"children":children,
               "next_refresh_in":round(self.next_job["refresh"]-now),"next_discovery_in":round(self.next_job["discovery"]-now)}
         path=HOME/"data/engine-status.json";tmp=path.with_name(path.name+f".{os.getpid()}.tmp")
         tmp.write_text(json.dumps(data,indent=1),encoding="utf-8");tmp.replace(path)

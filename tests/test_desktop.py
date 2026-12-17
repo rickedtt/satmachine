@@ -116,18 +116,59 @@ class Supervisor(unittest.TestCase):
         self.assertTrue(registry.running("decoder"));self.assertNotEqual(registry.pid("decoder"),pid)
     def test_listen_hands_receiver_from_tracker(self):
         self.step();self.assertTrue(registry.running("tracker"))
-        self.e.command("listen",{})
+        self.e.command("listen",self.me())
         self.assertFalse(registry.running("tracker"));self.assertTrue(registry.running("manual"));self.assertTrue(registry.running("speaker"))
         self.step();self.assertFalse(registry.running("tracker"))         # held off while listening
-        with self.assertRaises(RuntimeError):self.e.command("listen",{})
-        self.e.command("stop_listen",{});self.step()
+        with self.assertRaises(RuntimeError):self.e.command("listen",self.me())
+        self.e.command("stop_listen",self.me());self.step()
         self.assertFalse(registry.running("manual"));self.assertTrue(registry.running("tracker"))
+    def me(self):return {"instance_id":self.e.instance_id}
+    def queue(self,*rows):
+        c=control.engine_db();ids=[c.execute("INSERT INTO commands(name,args) VALUES(?,?)",row).lastrowid for row in rows];c.commit();c.close()
+        return ids
+    def results(self,ids):
+        c=control.engine_db();rows={r["id"]:(r["state"],json.loads(r["result"] or "{}")) for r in c.execute("SELECT id,state,result FROM commands").fetchall()};c.close()
+        return [rows[i] for i in ids]
     def test_commands_through_database(self):
-        c=control.engine_db();c.execute("INSERT INTO commands(name,args) VALUES('speaker_on','{}'),('bogus','{}')");c.commit();c.close()
+        me=json.dumps(self.me())
+        ids=self.queue(("speaker_on",me),("bogus",me))
         self.step()
-        c=control.engine_db();rows=c.execute("SELECT name,state,result FROM commands ORDER BY id").fetchall();c.close()
-        self.assertEqual([(r["name"],r["state"]) for r in rows][-2:],[("speaker_on","done"),("bogus","error")])
+        self.assertEqual([state for state,_ in self.results(ids)],["done","error"])
         self.assertTrue(registry.running("speaker"))
+    def test_external_commands_need_this_engine_instance(self):
+        old=engine.Engine(self.children,timers=False,tick=False,clock=lambda:self.clock[0])   # an earlier generation
+        self.assertNotEqual(old.instance_id,self.e.instance_id);self.assertEqual(len(self.e.instance_id),32)
+        refused=(None,"","null","{}","[]",'"x"','{"instance_id":null}','{"instance_id":""}','{"instance_id":0}','{"instance_id":[]}',
+                 '{"instance_id":%s}'%json.dumps(old.instance_id),'{"instance_id":%s}'%json.dumps(self.e.instance_id.upper()),
+                 '{"instance_id":%s}'%json.dumps(self.e.instance_id+" "),'{"instance_id":%s}'%json.dumps(self.e.instance_id[:-1]))
+        for name in control.ENGINE_COMMANDS:
+            with self.subTest(name):
+                ids=self.queue(*[(name,args) for args in refused]);self.step()
+                for (state,result),args in zip(self.results(ids),refused):
+                    self.assertEqual(state,"error",args);self.assertIn("not for this station engine instance",result["error"])
+                for args in (None,{},[],{"instance_id":None},{"instance_id":""},{"instance_id":old.instance_id}):
+                    with self.assertRaises(PermissionError):self.e.command(name,args)
+        self.assertFalse(self.e.stop.is_set());self.assertFalse(self.e.listening)          # no refused shutdown/listen ran
+        self.assertFalse(registry.running("speaker"));self.assertFalse(registry.running("manual"))
+        ids=self.queue(("speaker_on",json.dumps(self.me())));self.step()                 # the current ID is accepted
+        self.assertEqual(self.results(ids)[0][0],"done");self.assertTrue(registry.running("speaker"))
+        status=json.loads((station.HOME/"data/engine-status.json").read_text(encoding="utf-8"))
+        self.assertEqual(status["instance_id"],self.e.instance_id)
+    def test_send_names_the_running_instance(self):
+        self.step()
+        with patch.object(control,"engine_running",return_value=True):
+            self.assertEqual(control.current_instance_id(),self.e.instance_id)
+            with self.assertRaises(ValueError):control.send("refresh",wait=.1,instance_id=self.e.instance_id)   # callers cannot choose it
+            control.send("speaker_on",wait=.1)
+        c=control.engine_db();args=json.loads(c.execute("SELECT args FROM commands ORDER BY id DESC LIMIT 1").fetchone()[0]);c.close()
+        self.assertEqual(args,{"instance_id":self.e.instance_id})
+        self.step();self.assertTrue(registry.running("speaker"))
+        for bad in ({},{"instance_id":None},{"instance_id":""}):
+            with patch.object(control,"engine_running",return_value=True),patch.object(control,"engine_status",return_value=dict(bad,fresh=True)),\
+                 patch.object(control,"start_engine",return_value=False):
+                self.assertIsNone(control.current_instance_id())
+                with self.assertRaises(RuntimeError):control.send("refresh",wait=.1)            # never queued without an ID
+                self.assertEqual(control.send("shutdown",wait=.1)["message"],"Station engine is not running")
     def test_adopts_running_children(self):
         self.step();pid=registry.pid("decoder")
         registry._procs.clear()                                         # as if the engine restarted
@@ -136,7 +177,7 @@ class Supervisor(unittest.TestCase):
         self.assertEqual(registry.pid("decoder"),pid)
         registry.stop("decoder",5)
     def test_shutdown_stops_everything(self):
-        self.step();self.e.command("listen",{});self.e.shutdown()
+        self.step();self.e.command("listen",self.me());self.e.shutdown()
         self.assertEqual([n for n in self.children if registry.running(n)],[])
 
 class Locks(unittest.TestCase):
