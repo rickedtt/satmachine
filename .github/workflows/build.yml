@@ -110,7 +110,7 @@ jobs:
           if ((Get-FileHash "$work/api.run" -Algorithm SHA256).Hash.ToLower() -ne $env:SDRPLAY_RUN_SHA256) { throw "SDRplay API installer checksum mismatch" }
           Push-Location "$work/api"; & "C:\Program Files\Git\bin\bash.exe" -c "sh ../api.run --tar xf"; if ($LASTEXITCODE -ne 0) { throw "could not unpack the API headers" }; Pop-Location
           $hdr = Get-Content "$work/api/inc/*.h" -Raw
-          $names = [regex]::Matches(($hdr -join "`n"), '_SDRPLAY_DLL_QUALIFIER\s+\w+\s+(sdrplay_api_\w+)\s*\(') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+          $names = [regex]::Matches(($hdr -join "`n"), '_SDRPLAY_DLL_QUALIFIER\s+[\w\s\*]*?\b(sdrplay_api_\w+)\s*\(') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
           if ($names.Count -lt 10) { throw "too few API functions found in the headers ($($names.Count))" }
           Set-Content "$work/sdrplay_api.def" (@("LIBRARY sdrplay_api","EXPORTS") + $names)
           $lib = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find "VC\Tools\MSVC\**\bin\Hostx64\x64\lib.exe" | Select-Object -First 1
