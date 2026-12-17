@@ -15,11 +15,11 @@ for mode in ("AVT24","MP73-N"):
   audio,rate=sf.read(str(base/"signal.wav"),dtype="float32")
  m={"state":"recording","test":True,"satellite":"EXTENDED-HEADER-TEST","norad_id":57172,"actual_start_utc":iso(utcnow()),"nominal_frequency_hz":437625000,"sstv_mode":"Auto"}
  sf.write(str(p/"original.wav"),audio[:20*rate],rate,subtype="PCM_16");atomic_json(p/"manifest.json",m);scan_archive(p)
- state=json.loads((p/"decode-state.json").read_text());assert not state["images"],state;assert state.get("preview"),state
+ state=json.loads((p/"decode-state.json").read_text(encoding="utf-8"));assert not state["images"],state;assert state.get("preview"),state
  sf.write(str(p/"original.wav"),audio,rate,subtype="PCM_16");m["state"]="recorded";atomic_json(p/"manifest.json",m);scan_archive(p,True)
- state=json.loads((p/"decode-state.json").read_text());assert len(state["images"])==1,state
- metadata=json.loads(Path(state["images"][0]["path"]).with_suffix(".json").read_text())
+ state=json.loads((p/"decode-state.json").read_text(encoding="utf-8"));assert len(state["images"])==1,state
+ metadata=json.loads(Path(state["images"][0]["path"]).with_suffix(".json").read_text(encoding="utf-8"))
  if mode=="AVT24":assert state["images"][0]["complete"],state
  else:assert not metadata["audio_offset_verified"] and metadata["elevation_degrees"] is None and metadata.get("reception_time_basis"),metadata
- scan_archive(p,True);assert len(json.loads((p/"decode-state.json").read_text())["images"])==1
+ scan_archive(p,True);assert len(json.loads((p/"decode-state.json").read_text(encoding="utf-8"))["images"])==1
  print("PASS",mode,"live partial + full image, timing caveat / extended header handled, repeat scan deduplicated",flush=True)

@@ -22,7 +22,7 @@ with wave.open(str(p/"original.wav"),"wb") as w:
    if len(vals):
     pcm=decoder.feed(vals);w.writeframes(pcm.tobytes());frames+=len(pcm)
 atomic_json(p/"manifest.json",{"state":"recorded","test":True,"satellite":"FM-CHAIN-TEST","norad_id":57172,"actual_start_utc":iso(utcnow()),"nominal_frequency_hz":437625000,"sstv_mode":"Robot 36"})
-scan_archive(p,final=True);state=json.loads((p/"decode-state.json").read_text())
+scan_archive(p,final=True);state=json.loads((p/"decode-state.json").read_text(encoding="utf-8"))
 assert len(state["images"])==1 and state["images"][0]["complete"],state
 from PIL import Image
 with Image.open(state["images"][0]["path"]) as im:assert im.getpixel((40,40))[0]>150

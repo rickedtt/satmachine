@@ -25,7 +25,7 @@ DUMMY.write_text(textwrap.dedent(f"""
         while True:time.sleep(.05)
     except KeyboardInterrupt:
         open(os.environ["SATMACHINE_LOG"]+".graceful","w").write("ok")
-"""))
+"""),encoding="utf-8")
 
 def fake_command(module,*args):return [sys.executable,str(DUMMY),module,*args]
 
@@ -46,14 +46,14 @@ class Registry(unittest.TestCase):
         self.assertIsNone(registry.start("alpha","sleepy"))               # already running: not doubled
         self.assertTrue(wait(lambda:Path(str(registry.log_path("alpha"))+".ready").exists()))
         self.assertTrue(registry.stop("alpha",5));self.assertFalse(registry.running("alpha"))
-        self.assertEqual(Path(str(registry.log_path("alpha"))+".graceful").read_text(),"ok")
+        self.assertEqual(Path(str(registry.log_path("alpha"))+".graceful").read_text(encoding="utf-8"),"ok")
         self.assertFalse(registry.pid_file("alpha").exists())
     def test_crash_exit_code_recorded(self):
         registry.start("beta","crash")
         self.assertTrue(wait(lambda:not registry.running("beta")))
         self.assertEqual(registry.exit_code("beta"),3)
     def test_stale_pid_file_is_not_running(self):
-        registry.pid_file("ghost").write_text(json.dumps({"pid":2**22+12345,"module":"x"}))
+        registry.pid_file("ghost").write_text(json.dumps({"pid":2**22+12345,"module":"x"}),encoding="utf-8")
         self.assertFalse(registry.running("ghost"));self.assertFalse(registry.stop("ghost"))
 
 class ChildFailures(unittest.TestCase):
@@ -99,7 +99,7 @@ class Supervisor(unittest.TestCase):
         st=self.e.state["notify"];self.assertEqual(st.last_exit,3);self.assertEqual(st.failures,1)
         self.step();self.assertEqual(st.restarts,1)                    # still backing off (5 s)
         self.step(advance=6);self.assertEqual(st.restarts,2)
-        status=json.loads((station.HOME/"data/engine-status.json").read_text())
+        status=json.loads((station.HOME/"data/engine-status.json").read_text(encoding="utf-8"))
         self.assertTrue(status["children"]["decoder"]["running"]);self.assertEqual(status["pid"],os.getpid())
     def test_listening_waits_for_a_receiver(self):
         self.e.listening=True;self.e.state["manual"].wall_started=time.time()-5
@@ -142,7 +142,7 @@ class Supervisor(unittest.TestCase):
 class Locks(unittest.TestCase):
     def test_exclusive_lock_excludes_second_holder(self):
         path=Path(TMP.name)/"x.lock"
-        with open(path,"a") as a,open(path,"a") as b:
+        with open(path,"a",encoding="utf-8") as a,open(path,"a",encoding="utf-8") as b:
             ps.lock(a,blocking=False)
             with self.assertRaises(BlockingIOError):ps.lock(b,blocking=False)
             ps.unlock(a);ps.lock(b,blocking=False);ps.unlock(b)
@@ -155,12 +155,12 @@ class Locks(unittest.TestCase):
 
 class Settings(unittest.TestCase):
     def test_update_toml_round_trip_with_backup(self):
-        path=Path(TMP.name)/"t.toml";path.write_text('top=1\n[station]\ncallsign="A"\n[[satellites]]\nname="X"\nnorad_id=5\n')
+        path=Path(TMP.name)/"t.toml";path.write_text('top=1\n[station]\ncallsign="A"\n[[satellites]]\nname="X"\nnorad_id=5\n',encoding="utf-8")
         control.update_toml(path,{"station":{"callsign":"N0CALL","place":'Q "town"'}})
         import tomllib
-        data=tomllib.loads(path.read_text())
+        data=tomllib.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(data["station"],{"callsign":"N0CALL","place":'Q "town"'});self.assertEqual(data["satellites"],[{"name":"X","norad_id":5}]);self.assertEqual(data["top"],1)
-        self.assertIn('callsign="A"',path.with_suffix(".toml.bak").read_text())
+        self.assertIn('callsign="A"',path.with_suffix(".toml.bak").read_text(encoding="utf-8"))
     def test_save_settings_validates(self):
         for bad in ({"station":{"latitude":"91"}},{"station":{"nope":1}},{"receiver":{"gain_mode":"loud"}},{"station":{"timezone":"Mars/Base"}},
                     {"receiver":{"iq_sample_rate":250000}},{"station":{"location_configured":"yes"}},{"bogus":{}}):
@@ -172,8 +172,8 @@ class Settings(unittest.TestCase):
         self.assertTrue(station.config()["satellites"])                # catalog entries still merge
     def test_email_password_kept_out_of_toml(self):
         control.setup_email("a@example.invalid","b@example.invalid","smtp.example.invalid",465,"secret-test-only",True)
-        text=control.MAIL_PATH.read_text();self.assertNotIn("secret-test-only",text)
-        secret=Path(control.email_settings()["password_file"]);self.assertEqual(secret.read_text(),"secret-test-only")
+        text=control.MAIL_PATH.read_text(encoding="utf-8");self.assertNotIn("secret-test-only",text)
+        secret=Path(control.email_settings()["password_file"]);self.assertEqual(secret.read_text(encoding="utf-8"),"secret-test-only")
         if os.name=="posix":self.assertEqual(secret.stat().st_mode&0o777,0o600)
         with self.assertRaises(ValueError):control.setup_email("bad","b@example.invalid")
 
@@ -195,12 +195,12 @@ class Behaviour(unittest.TestCase):
     def test_qsstv_only_mode_records_note_without_qsstv(self):
         import general_decoder,wave
         a=Path(TMP.name)/"archive/2026-12-16/drm";(a/"images").mkdir(parents=True,exist_ok=True)
-        (a/"manifest.json").write_text(json.dumps({"state":"recorded","actual_start_utc":"2026-12-16T00:00:00Z","sstv_mode":"DRM","satellite":"T","norad_id":1,"nominal_frequency_hz":1,"test":True}))
+        (a/"manifest.json").write_text(json.dumps({"state":"recorded","actual_start_utc":"2026-12-16T00:00:00Z","sstv_mode":"DRM","satellite":"T","norad_id":1,"nominal_frequency_hz":1,"test":True}),encoding="utf-8")
         with wave.open(str(a/"original.wav"),"wb") as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(12000);w.writeframes(bytes(48000))
         with patch.object(general_decoder,"qsstv_available",return_value=False),patch.object(general_decoder.subprocess,"run") as run:
             general_decoder.scan_general(a,final=True)
         run.assert_not_called()
-        state=json.loads((a/"decode-state.json").read_text());self.assertIn("not installed",state["note"]);self.assertTrue((a/"original.wav").exists())
+        state=json.loads((a/"decode-state.json").read_text(encoding="utf-8"));self.assertIn("not installed",state["note"]);self.assertTrue((a/"original.wav").exists())
     def test_sandbox_falls_back_when_bwrap_blocked(self):
         ps._SANDBOX.clear()
         with patch.object(ps,"IS_WIN",False),patch.object(ps.shutil,"which",return_value="/usr/bin/bwrap"),\

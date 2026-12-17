@@ -23,12 +23,12 @@ pcm=np.concatenate(chunks)
 def write(data):
  with wave.open(str(p/"original.wav"),"wb") as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(48000);w.writeframes(data.tobytes())
 m={"state":"recording","test":True,"satellite":"PD120-FM-TEST","norad_id":25544,"actual_start_utc":iso(utcnow()),"nominal_frequency_hz":145800000,"sstv_mode":"PD120"}
-write(pcm[:60*48000]);atomic_json(p/"manifest.json",m);scan_archive(p);state=json.loads((p/"decode-state.json").read_text());assert state["preview"]["progress_percent"]>10,state;assert not state["images"],state
+write(pcm[:60*48000]);atomic_json(p/"manifest.json",m);scan_archive(p);state=json.loads((p/"decode-state.json").read_text(encoding="utf-8"));assert state["preview"]["progress_percent"]>10,state;assert not state["images"],state
 write(pcm);m["state"]="recorded";atomic_json(p/"manifest.json",m);digest=hashlib.sha256((p/"original.wav").read_bytes()).hexdigest();scan_archive(p,True)
-state=json.loads((p/"decode-state.json").read_text());assert len(state["images"])==1,state;assert state["images"][0]["complete"],state
+state=json.loads((p/"decode-state.json").read_text(encoding="utf-8"));assert len(state["images"])==1,state;assert state["images"][0]["complete"],state
 with Image.open(state["images"][0]["path"]) as result:
  assert result.size==(640,496),result.size
  assert result.getpixel((80,80))[0]>150,result.getpixel((80,80))
-scan_archive(p,True);assert len(json.loads((p/"decode-state.json").read_text())["images"])==1
+scan_archive(p,True);assert len(json.loads((p/"decode-state.json").read_text(encoding="utf-8"))["images"])==1
 assert hashlib.sha256((p/"original.wav").read_bytes()).hexdigest()==digest
 print("PASS: PD120 file-only FM IQ -> production odd-byte IQ/filter/demod -> growing WAV/live preview -> complete image, correct dimensions/colors, dedup, original preserved",p,flush=True)

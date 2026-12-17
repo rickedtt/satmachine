@@ -6,11 +6,11 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 from station import ROOT,config,iso,utcnow
 from receive import LOCK,atomic_json,write_live
 cfg=config();seconds=int(sys.argv[1]) if len(sys.argv)>1 else 600
-lock=LOCK.open("a");fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+lock=LOCK.open("a",encoding="utf-8");fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
 stamp=utcnow();p=Path(cfg["archive"]["root"])/stamp.strftime("%Y-%m-%d")/("HF-14230-USB_"+stamp.strftime("%Y%m%dT%H%M%SZ"));p.mkdir(parents=True);(p/"images").mkdir()
 assert shutil.disk_usage(p).free>2*1024**3+seconds*48000
 m={"state":"starting","satellite":"HF 14.230 MHz USB","norad_id":None,"nominal_frequency_hz":14230000,"sstv_mode":"Auto-detect","receive_only":True,"test":False,"station":cfg["station"],"errors":[],"archive":str(p),"recording_requested_end_utc":iso(stamp+dt.timedelta(seconds=seconds)),"receiver":{"software":"rtl_fm","modulation":"USB","device_serial":cfg["receiver"]["device_serial"],"audio_sample_rate":24000},"note":"Temporary terrestrial SSTV reception attempt; no satellite identity or orbital elevation applies"}
-atomic_json(p/"manifest.json",m);log=(p/"reception.log").open("w")
+atomic_json(p/"manifest.json",m);log=(p/"reception.log").open("w",encoding="utf-8")
 proc=subprocess.Popen(["rtl_fm","-d",cfg["receiver"]["device_serial"],"-f","14230000","-M","usb","-s","24000","-r","24000","-g",str(cfg["receiver"]["gain_db"]),"-p",str(cfg["receiver"]["ppm"]),"-F","9","-"],stdout=subprocess.PIPE,stderr=log)
 stopped=False
 def stop(sig,frame):

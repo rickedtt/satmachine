@@ -5,6 +5,7 @@ and a UTF-8 station.toml crashed the program at start). FILE-ONLY: parses source
 import ast,os,subprocess,sys,tempfile,unittest
 from pathlib import Path
 REPO=Path(__file__).resolve().parents[1]
+SKIP_DIRS={".git",".venv","venv","build","dist","node_modules","__pycache__","target"}
 NOT_FILES={"os","wave","sf","soundfile","Image","tarfile","zipfile","gzip","webbrowser","sd","sounddevice","subprocess","io","codecs"}
 
 def unencoded(path):
@@ -23,8 +24,18 @@ def unencoded(path):
 
 class TextEncoding(unittest.TestCase):
     def test_all_text_io_names_utf8(self):
-        bad=[f"{p.relative_to(REPO)}:{line}" for d in ("src","satmachine") for p in sorted((REPO/d).rglob("*.py")) for line in unencoded(p)]
+        """Every .py in the repository: program, bin scripts, packaging, tools, tests and vendored code."""
+        files=[p for p in sorted(REPO.rglob("*.py")) if not set(p.relative_to(REPO).parts)&SKIP_DIRS]
+        self.assertGreater(len(files),80)
+        bad=[f"{p.relative_to(REPO)}:{line}" for p in files for line in unencoded(p)]
         self.assertEqual(bad,[],"text I/O without encoding=\"utf-8\"")
+    def test_windows_build_runs_in_utf8_mode(self):
+        """Second guard for the frozen .exe: Python UTF-8 mode, so a missed encoding= still reads UTF-8."""
+        spec=(REPO/"packaging/windows/satmachine.spec").read_text(encoding="utf-8")
+        self.assertIn('"X utf8_mode=1"',spec);self.assertEqual(spec.count("UTF8,"),2)
+    def test_bundled_satellite_catalog_is_utf8(self):
+        """The reported crash: config/presets.json holds UTF-8 text that cp1252 cannot decode (byte 0x8d)."""
+        import json;json.loads((REPO/"config/presets.json").read_bytes().decode("utf-8"))
     def test_station_startup_reads_non_ascii_config_without_locale_default(self):
         """The crash itself: station.toml with non-ASCII text, read at start. EncodingWarning is an error,
         so any read that falls back to the locale code page (cp1252 on Windows) fails here on Linux too."""

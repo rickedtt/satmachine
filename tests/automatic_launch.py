@@ -3,7 +3,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path.cwd()/"src"))
 from station import ROOT,iso,utcnow
 deadline=time.monotonic()+240
-while subprocess.run(["systemctl","--user","is-active","satellite-sstv-hf-test.service"],capture_output=True,text=True).stdout.strip()=="active":
+while subprocess.run(["systemctl","--user","is-active","satellite-sstv-hf-test.service"],capture_output=True,text=True,encoding="utf-8").stdout.strip()=="active":
  if time.monotonic()>deadline:raise RuntimeError("HF still active; did not interrupt reception")
  time.sleep(2)
 c=sqlite3.connect(ROOT/"data/station.sqlite3",timeout=15);c.row_factory=sqlite3.Row
@@ -17,7 +17,7 @@ try:
   row=c.execute("SELECT * FROM passes WHERE id=?",(pid,)).fetchone()
   if row["status"]=="running":saw_running=True
   if row["status"]=="recorded":
-   m=json.loads((Path(row["archive_path"])/"manifest.json").read_text())
+   m=json.loads((Path(row["archive_path"])/"manifest.json").read_text(encoding="utf-8"))
    assert saw_running and not m["errors"] and m["audio_duration_seconds"]>=24,m
    lateness=(dt.datetime.fromisoformat(m["actual_start_utc"].replace("Z","+00:00"))-start).total_seconds()
    assert lateness<6,lateness
