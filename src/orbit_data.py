@@ -1,14 +1,24 @@
 """Validated orbit downloads with independent public sources; no control of radios."""
-import datetime as dt,json,urllib.request,time
+import datetime as dt,json,urllib.parse,urllib.request,time
 from pathlib import Path
 from skyfield.api import EarthSatellite,load
 from station import ROOT,HOME,utcnow
-CACHE={}
+CACHE={};FAILED={}
+# CelesTrak blocks addresses that download too often. One refresh asks CelesTrak once, for its
+# whole amateur group, and AMSAT once; only satellites missing from both are asked for one by
+# one (SatNOGS first). A host that fails once is not asked again in the same refresh.
+CELESTRAK_GROUP="https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=tle"
+AMSAT_BARE="https://www.amsat.org/tle/current/nasabare.txt"
 def download(url):
  if url in CACHE:return CACHE[url]
- with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"SATMACHINE/0.3 (receive-only)"}),timeout=15) as response:
-  data=response.read(2_000_001)
-  if len(data)>2_000_000:raise ValueError("Orbital source too large")
+ host=urllib.parse.urlparse(url).hostname
+ if host in FAILED:raise OSError(f"{host} already failed in this refresh: {FAILED[host]}")
+ try:
+  with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"SATMACHINE (receive-only; daily orbit refresh)"}),timeout=15) as response:
+   data=response.read(2_000_001)
+ except Exception as exc:
+  FAILED[host]=type(exc).__name__+" "+str(exc)[:80];raise
+ if len(data)>2_000_000:raise ValueError("Orbital source too large")
  CACHE[url]=data
  return data
 def validate(norad,name,line1,line2):
@@ -22,7 +32,7 @@ def validate(norad,name,line1,line2):
  if abs((utcnow()-sat.epoch.utc_datetime()).total_seconds())>7*86400:raise ValueError("Orbital epoch older than seven-day limit")
  return name.removeprefix("0 "),line1,line2
 def fetch(norad):
- sources=[f"https://celestrak.org/NORAD/elements/gp.php?CATNR={norad}&FORMAT=TLE","https://www.amsat.org/tle/current/nasabare.txt",f"https://db.satnogs.org/api/tle/?norad_cat_id={norad}"];errors=[]
+ sources=[CELESTRAK_GROUP,AMSAT_BARE,f"https://db.satnogs.org/api/tle/?norad_cat_id={norad}",f"https://celestrak.org/NORAD/elements/gp.php?CATNR={norad}&FORMAT=TLE"];errors=[]
  for url in sources:
   try:
    data=download(url)

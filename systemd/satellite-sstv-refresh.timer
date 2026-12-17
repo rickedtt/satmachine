@@ -1,9 +1,9 @@
 [Unit]
-Description=Refresh satellite orbital data every six hours
+Description=Refresh satellite orbital data once a day (CelesTrak blocks frequent downloads)
 
 [Timer]
 OnBootSec=3min
-OnUnitActiveSec=6h
+OnUnitActiveSec=24h
 RandomizedDelaySec=5min
 Persistent=true
 

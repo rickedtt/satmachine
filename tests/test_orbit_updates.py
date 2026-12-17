@@ -29,6 +29,37 @@ class OrbitChecks(unittest.TestCase):
   with patch.object(orbit_data,"download",side_effect=download):
    result=orbit_data.fetch(57172)
   self.assertIn("amsat.org",result[3]);self.assertEqual(result[1],row["line1"])
+ def test_one_celestrak_request_per_refresh_and_failed_host_not_retried(self):
+  row=self.good;body=(row["name"]+"\n"+row["line1"]+"\n"+row["line2"]+"\n").encode();calls=[]
+  class Reply:
+   def __init__(self,url):self.url=url
+   def __enter__(self):return self
+   def __exit__(self,*a):return False
+   def read(self,n):return body
+  def urlopen(req,timeout):
+   calls.append(req.full_url)
+   if "amsat" in req.full_url:raise OSError("offline")
+   return Reply(req.full_url)
+  with patch.dict(orbit_data.CACHE,clear=True),patch.dict(orbit_data.FAILED,clear=True),patch.object(orbit_data.urllib.request,"urlopen",side_effect=urlopen):
+   for _ in range(3):self.assertEqual(orbit_data.fetch(57172)[3],orbit_data.CELESTRAK_GROUP)
+   self.assertEqual(calls,[orbit_data.CELESTRAK_GROUP])
+   with self.assertRaises(RuntimeError):orbit_data.fetch(25544)
+  self.assertEqual(sum("celestrak" in u for u in calls),2,calls);self.assertEqual(sum("amsat" in u for u in calls),1,calls)
+ def test_each_satellite_downloaded_at_most_once_a_day(self):
+  now=station.utcnow();fetches=[]
+  def fetch(n):fetches.append(n);raise OSError("offline")
+  with patch.object(station,"fetch_tle",side_effect=fetch):
+   self.c.execute("DELETE FROM orbital_checks") if self.c.execute("SELECT name FROM sqlite_master WHERE name='orbital_checks'").fetchone() else None;self.c.commit()
+   with patch.object(reliability,"fresh",return_value=True):
+    reliability.refresh_tle(argparse.Namespace(norad=57172));reliability.refresh_tle(argparse.Namespace(norad=57172))
+    self.assertEqual(fetches,[57172])
+    with patch.object(reliability,"utcnow",return_value=now+dt.timedelta(hours=24)):reliability.refresh_tle(argparse.Namespace(norad=57172))
+    self.assertEqual(fetches,[57172,57172])
+   with patch.object(reliability,"fresh",return_value=False):
+    with patch.object(reliability,"utcnow",return_value=now+dt.timedelta(hours=25)),self.assertRaises(RuntimeError):reliability.refresh_tle(argparse.Namespace(norad=57172))
+    self.assertEqual(len(fetches),2)
+    with patch.object(reliability,"utcnow",return_value=now+dt.timedelta(hours=26,minutes=5)),self.assertRaises(RuntimeError):reliability.refresh_tle(argparse.Namespace(norad=57172))
+    self.assertEqual(len(fetches),3)
  def test_offline_retains_valid_cache(self):
   before=self.good.copy()
   with patch.object(station,"fetch_tle",side_effect=OSError("offline")):reliability.refresh_tle(argparse.Namespace(norad=57172))

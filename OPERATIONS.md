@@ -427,7 +427,7 @@ It is never given fabricated fresh epochs/passes. Its low inclination also limit
 
 ### Automatic Kepler/TLE updates for each satellite
 The enabled satellite-sstv-refresh.timer starts after boot (3 min plus random delay)
-and every six hours plus jitter. The existing refresh.service runs source refresh,
+and once a day plus jitter (each satellite at most once a day; CelesTrak blocks frequent downloads). The existing refresh.service runs source refresh,
 orbital refresh, then pass reconciliation. All verified catalog NORAD IDs and active
 event NORAD IDs are included automatically, not just ISS/UMKA.
 

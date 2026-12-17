@@ -118,7 +118,7 @@ class MainWindow(QMainWindow):
         return scroll(w)
     def tab_keps(self):
         w=QWidget();v=QVBoxLayout(w);top=QHBoxLayout();b=QPushButton("Refresh Keps now");b.clicked.connect(lambda:self.act(control.refresh))
-        top.addWidget(QLabel("Automatic at start and every six hours. A valid cached orbit survives a download failure."),1);top.addWidget(b);v.addLayout(top)
+        top.addWidget(QLabel("Automatic once a day; each satellite is downloaded at most once a day. A valid cached orbit survives a download failure."),1);top.addWidget(b);v.addLayout(top)
         self.keps=QTableWidget(0,5);self.keps.setHorizontalHeaderLabels(["Satellite","NORAD","Fresh","Epoch (UTC)","Last check"]);self.keps.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.keps.setEditTriggers(QTableWidget.NoEditTriggers);v.addWidget(self.keps,1);return w
     def tab_settings(self):
