@@ -38,15 +38,28 @@ if [ "$SYSTEM" = 1 ]; then
     *" fedora "*|*" rhel "*)
       $SUDO dnf install -y --refresh python3 pipx rtl-sdr portaudio libsndfile bubblewrap xcb-util-cursor alsa-utils;;
     *" arch "*)
-      PKGS="python python-pipx rtl-sdr portaudio libsndfile bubblewrap xcb-util-cursor alsa-utils"
+      PKGS="python python-pipx rtl-sdr portaudio libsndfile bubblewrap xcb-util-cursor alsa-utils soapysdr"
       PACMAN_YES=""; [ -t 0 ] || PACMAN_YES=--noconfirm
       if command -v omarchy >/dev/null 2>&1 || grep -qis '^\(ID\|NAME\|PRETTY_NAME\)=.*omarchy' /etc/os-release; then
-        # Omarchy blocks direct pacman system upgrades (pre-transaction hook): upgrade through its own
-        # updater, then install only what is missing. After a full upgrade this is not a partial upgrade.
-        say "Omarchy: updating the system with 'omarchy update' first"
-        omarchy update || { echo "'omarchy update' did not finish. Run it on its own, fix anything it reports, then rerun ./install.sh." >&2; exit 1; }
-        $SUDO pacman -S --needed $PACMAN_YES $PKGS || {
-          echo "pacman could not install: $PKGS. Run 'omarchy update' again, then rerun ./install.sh." >&2; exit 1; }
+        # Omarchy: system upgrades belong to 'omarchy update' (a pacman hook blocks direct ones, and it
+        # needs 10 GiB free). Don't upgrade here: install only what is missing, against the current database.
+        MISSING=$(pacman -T $PKGS || true)
+        if [ -z "$MISSING" ]; then
+          say "Omarchy: all required packages are already installed"
+        else
+          say "Omarchy: installing $(echo $MISSING)"
+          LOG=$(mktemp)
+          $SUDO env OMARCHY_ALLOW_DIRECT_PACMAN=1 pacman -S --needed $PACMAN_YES $MISSING 2>&1 | tee "$LOG" || true
+          if [ -n "$(pacman -T $MISSING || true)" ]; then
+            if grep -qiE "404|failed retrieving file|could not satisfy|conflicting files|not found" "$LOG"; then
+              echo "The package database is older than the mirrors. Run 'omarchy update' first, then rerun ./install.sh." >&2
+            else
+              echo "pacman could not install: $(echo $MISSING). Install them yourself, then rerun ./install.sh --no-system." >&2
+            fi
+            rm -f "$LOG"; exit 1
+          fi
+          rm -f "$LOG"
+        fi
       else
         # Arch does not support partial upgrades: sync and upgrade together (-Syu), or a stale package
         # database makes pacman fetch versions the mirrors have already dropped (404) or hit file
@@ -68,7 +81,7 @@ if [ "$SYSTEM" = 1 ]; then
   case "$FAMILY" in
     *" debian "*|*" ubuntu "*) SOAPY="soapysdr-tools python3-soapysdr python3-numpy soapysdr-module-all soapysdr0.8-module-all"; PM="$SUDO apt-get install -y";;
     *" fedora "*|*" rhel "*) SOAPY="SoapySDR python3-SoapySDR python3-numpy soapy-rtlsdr soapy-airspy soapy-hackrf soapy-lms7 soapy-uhd"; PM="$SUDO dnf install -y";;
-    *" arch "*) SOAPY="soapysdr python-numpy soapyrtlsdr soapyhackrf soapyairspy soapylms7 soapyuhd"; PM="$SUDO pacman -S --needed --noconfirm";;
+    *" arch "*) SOAPY="soapysdr python-numpy soapyrtlsdr soapyhackrf soapyairspy soapylms7 soapyuhd"; PM="$SUDO env OMARCHY_ALLOW_DIRECT_PACMAN=1 pacman -S --needed --noconfirm";;
     *" suse "*|*" opensuse "*) SOAPY="soapy-sdr python3-SoapySDR python3-numpy soapysdr0.8-module-rtlsdr soapysdr0.8-module-airspy soapysdr0.8-module-hackrf soapysdr0.8-module-lms7"; PM="$SUDO zypper --non-interactive install";;
   esac
   for pkg in $SOAPY; do $PM "$pkg" >/dev/null 2>&1 || echo "  (package $pkg not available here; skipped)"; done
