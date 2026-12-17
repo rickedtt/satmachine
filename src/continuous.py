@@ -110,10 +110,10 @@ def main():
         rtl=sdr.start_iq_server(cfg,nominal,log)
         deadline=time.monotonic()+8
         while True:
-            if rtl.poll() is not None:raise RuntimeError("receiver (rtl_tcp or SoapySDR bridge) failed at startup")
+            if rtl.poll() is not None:raise RuntimeError("No receiver connected: the receiver (rtl_tcp or SoapySDR bridge) did not start; plug in the SDR, or see tracker.log")
             try:sock=socket.create_connection(("127.0.0.1",12345),timeout=2);break
             except OSError:
-                if time.monotonic()>deadline:raise RuntimeError("RTL startup timeout")
+                if time.monotonic()>deadline:raise RuntimeError("No receiver connected: the receiver did not answer within 8 s; see tracker.log")
                 time.sleep(.1)
         if not recv_exact(sock,12).startswith(b"RTL0"):raise RuntimeError("RTL header invalid")
         command(sock,2,cfg["receiver"]["iq_sample_rate"]);configure_gain(sock,cfg["receiver"]);command(sock,5,cfg["receiver"]["ppm"])

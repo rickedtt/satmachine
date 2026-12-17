@@ -20,6 +20,12 @@ def run_module(module,args):
     sys.argv=[module,*args]
     try:runpy.run_module(module,run_name="__main__",alter_sys=True)
     except KeyboardInterrupt:pass
+    except Exception as exc:
+        # A child must never end in an unhandled exception: the windowed Windows build would show
+        # it as a modal dialog. Log it, leave a note for the engine and window, exit non-zero.
+        import traceback;traceback.print_exc()
+        process_registry.report_error(exc)
+        raise SystemExit(1) from None
 
 def print_status():
     import control
@@ -62,7 +68,10 @@ def main(argv=None):
         from satmachine.gui.app import main as gui
         return gui()
     if cmd=="engine":
-        import engine;return engine.main()
+        import engine
+        try:return engine.main()
+        except Exception:
+            import traceback;traceback.print_exc();return 1   # logged, never a dialog
     if cmd=="start":
         import control;print("engine started" if control.start_engine() else "engine already running");return 0
     if cmd=="stop":
