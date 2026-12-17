@@ -92,6 +92,38 @@ jobs:
           Get-ChildItem "$envdir/Library/lib/SoapySDR" -Directory -Filter "modules*" | ForEach-Object { Copy-Item "$($_.FullName)/*.dll" "$soapy/modules" }
           ./micromamba.exe list -p $envdir | Out-File "$soapy/PACKAGES.txt"
           Set-Content "$soapy/README.txt" "SoapySDR (Boost Software License 1.0) and its device modules from conda-forge (https://conda-forge.org); the exact packages and versions are in PACKAGES.txt. Each package's licence and source are listed on its conda-forge feedstock. Receive only: SATMACHINE never opens a transmit stream. SDRplay receivers also need the SDRplay API from sdrplay.com."
+      - name: Build the SDRplay module (SoapySDRPlay3, MIT) against the SDRplay API headers
+        # conda-forge has no SoapySDRPlay3 for Windows. Build it from a pinned commit; the SDRplay
+        # API itself is not redistributable, so only its headers are used here (from the API's
+        # pinned Linux installer) with an import library made from them. At run time the module
+        # loads the user's own sdrplay_api.dll (SDRplay API installer, sdrplay.com/api).
+        continue-on-error: true
+        shell: pwsh
+        env:
+          SDRPLAY_RUN_URL: https://sdrplay.com/download/hardware-api-linux/?wpdmdl=1906
+          SDRPLAY_RUN_SHA256: 3a97ca764263bbe76fb0f2220e6408942357e8864c19e1408a6d6987af382fe3
+          SOAPYSDRPLAY3_COMMIT: f8cbb81a5215e16da2334bd5215f8d95d50675f1
+        run: |
+          $ErrorActionPreference = "Stop"; $envdir = "$env:RUNNER_TEMP\soapyenv"; $work = "$env:RUNNER_TEMP\sdrplay"
+          New-Item -ItemType Directory -Force "$work/api" | Out-Null
+          Invoke-WebRequest $env:SDRPLAY_RUN_URL -OutFile "$work/api.run"
+          if ((Get-FileHash "$work/api.run" -Algorithm SHA256).Hash.ToLower() -ne $env:SDRPLAY_RUN_SHA256) { throw "SDRplay API installer checksum mismatch" }
+          Push-Location "$work/api"; & "C:\Program Files\Git\bin\bash.exe" -c "sh ../api.run --tar xf"; if ($LASTEXITCODE -ne 0) { throw "could not unpack the API headers" }; Pop-Location
+          $hdr = Get-Content "$work/api/inc/*.h" -Raw
+          $names = [regex]::Matches(($hdr -join "`n"), '_SDRPLAY_DLL_QUALIFIER\s+\w+\s+(sdrplay_api_\w+)\s*\(') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+          if ($names.Count -lt 10) { throw "too few API functions found in the headers ($($names.Count))" }
+          Set-Content "$work/sdrplay_api.def" (@("LIBRARY sdrplay_api","EXPORTS") + $names)
+          $lib = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find "VC\Tools\MSVC\**\bin\Hostx64\x64\lib.exe" | Select-Object -First 1
+          & $lib /nologo /def:"$work/sdrplay_api.def" /out:"$work/sdrplay_api.lib" /machine:x64; if ($LASTEXITCODE -ne 0) { throw "lib.exe failed" }
+          git clone -q https://github.com/pothosware/SoapySDRPlay3 "$work/src"; git -C "$work/src" checkout -q $env:SOAPYSDRPLAY3_COMMIT
+          cmake -S "$work/src" -B "$work/build" -A x64 -DCMAKE_PREFIX_PATH="$envdir/Library" -DLIBSDRPLAY_INCLUDE_DIRS="$work/api/inc" -DLIBSDRPLAY_LIBRARIES="$work/sdrplay_api.lib"
+          if ($LASTEXITCODE -ne 0) { throw "cmake configure failed" }
+          cmake --build "$work/build" --config Release; if ($LASTEXITCODE -ne 0) { throw "build failed" }
+          $dll = Get-ChildItem "$work/build" -Recurse -Filter sdrPlaySupport.dll | Select-Object -First 1
+          if (-not $dll) { throw "sdrPlaySupport.dll was not produced" }
+          Copy-Item $dll.FullName "dist/SATMACHINE/soapy/modules"
+          Add-Content "dist/SATMACHINE/soapy/PACKAGES.txt" "SoapySDRPlay3 (MIT) built from https://github.com/pothosware/SoapySDRPlay3 commit $env:SOAPYSDRPLAY3_COMMIT; needs the SDRplay API from sdrplay.com"
+          Write-Host "SDRplay module bundled: $($dll.Name)"
       - name: Smoke test the frozen program
         run: |
           dist\SATMACHINE\satmachine-cli.exe --version

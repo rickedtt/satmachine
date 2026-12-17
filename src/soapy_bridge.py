@@ -30,10 +30,28 @@ def _bundled_soapy():
     os.environ.setdefault("SOAPY_SDR_PLUGIN_PATH",str(base/"modules"))
     # SoapySDR loads its modules with plain LoadLibrary, which ignores add_dll_directory and
     # searches PATH for the modules' own DLLs (airspy.dll, hackrf.dll, libusb, ...).
-    os.environ["PATH"]=os.pathsep.join([str(base/"bin"),str(base),os.environ.get("PATH","")])
+    os.environ["PATH"]=os.pathsep.join([str(base/"bin"),str(base),*_sdrplay_dirs(),os.environ.get("PATH","")])
     if hasattr(os,"add_dll_directory"):
         for d in (base,base/"bin"):
             if d.is_dir():os.add_dll_directory(str(d))
+
+def _sdrplay_dirs():
+    """The SDRplay API's x64 folder, so the SDRplay module finds sdrplay_api.dll (not bundled)."""
+    base=None
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,r"SOFTWARE\SDRplay\Service\API") as k:base=winreg.QueryValueEx(k,"Install_Dir")[0]
+    except (ImportError,OSError):pass
+    d=Path(base or Path(os.environ.get("ProgramFiles",r"C:\Program Files"))/"SDRplay"/"API")/"x64"
+    return [str(d)] if d.is_dir() else []
+
+def open_device(sdr,args):
+    try:return sdr.Device(args)
+    except Exception as exc:
+        if "sdrplay" in str(args):
+            raise RuntimeError(f"{exc}. SDRplay receivers need the SDRplay API 3.x from sdrplay.com with its service "
+                               "running (sdrplay_apiService), and SoapySDRPlay3; `satmachine sdr` shows what is missing") from exc
+        raise
 
 def soapy():
     _bundled_soapy()
@@ -128,7 +146,7 @@ class Receiver:
     """Opens one device for RX only, tuned `offset` Hz away to keep the DC spike out of band."""
     def __init__(self,args,rate,sdr=None,bandwidth=None,bias_tee=False):
         self.sdr=sdr or soapy();RX=self.sdr.SOAPY_SDR_RX
-        self.dev=self.sdr.Device(args);self.lock=threading.Lock()
+        self.dev=open_device(self.sdr,args);self.lock=threading.Lock()
         # Set Bias-T either way, so a port left powered by an earlier crash is switched off.
         self.bias_key=bias_key(self.dev)
         if bias_tee and not self.bias_key:raise RuntimeError(f"Bias-T is on, but {args} has no Bias-T setting; turn Bias-T off")
@@ -293,7 +311,7 @@ def parser():
 
 def run_bias(a,sdr=None):
     """Open the device (no stream), set Bias-T, close. 0 = done, 2 = the receiver has none."""
-    sdr=sdr or soapy();dev=sdr.Device(a.device)
+    sdr=sdr or soapy();dev=open_device(sdr,a.device)
     key=set_bias(dev,a.state=="on")
     print(f"soapy_bridge: Bias-T {a.state}" if key else "soapy_bridge: this receiver has no Bias-T setting",flush=True)
     return 0 if key else 2

@@ -77,6 +77,57 @@ def bridge_command(*args):
 
 def soapy_available():return bridge_command() is not None
 
+# ---- SDRplay: the receiver works only with the SDRplay API 3.x and its service running ------
+SDRPLAY_SERVICE_WIN="SDRplayAPIService"
+
+def sdrplay_api_dir():
+    """Windows: the SDRplay API's x64 folder (holds sdrplay_api.dll), from the registry or the default."""
+    base=None
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,r"SOFTWARE\SDRplay\Service\API") as k:base=winreg.QueryValueEx(k,"Install_Dir")[0]
+    except (ImportError,OSError):pass
+    base=Path(base or Path(os.environ.get("ProgramFiles",r"C:\Program Files"))/"SDRplay"/"API")
+    return base/"x64"
+
+def sdrplay_api(roots=("/usr/local/lib","/usr/lib","/usr/lib64","/usr/lib/x86_64-linux-gnu","/usr/lib/aarch64-linux-gnu","/usr/lib/arm-linux-gnueabihf")):
+    """Path of the installed SDRplay API library, or None."""
+    if ps.IS_WIN:
+        dll=sdrplay_api_dir()/"sdrplay_api.dll";return str(dll) if dll.is_file() else None
+    for r in roots:
+        hits=sorted(Path(r).glob("libsdrplay_api.so*"))
+        if hits:return str(hits[0])
+    return None
+
+def sdrplay_service(proc=Path("/proc")):
+    """Is the SDRplay API service running? True/False, or None when it cannot be told."""
+    if ps.IS_WIN:
+        try:r=subprocess.run(["sc","query",SDRPLAY_SERVICE_WIN],capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=10,**ps.popen_kwargs())
+        except (OSError,subprocess.SubprocessError):return None
+        return "RUNNING" in r.stdout
+    if not proc.is_dir():return None
+    for p in proc.glob("[0-9]*/comm"):
+        try:
+            if p.read_text(encoding="utf-8").strip().startswith("sdrplay_apiServ"):return True   # comm is cut at 15 characters
+        except OSError:pass
+    return False
+
+def sdrplay_module(roots=("/usr/lib","/usr/lib64","/usr/local/lib","/usr/local/lib64")):
+    """Is SoapySDR's SDRplay module (SoapySDRPlay3, sdrPlaySupport) installed?"""
+    if getattr(sys,"frozen",False):return (Path(sys.executable).parent/"soapy"/"modules"/"sdrPlaySupport.dll").is_file()
+    for r in roots:
+        if any(Path(r).glob("**/SoapySDR/modules*/libsdrPlaySupport.so")):return True
+    return False
+
+def sdrplay_status():
+    """What an SDRplay receiver still needs: {api, service, module, ok, advice}."""
+    api=sdrplay_api();service=sdrplay_service() if api else False;module=sdrplay_module()
+    advice=[]
+    if not api:advice.append("install the SDRplay API 3.x from sdrplay.com/api")
+    elif service is False:advice.append("start the SDRplay API service ("+("SDRplayAPIService in Services" if ps.IS_WIN else "sudo systemctl enable --now sdrplay")+")")
+    if not module:advice.append("install SoapySDRPlay3 (rerun install.sh after the API is installed)" if not ps.IS_WIN else "reinstall SATMACHINE (its SoapySDR bundle carries the SDRplay module)")
+    return dict(api=api,service=service,module=module,ok=bool(api) and service is not False and module,advice="; ".join(advice))
+
 def soapy_devices(timeout=20):
     """SoapySDR.Device.enumerate() as dicts (empty if SoapySDR is missing or fails)."""
     cmd=bridge_command("list")
@@ -222,7 +273,9 @@ def audio_command(cfg,frequency,modulation,rate,choice=None):
 def summary(cfg):
     """For the window, the doctor and `satmachine sdr`: what was found and what will be used."""
     devices=detect();choice=choose(cfg,devices)
-    return dict(devices=devices,choice=choice,soapysdr=soapy_available())
+    out=dict(devices=devices,choice=choice,soapysdr=soapy_available())
+    if choice["driver"]=="sdrplay" or any(d["driver"]=="sdrplay" for d in devices):out["sdrplay"]=sdrplay_status()
+    return out
 
 def main(argv=None):
     from station import config
@@ -231,5 +284,8 @@ def main(argv=None):
     for d in s["devices"]:print(f"  {d['label']:28} driver={d['driver']:9} serial={d['serial'] or '-':18} via {d['source']}")
     c=s["choice"];print(f"Using: {c['label']} ({'rtl_tcp/rtl_fm' if c['backend']=='rtl' else 'SoapySDR '+c['args']}) - {c['reason']}")
     print("Bias-T:", "ON (antenna port powered while receiving)" if bias_tee(cfg) else "off")
+    if "sdrplay" in s:
+        sp=s["sdrplay"];print("SDRplay:","ready" if sp["ok"] else "not ready: "+sp["advice"],
+              f"(API {'found' if sp['api'] else 'missing'}, service {'running' if sp['service'] else 'unknown' if sp['service'] is None else 'stopped'}, SoapySDRPlay3 {'found' if sp['module'] else 'missing'})")
     print("SoapySDR:", "available" if s["soapysdr"] else "not installed (only needed for receivers other than RTL-SDR)")
     return 0
