@@ -79,7 +79,11 @@ jobs:
           $env:MAMBA_ROOT_PREFIX = "$env:RUNNER_TEMP\mamba"; $envdir = "$env:RUNNER_TEMP\soapyenv"
           $core = "python=3.12","soapysdr","soapysdr-module-rtlsdr","soapysdr-module-airspy","soapysdr-module-hackrf","soapysdr-module-lms7"
           $extra = "soapysdr-module-airspyhf","soapysdr-module-bladerf","soapysdr-module-plutosdr","soapysdr-module-sdrplay3"
-          ./micromamba.exe create -y -p $envdir -c conda-forge --override-channels @core
+          foreach ($try in 1..3) {   # conda-forge downloads occasionally fail; retry before giving up
+            ./micromamba.exe create -y -p $envdir -c conda-forge --override-channels @core
+            if ($LASTEXITCODE -eq 0) { break }
+            Write-Warning "SoapySDR install attempt $try failed"; Remove-Item -Recurse -Force $envdir -ErrorAction SilentlyContinue; Start-Sleep -Seconds (15 * $try)
+          }
           if ($LASTEXITCODE -ne 0) { throw "SoapySDR core packages failed to install" }
           foreach ($m in $extra) { ./micromamba.exe install -y -p $envdir -c conda-forge --override-channels $m; if ($LASTEXITCODE -ne 0) { Write-Warning "$m not available; skipped" } }
           $soapy = "dist/SATMACHINE/soapy"; New-Item -ItemType Directory -Force "$soapy/bin", "$soapy/modules" | Out-Null
