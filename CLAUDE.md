@@ -14,7 +14,8 @@ station. Follow CLAUDE_REVIEW_PROMPT.md and TESTING.md.
 
 ## Ongoing shared development
 Follow CONTRIBUTING.md for all authorized changes: branch, isolated tests, manifest,
-push and PR before deployment. Keep Codex/Claude work visible in the same repository.
+push and PR before deployment. Every update adds its entry to CHANGELOG.md
+(see CONTRIBUTING.md); the release description is taken from it. Keep Codex/Claude work visible in the same repository.
 Original pass audio is retained for every image, complete or partial; cleanup disabled.
 Explicit operator authorization for a named feature/deployment takes precedence over
 the original review-only scope above; it never authorizes transmission or private data

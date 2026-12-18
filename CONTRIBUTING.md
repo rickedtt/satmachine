@@ -14,3 +14,11 @@ requires explicit operator authorization, a backup, no active reception and a
 Never overwrite station config, credentials, images, or original audio. All passes
 producing any image (complete or partial) retain source audio for manual decoding;
 automatic deletion stays disabled. Merge only when the operator authorizes it.
+
+## Change log
+Every PR that changes the program, installer or packaging adds a line under
+`## [Unreleased]` in CHANGELOG.md, ending with the PR number. A release renames that
+heading to `## [X.Y.Z] - YYYY-MM-DD` in the same commit that bumps pyproject.toml and
+satmachine/__init__.py. The CI release job publishes that section as the GitHub release
+description (tools/changelog_section.py) and refuses a tag without one;
+tests/test_changelog.py fails when the current version has no entries.
