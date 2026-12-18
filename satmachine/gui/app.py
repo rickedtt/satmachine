@@ -148,7 +148,7 @@ class MainWindow(QMainWindow):
         self.load_settings();self.detect_sdr();return scroll(w)
     def tab_station(self):
         w=QWidget();v=QVBoxLayout(w)
-        buttons=[];self.autostart=QCheckBox("Start station at login");self.save_wav=QCheckBox("Save satellite WAV (original pass audio)")
+        buttons=[];self.autostart=QCheckBox("Start station at login");self.save_wav=QCheckBox("Record pass audio (turn off to save space; images still decode)")
         for text,fn in (("Start engine",lambda:self.act(control.start_engine,then=lambda r:self.statusBar().showMessage("Engine running",5000))),
                         ("Stop engine",lambda:self.act(control.send,("shutdown",))),("Station speakers on",lambda:self.act(control.speaker,(True,))),
                         ("Station speakers off",lambda:self.act(control.speaker,(False,))),("Run checks",self.run_doctor),

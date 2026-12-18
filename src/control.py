@@ -220,7 +220,7 @@ def set_recording(enabled,session=None):
 def set_save_wav(enabled):
     from pass_audio import set_saving
     set_saving(HOME,enabled)
-    return {"message":"Next pass · "+("save WAV and decode" if enabled else "decode images without saving WAV")}
+    return {"message":"From the next pass · "+("recording on: audio saved and images decoded" if enabled else "recording off: images still decode, audio not saved")}
 
 def speaker(enabled=None,volume=None):
     from station_speaker import level_file
