@@ -122,8 +122,8 @@ window.updatePassPreference=s=>{
  savePass=s.next_pass_save_audio;
  satelliteSave.disabled=false;
  satelliteSave.setAttribute('aria-pressed',String(savePass));
- satelliteSave.textContent='Save satellite WAV · '+(savePass?'On':'Off')+' (next pass)';
- satelliteSave.title='Applies from the next pass onward. Images decode either way. With saving off, audio cannot be re-decoded later.';
+ satelliteSave.textContent=savePass?'Recording · On':'Recording · Off (images still decode)';
+ satelliteSave.title='Turn recording off to save disk space. Images still decode live; the pass audio is just not kept, so it cannot be re-decoded later. Applies from the next pass and stays until you turn it back on.';
 };
 satelliteSave.onclick=async()=>{
  if(changingSave)return;
