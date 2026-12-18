@@ -194,6 +194,7 @@ def cli(check_only=False,yes=False):
     save_settings(last_check=time.time())
     if not info["newer"]:print(f"SATMACHINE {info['current']} is up to date (latest release {info['latest']})");return 0
     print(f"SATMACHINE {info['latest']} is available (this copy is {info['current']}): {info['url']}")
+    if info["release"].get("notes"):print("\nWhat's new:\n"+info["release"]["notes"][:4000]+"\n")
     if check_only:return 0
     if info["kind"] in ("source","frozen") or not info["asset"]:
         print("Automatic install is not available for this copy; download it from",info["url"]);return 1
