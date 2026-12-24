@@ -4,7 +4,7 @@ FILE-ONLY: GitHub, downloads, pip, the installer and the engine are all replaced
 nothing touches the network, an SDR, audio or systemd.
     PYTHONPATH=src:vendor/sstv python tests/test_updater.py
 """
-import hashlib,io,json,os,sys,tempfile,unittest
+import hashlib,io,json,os,sys,tempfile,unittest,zipfile
 from pathlib import Path
 from unittest.mock import patch
 TMP=tempfile.TemporaryDirectory();os.environ["SATMACHINE_HOME"]=TMP.name
@@ -14,7 +14,12 @@ station.ensure_home()
 from satmachine import updater
 
 DL="https://github.com/rickedtt/satmachine/releases/download/v9.9.9/"
-WHEEL=b"wheel-bytes"*1000;EXE=b"MZ installer"*1000
+def wheel(*names):
+    out=io.BytesIO()
+    with zipfile.ZipFile(out,"w") as z:
+        for n in names:z.writestr(n,"x")
+    return out.getvalue()
+WHEEL=wheel("satmachine/__init__.py","satmachine/_root/src/station.py","satmachine/_root/config/presets.json");EXE=b"MZ installer"*1000
 def sha(b):return hashlib.sha256(b).hexdigest()
 
 def release_json(sums=True,wheel=WHEEL,exe=EXE,tag="v9.9.9",listed_wheel=None):
@@ -66,6 +71,32 @@ class Check(Base):
         self.assertRaises(updater.UpdateError,updater._open,"https://example.com/evil.exe")
         self.assertRaises(updater.UpdateError,updater._open,"http://github.com/rickedtt/satmachine")
 
+class StillBuilding(Base):
+    """The release page exists minutes before CI attaches the installer, wheel and checksums."""
+    def setUp(self):
+        updater._settings_path().unlink(missing_ok=True)
+        p=patch.dict(os.environ);p.start();self.addCleanup(p.stop);os.environ.pop("SATMACHINE_NO_UPDATE_CHECK",None)
+    def without(self,*names,kind="pipx"):
+        f=self.use(FakeGitHub(),kind=kind);self.all=f.release["assets"];f.release["assets"]=[a for a in self.all if a["name"] not in names];return f
+    def test_missing_files_are_reported_as_not_attached_yet(self):
+        wheel="satmachine-9.9.9-py3-none-any.whl";exe="SATMACHINE-Setup-9.9.9.exe"
+        for kind,names in (("pipx",(wheel,exe,"SHA256SUMS.txt")),("windows",(exe,)),("pip",("SHA256SUMS.txt",))):
+            self.without(*names,kind=kind);info=updater.check();self.assertTrue(info["building"])
+            self.assertIn("not attached yet",updater.cannot_install(info))
+            self.assertRaisesRegex(updater.UpdateError,"not attached yet",updater.install,info,None,lambda m:None)
+        with patch("builtins.print") as out:self.assertEqual(updater.cli(yes=True),1)
+        text=" ".join(str(a) for c in out.call_args_list for a in c[0])
+        self.assertIn("not attached yet",text);self.assertNotIn("not available",text)
+    def test_complete_release_and_other_installs(self):
+        self.without();info=updater.check();self.assertFalse(info["building"]);self.assertEqual(updater.cannot_install(info),"")
+        self.without(kind="source");self.assertIn("git pull",updater.cannot_install(updater.check()))
+        self.without(kind="frozen");self.assertIn("not available",updater.cannot_install(updater.check()))
+    def test_daily_check_waits_an_hour_then_notifies(self):
+        f=self.without("SHA256SUMS.txt")
+        self.assertIsNone(updater.periodic_check(now=1e9));self.assertFalse(updater.due(now=1e9+1800))
+        f.release["assets"]=self.all
+        self.assertEqual(updater.periodic_check(now=1e9+3601)["latest"],"9.9.9");self.assertFalse(updater.due(now=1e9+7300))
+
 class Download(Base):
     def setUp(self):self.dir=Path(tempfile.mkdtemp(dir=TMP.name))
     def test_verified_download(self):
@@ -102,6 +133,11 @@ class Install(Base):
             run.return_value.returncode=1;run.return_value.stderr="no space";run.return_value.stdout=""
             with self.assertRaisesRegex(updater.UpdateError,"no space"):updater.install(info,log=lambda m:None)
         self.assertEqual(run.call_args[0][0][:4],[sys.executable,"-m","pip","install"]);self.assertEqual(self.calls,["restart"])
+    def test_wheel_without_the_engine_is_refused_before_anything_stops(self):
+        self.use(FakeGitHub(wheel=wheel("satmachine/__init__.py","satmachine/_root/LICENSE")),kind="pipx");info=updater.check()
+        with patch.object(updater.subprocess,"run") as run,patch.object(updater,"stop_engine") as stop:
+            self.assertRaisesRegex(updater.UpdateError,"incomplete",updater.install,info,None,lambda m:None)
+        run.assert_not_called();stop.assert_not_called()
     def test_windows_runs_verified_installer_silently(self):
         self.use(FakeGitHub(),kind="windows");info=updater.check()
         with patch.object(updater.subprocess,"Popen") as popen:
@@ -155,6 +191,10 @@ class Gui(unittest.TestCase):
         w=QWidget();updates.add_controls(w,QVBoxLayout(w))
         w.update_auto.setChecked(False);self.assertFalse(updater.settings()["auto_check"])
         w.update_auto.setChecked(True);self.assertTrue(updater.settings()["auto_check"])
+        release={"assets":{},"notes":""}
+        info={"current":"0.3.0","latest":"9.9.9","newer":True,"url":"https://github.com/x","kind":"pipx","asset":None,"building":True,"release":release}
+        with patch.object(updates.QMessageBox,"information") as box:updates.offer(w,info)
+        self.assertIn("not attached yet",box.call_args[0][2]);self.assertNotIn("not available",box.call_args[0][2])
 
 if __name__=="__main__":
     try:unittest.main(verbosity=2)

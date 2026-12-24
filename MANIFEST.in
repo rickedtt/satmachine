@@ -1,0 +1,9 @@
+# The release wheel is built from the source archive, so everything setup.py copies must be in it.
+graft src
+graft config
+graft static
+graft vendor
+graft tests
+graft packaging
+include CHANGELOG.md install.sh uninstall.sh
+global-exclude __pycache__/* *.py[cod] *.bak station.toml mail.toml

@@ -10,8 +10,15 @@ Receive only: SATMACHINE never transmits.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-23
+
 ### Changed
 - Releases can be published by merging a change to `packaging/RELEASE`; other merges publish nothing. (#24)
+
+### Fixed
+- When a new release's install files are still being built, the update window and `satmachine update` say so instead of "Automatic install is not available", and the daily check waits until they are ready before it notifies. (#25)
+- **Updating on Linux with "Check for updates" left a program that would not open.** The Linux package in every release up to 0.5.0 lacked the station engine. The package is complete now, and GitHub installs and opens it before a release. The updater also refuses an incomplete package and keeps the working version. Windows and `install.sh` installs were not affected. (#25)
+- To repair a copy that no longer opens: `pipx runpip satmachine install --force-reinstall --no-deps "git+https://github.com/rickedtt/satmachine@main"`. Settings, images and recordings are kept. (#25)
 
 ## [0.5.0] - 2026-12-23
 

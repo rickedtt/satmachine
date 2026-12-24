@@ -17,6 +17,7 @@ class BuildWithRoot(build_py):
         for part in PARTS:
             src=HERE/part;dst=target/part
             if src.is_dir():shutil.copytree(src,dst,dirs_exist_ok=True,ignore=SKIP)
-            elif src.exists():dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)
+            elif not src.exists():raise SystemExit(f"{part} is missing: a package built without it would not start (see MANIFEST.in)")
+            else:dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)
 
 setup(cmdclass={"build_py":BuildWithRoot})
