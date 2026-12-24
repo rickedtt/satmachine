@@ -10,6 +10,8 @@ from station import CONFIG_PATH,DB_PATH,HOME,ROOT,config,iso,local_zone,parse_ti
 ENGINE_DB=HOME/"data/engine.sqlite3"
 ENGINE_STATUS=HOME/"data/engine-status.json"
 LIVE=HOME/"data/live-status.json"
+WINDOW_PATH=HOME/"config/window.json"
+ON_CLOSE=("ask","keep","stop")
 MAIL_PATH=HOME/"config/mail.toml"
 ENGINE_COMMANDS=("listen","stop_listen","speaker_on","speaker_off","refresh","discover","shutdown","ensure_tracker")
 
@@ -81,6 +83,52 @@ def send(name,wait=10.,**args):
             time.sleep(.1)
         return {"message":"Command queued; the station engine has not answered yet"}
     finally:c.close()
+
+def engine_present():
+    """True while the engine process may still hold the receiver. Unlike engine_running() this stays
+    true while the engine is busy (its status goes stale) and until it has stopped its children."""
+    from platform_support import pid_alive
+    status=engine_status();pid=status.get("pid");updated=status.get("updated") or 0
+    return bool(pid and updated and time.time()-updated<120 and pid_alive(pid))
+
+def stop_engine(wait=90,starting=0):
+    """Stop the engine and return only once the receiver is free for other programs.
+
+    starting: seconds to wait for an engine that is still being launched. Raises RuntimeError
+    if something is still running afterwards."""
+    import process_registry as registry
+    end=time.monotonic()+starting
+    while time.monotonic()<end and not engine_present():time.sleep(.2)
+    was_running=engine_present();sent=False;end=time.monotonic()+wait
+    while engine_present() and time.monotonic()<end:
+        if not sent and current_instance_id():
+            try:send("shutdown");sent=True
+            except RuntimeError:pass                      # the engine was replaced meanwhile: ask the new one
+        time.sleep(.2)
+    if engine_present():raise RuntimeError(f"The station engine did not stop within {wait} s, so the SDR may still be in use. Open the logs from the Station tab")
+    # An engine that crashed or was killed leaves its children, and so the SDR, running. Only ask them
+    # through their stop files: a leftover PID file may name an unrelated program after a restart.
+    left=[n for n in registry.names() if registry.running(n)]
+    for name in left:registry.stop_file(name).write_text("stop",encoding="utf-8")
+    end=time.monotonic()+min(wait,20);waiting=left
+    while waiting and time.monotonic()<end:
+        time.sleep(.2);waiting=[n for n in waiting if registry.running(n)]
+    for name in left:
+        if name not in waiting:registry.forget(name)
+    if waiting:raise RuntimeError("Still running: "+", ".join(waiting)+". The SDR may still be in use")
+    return {"message":"Station stopped; the SDR is free for other programs" if was_running or left else "Station engine is not running"}
+
+# ---- what closing the window does -------------------------------------------
+def on_close():
+    """'ask' (default), 'keep' the engine receiving in the background, or 'stop' it and free the SDR."""
+    try:value=json.loads(WINDOW_PATH.read_text(encoding="utf-8")).get("on_close")
+    except (OSError,ValueError,AttributeError):value=None
+    return value if value in ON_CLOSE else "ask"
+
+def set_on_close(value):
+    if value not in ON_CLOSE:raise ValueError("Choose ask, keep or stop")
+    WINDOW_PATH.parent.mkdir(parents=True,exist_ok=True)
+    tmp=WINDOW_PATH.with_suffix(".tmp");tmp.write_text(json.dumps({"on_close":value})+"\n",encoding="utf-8");tmp.replace(WINDOW_PATH)
 
 # ---- status -----------------------------------------------------------------
 def live():

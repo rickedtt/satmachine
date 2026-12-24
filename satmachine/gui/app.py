@@ -1,10 +1,10 @@
 """SATMACHINE main window. Receive only: there is no transmit control anywhere in this program."""
-import datetime as dt,os,sys,traceback
+import datetime as dt,os,sys,time,traceback
 from pathlib import Path
 from PySide6.QtCore import QObject,QRunnable,Qt,QThreadPool,QTimer,QUrl,Signal
 from PySide6.QtGui import QDesktopServices,QIcon,QPixmap
 from PySide6.QtWidgets import (QApplication,QCheckBox,QComboBox,QFormLayout,QGridLayout,QGroupBox,QHBoxLayout,QHeaderView,QInputDialog,QLabel,
-    QLineEdit,QListWidget,QListWidgetItem,QMainWindow,QMessageBox,QPlainTextEdit,QPushButton,QScrollArea,QSlider,QSplitter,
+    QLineEdit,QListWidget,QListWidgetItem,QMainWindow,QMessageBox,QPlainTextEdit,QProgressDialog,QPushButton,QScrollArea,QSlider,QSplitter,
     QTableWidget,QTableWidgetItem,QTabWidget,QVBoxLayout,QWidget)
 import satmachine
 import control
@@ -42,6 +42,7 @@ def mhz(hz):return "—" if hz in (None,"") else f"{float(hz)/1e6:.6f} MHz"
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__();self.pool=QThreadPool.globalInstance();self.bridge=Bridge();self.bridge.deliver.connect(self._deliver,Qt.QueuedConnection);self.player=LivePlayer();self.controls_data={};self.status_data={}
+        self.close_mode=None;self.engine_starting=False;self.closing=False;self.session_end=0.   # see closeEvent
         call,place=station_identity()
         self.setWindowTitle("SATMACHINE"+(" · "+call if call else ""));self.resize(1360,900)
         if ICON.exists():self.setWindowIcon(QIcon(str(ICON)))
@@ -73,7 +74,8 @@ class MainWindow(QMainWindow):
         for ms,fn in ((1000,self.refresh_status),(5000,self.refresh_map),(15000,self.refresh_controls),(10000,self.refresh_images)):
             t=QTimer(self);t.timeout.connect(fn);t.start(ms)
         self.refresh_status();self.refresh_map();self.refresh_controls();self.refresh_images()
-        if not control.engine_running():self.act(control.start_engine,(),quiet=True)
+        if not control.engine_running():self.start_engine(quiet=True)
+        QApplication.instance().commitDataRequest.connect(self.session_ending)
         update_ui.start_periodic(self)
 
     # ---- helpers -------------------------------------------------------------
@@ -149,8 +151,8 @@ class MainWindow(QMainWindow):
     def tab_station(self):
         w=QWidget();v=QVBoxLayout(w)
         buttons=[];self.autostart=QCheckBox("Start station at login");self.save_wav=QCheckBox("Record pass audio (turn off to save space; images still decode)")
-        for text,fn in (("Start engine",lambda:self.act(control.start_engine,then=lambda r:self.statusBar().showMessage("Engine running",5000))),
-                        ("Stop engine",lambda:self.act(control.send,("shutdown",))),("Station speakers on",lambda:self.act(control.speaker,(True,))),
+        for text,fn in (("Start engine",self.start_engine),
+                        ("Stop engine (release SDR)",self.stop_engine),("Station speakers on",lambda:self.act(control.speaker,(True,))),
                         ("Station speakers off",lambda:self.act(control.speaker,(False,))),("Run checks",self.run_doctor),
                         ("Open station folder",lambda:QDesktopServices.openUrl(QUrl.fromLocalFile(str(HOME)))),
                         ("Open logs",lambda:QDesktopServices.openUrl(QUrl.fromLocalFile(str(HOME/"data/logs"))))):
@@ -163,6 +165,11 @@ class MainWindow(QMainWindow):
         self.speaker_level.sliderReleased.connect(lambda:self.act(control.speaker,(None,self.speaker_level.value()/100)))
         lvl.addWidget(QLabel("Station speaker level"));lvl.addWidget(self.speaker_level);lvl.addStretch()
         for x in (self.autostart,self.save_wav):v.addWidget(x)
+        row=QHBoxLayout();self.on_close=QComboBox()
+        for text,value in (("Ask me","ask"),("Keep receiving in the background","keep"),("Stop the station and release the SDR","stop")):self.on_close.addItem(text,value)
+        self.on_close.setCurrentIndex(self.on_close.findData(control.on_close()))
+        self.on_close.activated.connect(lambda _:self.act(control.set_on_close,(self.on_close.currentData(),)))
+        row.addWidget(QLabel("When this window closes"));row.addWidget(self.on_close);row.addStretch();v.addLayout(row)
         v.addLayout(lvl);self.engine_info=QLabel();self.engine_info.setWordWrap(True);v.addWidget(self.engine_info)
         self.doctor=QPlainTextEdit(readOnly=True);self.doctor.setPlaceholderText("Run checks to test the installation (the radio is never opened).");v.addWidget(self.doctor,1)
         update_ui.add_controls(self,v)
@@ -305,8 +312,63 @@ class MainWindow(QMainWindow):
     def run_doctor(self):
         self.doctor.setPlainText("Checking…")
         self.act(control.doctor,then=lambda rows:self.doctor.setPlainText("\n".join(f"{'✓' if ok else '✗'}  {name}: {detail}" for name,ok,detail in rows)))
+    def start_engine(self,quiet=False):
+        self.engine_starting=True
+        def boot():
+            try:
+                if control.start_engine():                # a cold start can outlast start_engine's own wait
+                    end=time.monotonic()+30
+                    while not self.closing and not control.engine_present() and time.monotonic()<end:time.sleep(.2)
+            finally:self.engine_starting=False
+        self.act(boot,then=lambda _:quiet or self.statusBar().showMessage("Engine running",5000),quiet=quiet)
+    def stop_engine(self):
+        self.statusBar().showMessage("Stopping the station and releasing the SDR…");self.act(control.stop_engine)
+
+    # ---- closing: the engine is a separate process that holds the SDR --------
+    def session_ending(self,*_):self.session_end=time.monotonic()
+    def ask_close(self):
+        """'keep', 'stop' or None (stay open)."""
+        s=self.status_data;box=QMessageBox(self);box.setWindowTitle("Close SATMACHINE");box.setIcon(QMessageBox.Question)
+        box.setText("Keep the station receiving after this window closes?")
+        note="In the background it still receives scheduled passes, but no other program can use the SDR.\n\nStopping releases the SDR. Passes are not received until SATMACHINE is opened again"
+        try:
+            from satmachine import autostart
+            if autostart.enabled():note+=" or you next log in"
+        except OSError:pass
+        note+="."
+        if s.get("state")=="recording":note+="\n\nA reception is running now; stopping cuts it short."
+        elif s.get("next_pass_local"):note+=f"\n\nNext pass: {s['next_pass_local']}."
+        box.setInformativeText(note);remember=QCheckBox("Do this every time (change it in the Station tab)");box.setCheckBox(remember)
+        keep=box.addButton("Keep receiving",QMessageBox.AcceptRole);stop=box.addButton("Stop and release SDR",QMessageBox.DestructiveRole)
+        cancel=box.addButton(QMessageBox.Cancel);box.setDefaultButton(keep);box.setEscapeButton(cancel);box.exec()
+        choice={keep:"keep",stop:"stop"}.get(box.clickedButton())
+        if choice and remember.isChecked():
+            try:control.set_on_close(choice)
+            except OSError as exc:self.statusBar().showMessage("Choice not saved: "+str(exc),10000)
+        return choice
+    def stop_and_close(self):
+        """Close only after the engine has really let go of the SDR."""
+        self.closing=True;wait=QProgressDialog("Stopping the station and releasing the SDR…","",0,0,self)
+        wait.setWindowTitle("SATMACHINE");wait.setCancelButton(None);wait.setWindowModality(Qt.WindowModal);wait.setMinimumDuration(0);wait.show()
+        def finish(error=None):
+            wait.close()
+            if error:QMessageBox.warning(self,"SATMACHINE",error)
+            self.close_mode="keep";self.close()
+        self.pool.start(Task(self.bridge,control.stop_engine,(90,30 if self.engine_starting else 0),lambda _:finish(),finish))
     def closeEvent(self,event):
-        self.player.stop();self.pool.waitForDone(3000);super().closeEvent(event)
+        mode=self.close_mode
+        if mode is None:
+            if self.closing:event.ignore();return            # already stopping
+            if time.monotonic()-self.session_end<60 and self.session_end:mode="keep"      # logging out: never hold it up
+            elif not (self.engine_starting or control.engine_present()):mode="keep"      # nothing holds the SDR
+            else:
+                mode=control.on_close()
+                if mode=="ask":mode=self.ask_close()
+            if mode!="keep":
+                event.ignore()
+                if mode=="stop":self.stop_and_close()
+                return
+        self.closing=True;self.player.stop();self.pool.waitForDone(3000);super().closeEvent(event)
 
 def main(argv=None):
     if os.name=="nt":
