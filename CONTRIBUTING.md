@@ -22,3 +22,9 @@ heading to `## [X.Y.Z] - YYYY-MM-DD` in the same commit that bumps pyproject.tom
 satmachine/__init__.py. The CI release job publishes that section as the GitHub release
 description (tools/changelog_section.py) and refuses a tag without one;
 tests/test_changelog.py fails when the current version has no entries.
+
+## Publishing a release
+Each release needs the operator's OK. After that, merge a PR that sets `packaging/RELEASE` to the
+version in pyproject.toml: CI tests and builds main, then creates the tag and the GitHub release
+with its files. Merges that leave that file alone, or name a version already tagged, publish
+nothing (tools/release_gate.py). Pushing or publishing a `v*` tag by hand still works.

@@ -10,6 +10,9 @@ Receive only: SATMACHINE never transmits.
 
 ## [Unreleased]
 
+### Changed
+- Releases can be published by merging a change to `packaging/RELEASE`; other merges publish nothing. (#24)
+
 ## [0.5.0] - 2026-12-23
 
 ### Added

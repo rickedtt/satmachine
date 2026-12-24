@@ -163,22 +163,33 @@ jobs:
           name: windows-installer
           path: dist/SATMACHINE-Setup-*.exe
 
+  gate:
+    # Prints a version only for a v* tag, or a merge to main that newly sets packaging/RELEASE to it.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.gate.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        run: |
+          v=$(python3 tools/release_gate.py)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "release to publish: ${v:-none}"
+
   release:
-    # Tags only: publish the installer, the wheel and SHA256SUMS.txt (checked by `satmachine update`).
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test-ubuntu, test-fedora, wheel, windows]
+    # Publish the installer, the wheel and SHA256SUMS.txt (checked by `satmachine update`).
+    if: needs.gate.outputs.version != ''
+    needs: [gate, test-ubuntu, test-fedora, wheel, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      VERSION: ${{ needs.gate.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-      - name: Tag must match the program version
-        run: |
-          v=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
-          grep -q "__version__=\"$v\"" satmachine/__init__.py || { echo "satmachine/__init__.py version differs from pyproject ($v)"; exit 1; }
-          [ "${GITHUB_REF_NAME}" = "v$v" ] || { echo "tag ${GITHUB_REF_NAME} does not match version $v"; exit 1; }
       - name: Release description from CHANGELOG.md (fails when the version has no entries)
-        run: python3 tools/changelog_section.py "$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md" && cat "$RUNNER_TEMP/release-notes.md"
+        run: python3 tools/changelog_section.py "v$VERSION" > "$RUNNER_TEMP/release-notes.md" && cat "$RUNNER_TEMP/release-notes.md"
       - uses: actions/download-artifact@v4
         with:
           path: release
@@ -190,6 +201,8 @@ jobs:
           sha256sum SATMACHINE-Setup-*.exe satmachine-*.whl satmachine-*.tar.gz > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
           body_path: ${{ runner.temp }}/release-notes.md
           files: |
             release/SATMACHINE-Setup-*.exe
