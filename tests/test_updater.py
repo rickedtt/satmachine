@@ -4,7 +4,7 @@ FILE-ONLY: GitHub, downloads, pip, the installer and the engine are all replaced
 nothing touches the network, an SDR, audio or systemd.
     PYTHONPATH=src:vendor/sstv python tests/test_updater.py
 """
-import hashlib,io,json,os,sys,tempfile,unittest
+import hashlib,io,json,os,sys,tempfile,unittest,zipfile
 from pathlib import Path
 from unittest.mock import patch
 TMP=tempfile.TemporaryDirectory();os.environ["SATMACHINE_HOME"]=TMP.name
@@ -14,7 +14,12 @@ station.ensure_home()
 from satmachine import updater
 
 DL="https://github.com/rickedtt/satmachine/releases/download/v9.9.9/"
-WHEEL=b"wheel-bytes"*1000;EXE=b"MZ installer"*1000
+def wheel(*names):
+    out=io.BytesIO()
+    with zipfile.ZipFile(out,"w") as z:
+        for n in names:z.writestr(n,"x")
+    return out.getvalue()
+WHEEL=wheel("satmachine/__init__.py","satmachine/_root/src/station.py","satmachine/_root/config/presets.json");EXE=b"MZ installer"*1000
 def sha(b):return hashlib.sha256(b).hexdigest()
 
 def release_json(sums=True,wheel=WHEEL,exe=EXE,tag="v9.9.9",listed_wheel=None):
@@ -128,6 +133,11 @@ class Install(Base):
             run.return_value.returncode=1;run.return_value.stderr="no space";run.return_value.stdout=""
             with self.assertRaisesRegex(updater.UpdateError,"no space"):updater.install(info,log=lambda m:None)
         self.assertEqual(run.call_args[0][0][:4],[sys.executable,"-m","pip","install"]);self.assertEqual(self.calls,["restart"])
+    def test_wheel_without_the_engine_is_refused_before_anything_stops(self):
+        self.use(FakeGitHub(wheel=wheel("satmachine/__init__.py","satmachine/_root/LICENSE")),kind="pipx");info=updater.check()
+        with patch.object(updater.subprocess,"run") as run,patch.object(updater,"stop_engine") as stop:
+            self.assertRaisesRegex(updater.UpdateError,"incomplete",updater.install,info,None,lambda m:None)
+        run.assert_not_called();stop.assert_not_called()
     def test_windows_runs_verified_installer_silently(self):
         self.use(FakeGitHub(),kind="windows");info=updater.check()
         with patch.object(updater.subprocess,"Popen") as popen:

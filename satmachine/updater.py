@@ -12,7 +12,7 @@ size matches the release listing and its SHA-256 matches that file.
 Station data (SATMACHINE_HOME: settings, database, images, audio) lives outside the program
 folder and is never touched by an update.
 """
-import hashlib,json,os,re,subprocess,sys,tempfile,time,urllib.request
+import hashlib,json,os,re,subprocess,sys,tempfile,time,urllib.request,zipfile
 from pathlib import Path
 
 REPO="rickedtt/satmachine"
@@ -121,6 +121,14 @@ def download(release,name,folder,progress=None):
         part.unlink(missing_ok=True);raise UpdateError(f"{name}: SHA-256 does not match {SUMS}; not installing")
     os.replace(part,path);return path
 
+def check_wheel(path):
+    """Refuse a wheel without the station engine (all releases up to 0.5.0): it could not start."""
+    try:
+        with zipfile.ZipFile(path) as z:names=set(z.namelist())
+    except zipfile.BadZipFile as e:raise UpdateError(f"{Path(path).name} is damaged: {e}") from e
+    if not {"satmachine/_root/src/station.py","satmachine/_root/config/presets.json"}<=names:
+        raise UpdateError(f"{Path(path).name} is incomplete and would not start; not installing. Your current version is unchanged")
+
 # ---- install ----------------------------------------------------------------
 def stop_engine(wait=20):
     """Stop the station engine and its children; returns True if it was running."""
@@ -150,6 +158,7 @@ def install(info,progress=None,log=print):
     folder=Path(tempfile.mkdtemp(prefix="satmachine-update-"))
     log(f"Downloading {name}…");path=download(release,name,folder,progress)
     log("Checksum verified ("+SUMS+")")
+    if kind!="windows":check_wheel(path)
     log("Stopping the station engine…");was_running=stop_engine()
     if kind=="windows":
         flags=getattr(subprocess,"DETACHED_PROCESS",0)|getattr(subprocess,"CREATE_NEW_PROCESS_GROUP",0)
