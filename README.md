@@ -92,6 +92,13 @@ Open **SATMACHINE**, enter your location in **Settings**, tick *Location is set*
 `satmachine autostart on|off`, `satmachine station list-passes` (old satstation commands),
 `satmachine web` (legacy browser dashboard).
 
+### Closing the window and using the SDR in another program
+Reception runs in a background engine, so scheduled passes arrive with the window closed. While
+it runs it holds the SDR. Closing the window asks whether to **Keep receiving** or **Stop and
+release SDR**; *When this window closes* in the Station tab remembers a choice. `satmachine stop`
+(Windows: `satmachine-cli.exe stop` in the program folder) also releases the SDR. With *Start
+station at login* on, the engine starts again at the next login.
+
 ### MARINA packet images (IMGDROP)
 MARINA (436.680 MHz) sends pictures as data packets, not SSTV. Its **Track** button arms the next
 pass. To arm every pass of an event, and to fetch the MARINA team's image decoder beforehand:

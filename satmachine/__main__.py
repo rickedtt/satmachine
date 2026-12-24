@@ -46,7 +46,7 @@ def main(argv=None):
     sub.add_parser("gui",help="open the desktop window (default)")
     sub.add_parser("engine",help="run the station engine in this terminal")
     sub.add_parser("start",help="start the station engine in the background")
-    sub.add_parser("stop",help="stop the station engine and all station processes")
+    sub.add_parser("stop",help="stop the station engine and release the SDR")
     sub.add_parser("status",help="show engine and receiver status")
     sub.add_parser("doctor",help="check the installation (never opens the radio)")
     sub.add_parser("sdr",help="list the SDR receivers found and the one that will be used")
@@ -75,7 +75,9 @@ def main(argv=None):
     if cmd=="start":
         import control;print("engine started" if control.start_engine() else "engine already running");return 0
     if cmd=="stop":
-        import control;print(control.send("shutdown")["message"]);return 0
+        import control
+        try:print(control.stop_engine()["message"]);return 0
+        except RuntimeError as exc:print(exc,file=sys.stderr);return 1
     if cmd=="status":return print_status()
     if cmd=="home":
         from station import HOME;print(HOME);return 0

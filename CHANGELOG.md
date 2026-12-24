@@ -10,6 +10,10 @@ Receive only: SATMACHINE never transmits.
 
 ## [Unreleased]
 
+### Fixed
+- **Closing the program kept the SDR in use, so other programs could not open it until a restart.** Closing the window now asks whether to keep receiving in the background or stop the station and release the SDR, and can remember the answer (Station tab, "When this window closes"). (#26)
+- "Stop engine" and `satmachine stop` report success only once the SDR is free, and also stop receiver processes left behind by an engine that crashed. (#26)
+
 ## [0.5.1] - 2026-12-23
 
 ### Changed

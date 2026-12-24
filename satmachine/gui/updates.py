@@ -44,7 +44,7 @@ def offer(win,info):
 def run_install(win,info):
     def log(msg):win.bridge.deliver.emit(win.update_status.setText,msg)
     def done(result):
-        if result=="exit":QApplication.quit();return
+        if result=="exit":win.close_mode="keep";QApplication.quit();return
         if QMessageBox.question(win,"SATMACHINE update",f"Updated to {info['latest']}. Restart the window now?")==QMessageBox.Yes:
-            subprocess.Popen([sys.executable,"-m","satmachine","gui"],start_new_session=True);QApplication.quit()
+            subprocess.Popen([sys.executable,"-m","satmachine","gui"],start_new_session=True);win.close_mode="keep";QApplication.quit()
     win.update_status.setText("Updating…");win.act(updater.install,(info,None,log),then=done)

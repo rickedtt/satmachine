@@ -180,6 +180,33 @@ class Supervisor(unittest.TestCase):
         self.step();self.e.command("listen",self.me());self.e.shutdown()
         self.assertEqual([n for n in self.children if registry.running(n)],[])
 
+class StopEngine(unittest.TestCase):
+    """A real engine loop in a thread with dummy children: stop returns only when nothing holds the SDR."""
+    def setUp(self):
+        p=patch.object(registry,"command",side_effect=fake_command);p.start();self.addCleanup(p.stop)
+        self.addCleanup(lambda:[registry.stop(n,2) for n in registry.names()])
+    def test_stop_engine_waits_for_the_children(self):
+        import threading
+        e=engine.Engine({"decoder":("sleepy",),"tracker":("sleepy",)},timers=False,tick=False)
+        t=threading.Thread(target=e.run,args=(.05,));t.start();self.addCleanup(t.join);self.addCleanup(e.stop.set)
+        self.assertTrue(wait(lambda:control.engine_running() and registry.running("tracker")))
+        self.assertTrue(control.engine_present())
+        self.assertIn("SDR is free",control.stop_engine(20)["message"])
+        self.assertFalse(registry.running("tracker"));self.assertFalse(registry.running("decoder"));self.assertFalse(control.engine_present())
+        self.assertEqual(control.stop_engine(5)["message"],"Station engine is not running")
+    def test_children_of_a_dead_engine_are_stopped(self):
+        registry.start("tracker","sleepy")
+        self.assertTrue(wait(lambda:Path(str(registry.log_path("tracker"))+".ready").exists()))
+        self.assertFalse(control.engine_present())
+        self.assertIn("SDR is free",control.stop_engine(5)["message"]);self.assertFalse(registry.running("tracker"))
+    def test_busy_engine_is_not_reported_as_stopped(self):
+        stale={"pid":os.getpid(),"updated":time.time()-20,"fresh":False,"children":{}}
+        with patch.object(control,"engine_status",return_value=stale):
+            self.assertFalse(control.engine_running());self.assertTrue(control.engine_present())
+            with self.assertRaises(RuntimeError):control.stop_engine(.5)
+        from satmachine.__main__ import main
+        with patch.object(control,"stop_engine",side_effect=RuntimeError("still busy")):self.assertEqual(main(["stop"]),1)
+
 class Locks(unittest.TestCase):
     def test_exclusive_lock_excludes_second_holder(self):
         path=Path(TMP.name)/"x.lock"
@@ -314,6 +341,46 @@ class Gui(unittest.TestCase):
             while time.monotonic()<end:app.processEvents();time.sleep(.02)
             self.assertEqual(w.tabs.count(),8);self.assertNotEqual(w.cards["state"].value.text(),"—")
             w.close()
+    def test_closing_offers_to_release_the_sdr(self):
+        os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
+        try:
+            from PySide6.QtWidgets import QApplication,QMessageBox
+            from satmachine.gui.app import MainWindow
+        except ImportError as exc:self.skipTest("PySide6 unavailable: "+str(exc))
+        app=QApplication.instance() or QApplication([]);self.addCleanup(control.WINDOW_PATH.unlink,missing_ok=True)
+        def pump(cond):
+            end=time.monotonic()+5
+            while time.monotonic()<end and not cond():app.processEvents();time.sleep(.02)
+            return cond()
+        def answer(text,remember=False):
+            def run(box):
+                if remember:box.checkBox().setChecked(True)
+                next(b for b in box.buttons() if b.text().replace("&","")==text).click()
+            return patch.object(QMessageBox,"exec",run)
+        never=patch.object(QMessageBox,"exec",side_effect=AssertionError("asked"))
+        self.assertEqual(control.on_close(),"ask")
+        with patch.object(control,"start_engine",return_value=False),patch.object(control,"engine_present",return_value=True),\
+             patch.object(control,"stop_engine",return_value={"message":"ok"}) as stop:
+            w=MainWindow();w.show()
+            with answer("Cancel"):self.assertFalse(w.close())
+            self.assertTrue(w.isVisible())
+            with answer("Keep receiving"):self.assertTrue(w.close())           # unattended reception goes on
+            stop.assert_not_called()
+            w=MainWindow();w.show()
+            with answer("Stop and release SDR",remember=True):w.close()
+            self.assertTrue(w.isVisible())                                     # open until the SDR is free
+            self.assertTrue(pump(lambda:not w.isVisible()));stop.assert_called_once()
+            self.assertEqual(control.on_close(),"stop")
+            w=MainWindow();w.show()
+            with never:w.close();self.assertTrue(pump(lambda:not w.isVisible()))   # remembered
+            self.assertEqual(stop.call_count,2)
+            w=MainWindow();w.show();w.session_ending()
+            with never:self.assertTrue(w.close())                              # logout is not held up
+            self.assertEqual(stop.call_count,2)
+            stop.side_effect=RuntimeError("busy");w=MainWindow();w.show()
+            with patch.object(QMessageBox,"warning") as warn:
+                w.close();self.assertTrue(pump(lambda:not w.isVisible()));warn.assert_called_once()
+        with self.assertRaises(ValueError):control.set_on_close("maybe")
 
 if __name__=="__main__":
     try:unittest.main(verbosity=2)
