@@ -64,7 +64,7 @@ def extract(text,url,title,now=None):
  parsed_url=urllib.parse.urlparse(url)
  if parsed_url.scheme!="https" or not parsed_url.hostname:return []
  if not re.search(r"sstv|slow.scan",text,re.I):return []
- found=[s for s in satellites() if any(re.search(r"(?<!\w)"+re.escape(n)+r"(?!\w)",text,re.I) for n in [s["name"]]+s.get("aliases",[]))]
+ found=[s for s in satellites() if s.get("modulation","NFM")=="NFM" and any(re.search(r"(?<!\w)"+re.escape(n)+r"(?!\w)",text,re.I) for n in [s["name"]]+s.get("aliases",[]))]
  # A bulletin mentioning multiple watch-list birds needs human separation.
  if len(found)!=1:return []
  sat=found[0];freqs={round(float(x.replace(",","."))*1e6) for x in re.findall(r"(\d{3}[.,]\d{1,6})\s*(?:MHz|МГц)",text,re.I)}

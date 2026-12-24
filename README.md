@@ -92,6 +92,22 @@ Open **SATMACHINE**, enter your location in **Settings**, tick *Location is set*
 `satmachine autostart on|off`, `satmachine station list-passes` (old satstation commands),
 `satmachine web` (legacy browser dashboard).
 
+### MARINA packet images (IMGDROP)
+MARINA (436.680 MHz) sends pictures as data packets, not SSTV. Its **Track** button arms the next
+pass. To arm every pass of an event, and to fetch the MARINA team's image decoder beforehand:
+
+    satmachine station refresh-tle --norad 69920
+    satmachine station add-event --satellite MARINA --norad 69920 --start 2026-12-24T00:00:00Z --end 2027-01-07T00:00:00Z --frequency 436680000 --modulation GFSK9600 --bandwidth 16000 --mode IMGDROP --source "https://marina.druzica.sk/?tx=winter-holidays-2026"
+    satmachine station rebuild-passes
+    satmachine station imgdrop
+    satmachine station list-passes
+
+A picture needs its packets: with gaps, one partial picture is made after the pass if enough
+arrived. Repeats within a pass fill each other's gaps. `packets.log` in the pass folder lists
+every packet heard. `satmachine station imgdrop FILES` decodes SatNOGS data files, audio or TNC
+logs. Their decoder has no stated licence, so it is downloaded from their repository
+(fixed commit, SHA-256 checked) rather than included here.
+
 ### Updates
 **Station → Check for updates** (or `satmachine update`, `satmachine update --check`) looks up
 the latest GitHub release. Installing it downloads the Windows installer or the Python wheel,

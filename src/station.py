@@ -317,6 +317,11 @@ def status(_: argparse.Namespace) -> None:
     print("next_pass: " + (f"{upcoming['satellite']} {upcoming['aos_utc']} max {upcoming['max_elevation_deg']:.1f} deg" if upcoming else "none scheduled"))
 
 
+def imgdrop_command(args: argparse.Namespace) -> None:
+    from imgdrop import command
+    command(args)
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -340,6 +345,8 @@ def parser() -> argparse.ArgumentParser:
     from reliability import images, history, redecode
     q.set_defaults(func=images)
     sub.add_parser("history").set_defaults(func=history)
+    q=sub.add_parser("imgdrop",help="fetch the MARINA image decoder; with files (SatNOGS data, audio, TNC logs), decode them")
+    q.add_argument("files",nargs="*");q.add_argument("--alert",action="store_true",help="also send the usual email");q.set_defaults(func=imgdrop_command)
     q=sub.add_parser("redecode");q.add_argument("--archive",required=True);q.set_defaults(func=redecode)
     return p
 

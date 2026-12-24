@@ -2,6 +2,7 @@ import sys,tempfile,sqlite3,datetime as dt,argparse,unittest
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path.cwd()/"src"))
+import fixed_clock
 import station,orbit_data,reliability,features
 class OrbitChecks(unittest.TestCase):
  def setUp(self):

@@ -29,6 +29,11 @@ silent-installer commands (never executed) and the daily-check settings.
 
 test_text_encoding.py checks that all text file I/O names UTF-8 (Windows defaults to cp1252).
 
+test_imgdrop.py builds a synthetic 9,600 baud packet signal as arrays and a temporary WAV (never played
+or transmitted) and follows it through the recorder, modem, image decoder and email outbox with a
+fake SMTP server. The MARINA team's decoder is not included: a stand-in is used unless
+MARINA_DECODER names a copy of sm-ham-image-reconstruct.py.
+
 test_dashboard_access.py calls the dashboard handler with fake requests (no socket): the control
 token (/api/controls), pass audio and every POST control refuse a non-loopback client, a foreign
 Host, and a foreign Origin, Referer or Sec-Fetch-Site. test_desktop.py also checks that the engine
@@ -51,7 +56,7 @@ schema and public TLE snapshot. It refuses the production path and refuses to ov
 an existing database or example configuration already enabled. It configures a hypothetical
 0 N, 0 E site, a nonexistent receiver serial and disabled email. The unit tests clone/patch
 their state and mock service/SMTP calls where applicable. Inspect them before running.
-TLEs are an epoch-dated snapshot; freshness-sensitive tests may require a mocked clock
+TLEs are an epoch-dated snapshot; freshness-sensitive suites import tests/fixed_clock.py, a mocked clock
 matching the snapshot, not relaxation of production freshness checks.
 
 ## File-only signal tests — opt in after source inspection

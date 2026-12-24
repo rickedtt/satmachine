@@ -389,6 +389,8 @@ def doctor():
     add("SoapySDR (receivers other than RTL-SDR)",sdr["soapysdr"] or rtl,"available" if sdr["soapysdr"] else "not installed"+("" if rtl else ": needed for "+choice["label"]))
     add("PD decoder bridge (optional)",True,tool_path("sstv-decoder-bridge") or "not installed: PD modes use other decoders")
     add("QSSTV (optional, Linux)",True,"installed" if qsstv_available() else "not installed: Auto uses the built-in decoder")
+    from imgdrop import tool_file
+    add("MARINA image decoder",True,"installed" if tool_file().is_file() else "not downloaded yet: `satmachine station imgdrop`, or by itself on the first MARINA pass")
     add("SDR receiver",sdr["devices"],(", ".join(d["label"] for d in sdr["devices"]) or "none found")+" · using "+choice["label"]+" ("+choice["reason"]+")")
     try:
         import sounddevice;add("Audio output",True,str(sounddevice.query_devices(kind="output")["name"]))

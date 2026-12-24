@@ -1,7 +1,8 @@
 import sys,json,datetime as dt,unittest
 from pathlib import Path
 from unittest.mock import patch
-sys.path.insert(0,str(Path.cwd()/"src"));import discovery
+sys.path.insert(0,str(Path.cwd()/"src"));import fixed_clock
+import discovery
 class Sources(unittest.TestCase):
  def test_ariss_actual_article(self):
   data=Path("tests/discovery-live/ariss.txt").read_bytes();found=[]

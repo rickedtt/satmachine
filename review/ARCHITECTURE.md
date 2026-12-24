@@ -30,6 +30,8 @@ off, the pass WAV is written to $XDG_RUNTIME_DIR and removed only after a clean 
 | src/preset_catalog.py | Additive ham/satellite catalog |
 | src/decoder_registry.py | Shared mode aliases/capability validation |
 | src/workers.py | Existing decoder and persistent notification outbox |
+| src/imgdrop.py | Packet images (MARINA): packets to pictures, official-decoder download and check |
+| src/g3ruh.py | 9,600 baud G3RUH modem and AX.25 deframer for recorded audio |
 | src/pd_decoder.py | slowrx file adapter and previews |
 | src/general_decoder.py | QSSTV/Open-SSTV adapters, windows/offsets/completion |
 | src/manual_receive.py | Ham-band reception, in-place retune, automatic return before passes |
