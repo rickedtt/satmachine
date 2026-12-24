@@ -135,6 +135,21 @@ class Decode(Base):
     def test_repeat_fills_the_gaps(self):
         data=picture();a=self.archive(image_frames(data,drop=(3,4))+image_frames(data,drop=(11,)));workers.scan_archive(a)
         images=self.state(a)["images"];self.assertEqual([i["complete"] for i in images],[True])
+    def test_earlier_pass_fills_the_gaps(self):
+        data=picture();log=self.root/"archive/2026-12-23/MARINA_69920_earlier/packets.log";log.parent.mkdir(parents=True)
+        def heard(source,numbers):log.write_text("".join(imgdrop.packet_line(station.utcnow(),f)+"\n" for n,f in enumerate(image_frames(source),1) if n in numbers),encoding="utf-8")
+        a=self.archive(image_frames(data,drop=(5,6)));heard(data,(4,5,6));workers.scan_archive(a)
+        images=self.state(a)["images"];self.assertEqual([i["complete"] for i in images],[True]);self.assertEqual(next((a/"imgdrop").glob("*.jpg")).read_bytes(),data)
+        message=next(m for m in self.alerts() if "image" in m["Subject"]);self.assertIn("gaps filled from 1 earlier pass",message.get_body().get_content())
+        # A different image under the same ID must not be mixed in.
+        own=[imgdrop.packet_line(station.utcnow(),f) for f in image_frames(data,drop=(5,6))];total=len(image_frames(data));other=bytearray(data);other[3*128+5]^=1
+        heard(bytes(other),(4,5,6));self.assertEqual(imgdrop.other_passes(a,own,"23385",total),([],0))
+    def test_partial_png_keeps_the_rows_before_the_gap(self):
+        if not os.environ.get("MARINA_DECODER"):self.skipTest("needs the MARINA decoder")
+        out=io.BytesIO();Image.effect_noise((120,120),90).save(out,"PNG");lines=[imgdrop.packet_line(station.utcnow(),f) for f in image_frames(out.getvalue(),drop=(60,))]
+        item,=imgdrop.reconstruct(lines);got=np.asarray(imgdrop.open_image(item["data"]))[:,:,0];want=np.asarray(Image.open(out))
+        np.testing.assert_array_equal(got[:40],want[:40]);self.assertFalse(item["complete"])
+        self.assertIsNone(imgdrop.open_image(out.getvalue()[:60]))
     def test_live_scans_match_one_scan(self):
         frames=image_frames(picture());a=self.archive(frames,state="recording",tail=4)
         with wave.open(str(a/"original.wav")) as w:pcm=w.readframes(w.getnframes())

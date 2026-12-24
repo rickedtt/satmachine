@@ -11,8 +11,9 @@ BAUD=9600
 MIN_RATE=4*BAUD          # samples per second needed to see the eye
 MIN_FRAME=17             # two addresses, control, PID or data, FCS
 MAX_FRAME=1100
-CUTOFFS=(4800,6200)      # Hz, noise-limiting and wide receive filters
-LEVELS=(0.,-.15,.15)     # slicing levels relative to the signal amplitude
+# Receivers to try: (filter Hz, symbols averaged for the tuning offset, slicing levels relative to
+# the signal amplitude). Chosen on SatNOGS recordings of MARINA, where each finds frames others miss.
+RECEIVERS=((4800,400,(0.,)),(6200,100,(0.,)),(6200,400,(0.,-.15,.15)),(7500,1000,(0.,)),(9000,100,(0.,)),(9000,400,(0.,)))
 FLAG=np.array([0,1,1,1,1,1,1,0],dtype=np.uint8)
 
 def _crc_table():
@@ -72,12 +73,12 @@ def decode(samples,rate):
     samples=np.asarray(samples,dtype=np.float64)
     if len(samples)<rate//20:return []
     found=[]
-    for cutoff in CUTOFFS:
+    for cutoff,average,levels in RECEIVERS:
         x=fftconvolve(samples,firwin(int(rate/BAUD*8)|1,cutoff,fs=rate),mode="same")
-        x-=_smooth(x,round(400*rate/BAUD))                  # tuning error appears as an offset
+        x-=_smooth(x,round(average*rate/BAUD))               # tuning error appears as an offset
         amplitude=np.sqrt(_smooth(x**2,round(400*rate/BAUD)))
         times=symbol_times(x,rate);values=np.interp(times,np.arange(len(x)),x);scale=np.interp(times,np.arange(len(x)),amplitude)
-        for level in LEVELS:
+        for level in levels:
             for index,frame in frames_from_bits(descramble((values>level*scale).astype(np.uint8))):
                 when=float(times[index]/rate)
                 if not any(frame==other and abs(when-t)<.05 for t,other in found):found.append((when,frame))

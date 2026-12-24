@@ -103,7 +103,8 @@ pass. To arm every pass of an event, and to fetch the MARINA team's image decode
     satmachine station list-passes
 
 A picture needs its packets: with gaps, one partial picture is made after the pass if enough
-arrived. Repeats within a pass fill each other's gaps. `packets.log` in the pass folder lists
+arrived. Repeats within a pass, and your other
+passes of the last 7 days, fill each other's gaps. `packets.log` in the pass folder lists
 every packet heard. `satmachine station imgdrop FILES` decodes SatNOGS data files, audio or TNC
 logs. Their decoder has no stated licence, so it is downloaded from their repository
 (fixed commit, SHA-256 checked) rather than included here.

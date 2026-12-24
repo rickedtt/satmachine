@@ -210,7 +210,7 @@ def send_message(row,cfg):
     if data.get("reception_time_basis"):lines.append("Reception time basis: "+data["reception_time_basis"])
     if packets and row["kind"]=="image":
         lines.append(f"Reception time (UTC): {parse_time(when):%Y-%m-%d %H:%M:%S}")
-        lines.append(f"Image packets: {data.get('packets_received')} of {data.get('packets_total')}"+(" (partial picture)" if data.get("best_effort") else ""))
+        lines.append(f"Image packets: {data.get('packets_received')} of {data.get('packets_total')}"+(" (partial picture)" if data.get("best_effort") else "")+(f"; gaps filled from {data['other_passes_used']} earlier pass(es)" if data.get("other_passes_used") else ""))
         if data.get("report_url"):lines.append("Reception report and commemorative certificate (file it yourself): "+data["report_url"])
     msg.set_content("\n".join(lines))
     if row["attachment"]:

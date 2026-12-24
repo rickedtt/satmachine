@@ -13,7 +13,7 @@ Receive only: SATMACHINE never transmits.
 ## [0.5.0] - 2026-12-23
 
 ### Added
-- **MARINA (NORAD 69920) and IMGDROP packet images:** quick-select, pass prediction, and reception on 436.680 MHz of 9,600 baud GFSK (G3RUH) AX.25 frames with a built-in modem. The MARINA team's own decoder rebuilds the picture (downloaded once from their repository at a fixed, checksum-verified version). Pictures appear in the gallery and arrive by the usual email, labelled IMGDROP, with the packet count and the link to file a reception report yourself. SSTV reception is unchanged. (#23)
+- **MARINA (NORAD 69920) and IMGDROP packet images:** quick-select, pass prediction, and reception on 436.680 MHz of 9,600 baud GFSK (G3RUH) AX.25 frames with a built-in modem. The MARINA team's own decoder rebuilds the picture (downloaded once from their repository at a fixed, checksum-verified version). Repeats, and other passes in the last 7 days, fill each other's missing packets. Pictures appear in the gallery and arrive by the usual email, labelled IMGDROP, with the packet count and the link to file a reception report yourself. SSTV reception is unchanged. (#23)
 - `satmachine station imgdrop [files]` fetches that decoder and rebuilds images from SatNOGS data files, pass audio or TNC logs; `--alert` also sends the email. (#23)
 
 ### Changed
