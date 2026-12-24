@@ -166,10 +166,10 @@ class Tool(unittest.TestCase):
             with patch.object(imgdrop,"_download",return_value=b"changed") as get:
                 for _ in range(2):
                     with self.assertRaisesRegex(RuntimeError,"SHA-256"):imgdrop.ensure_tool()
-                self.assertEqual(get.call_count,1)                       # waits before asking again
+                self.assertEqual(get.call_count,len(imgdrop.URLS))       # waits before asking again
             self.assertFalse(imgdrop.tool_file().exists());imgdrop._failed[0]=-1e9
-            with patch.object(imgdrop,"SHA256",hashlib.sha256(b"good").hexdigest()),patch.object(imgdrop,"_download",return_value=b"good") as get:
-                imgdrop.ensure_tool();imgdrop.ensure_tool();self.assertEqual(get.call_count,1)
+            with patch.object(imgdrop,"SHA256",hashlib.sha256(b"good").hexdigest()),patch.object(imgdrop,"_download",side_effect=[OSError("busy"),b"good"]) as get:
+                imgdrop.ensure_tool();imgdrop.ensure_tool();self.assertEqual(get.call_count,2)
 
 class Station(Base):
     """MARINA in the catalog, the scheduler and the recorder."""

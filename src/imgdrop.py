@@ -20,17 +20,19 @@ from pass_audio import source as pass_source
 MODE="IMGDROP";MODULATION="GFSK9600"
 COMMIT="7f5c5b246f55acc0884d470523e2490b8c818121"
 SHA256="f40a71b2366c6cd1a9e73e180c60e4cf4bafcf6cfc94790fc8f24fd9d113408e"
-URL=f"https://gitlab.com/spacemanic-public/satellites/marina/sm-ham-image-reconstruct/-/raw/{COMMIT}/sm-ham-image-reconstruct.py"
+# The same file through GitLab's API and web address, which have separate download limits.
+URLS=(f"https://gitlab.com/api/v4/projects/spacemanic-public%2Fsatellites%2Fmarina%2Fsm-ham-image-reconstruct/repository/files/sm-ham-image-reconstruct.py/raw?ref={COMMIT}",
+      f"https://gitlab.com/spacemanic-public/satellites/marina/sm-ham-image-reconstruct/-/raw/{COMMIT}/sm-ham-image-reconstruct.py")
 OVERLAP=2.          # seconds re-read between scans, longer than any frame
 WINDOW=60.          # seconds demodulated at a time
-RETRY=60            # seconds between download attempts
+RETRY=300           # seconds between download attempts
 _failed=[-RETRY,""]
 
 # ---- the MARINA team's decoder ----------------------------------------------
 def tool_file():return HOME/"tools/marina"/f"sm-ham-image-reconstruct-{COMMIT[:12]}.py"
 
-def _download():
-    request=urllib.request.Request(URL,headers={"User-Agent":"SATMACHINE (receive-only)"})
+def _download(url):
+    request=urllib.request.Request(url,headers={"User-Agent":"SATMACHINE (receive-only)"})
     with urllib.request.urlopen(request,timeout=25) as response:return response.read(1_000_001)
 
 def ensure_tool():
@@ -38,12 +40,15 @@ def ensure_tool():
     path=tool_file()
     if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest()==SHA256:return path
     if time.monotonic()-_failed[0]<RETRY:raise RuntimeError(_failed[1])
-    try:
-        data=_download()
-        if hashlib.sha256(data).hexdigest()!=SHA256:raise ValueError("SHA-256 mismatch")
-    except Exception as exc:
-        _failed[:]=[time.monotonic(),f"MARINA image decoder could not be downloaded ({type(exc).__name__}: {exc})"]
-        raise RuntimeError(_failed[1]) from exc
+    for url in URLS:
+        try:
+            data=_download(url)
+            if hashlib.sha256(data).hexdigest()!=SHA256:raise ValueError("SHA-256 mismatch")
+            break
+        except Exception as exc:problem=f"{type(exc).__name__}: {exc}"
+    else:
+        _failed[:]=[time.monotonic(),f"MARINA image decoder could not be downloaded ({problem})"]
+        raise RuntimeError(_failed[1])
     path.parent.mkdir(parents=True,exist_ok=True)
     temp=path.with_suffix(".tmp");temp.write_bytes(data);temp.replace(path)
     return path
