@@ -6,7 +6,7 @@ FILE-ONLY: reads repository text files; no network, SDR, audio or systemd.
 import re,sys,unittest
 from pathlib import Path
 REPO=Path(__file__).resolve().parents[1];sys.path[:0]=[str(REPO/"tools")]
-import changelog_section as cs
+import changelog_section as cs,release_gate
 
 TEXT=(REPO/"CHANGELOG.md").read_text(encoding="utf-8")
 VERSION=re.search(r'__version__="([^"]+)"',(REPO/"satmachine"/"__init__.py").read_text(encoding="utf-8")).group(1)
@@ -31,5 +31,15 @@ class ChangelogTests(unittest.TestCase):
         self.assertEqual(cs.section(sample,"1.2.1"),"- b")
         self.assertEqual(cs.section(sample,"Unreleased"),"- next")
         self.assertEqual(cs.section(sample,"1.2"),"")
+
+class ReleaseGate(unittest.TestCase):
+    def test_only_a_deliberate_new_version_on_main_or_its_tag_publishes(self):
+        main="refs/heads/main";old={"v0.4.4"};want=release_gate.wanted
+        self.assertEqual(want(main,"0.5.0","0.5.0",old),"0.5.0")
+        self.assertEqual(want(main,"0.5.0","0.5.0",old|{"v0.5.0"}),"")        # already released
+        self.assertEqual(want(main,"0.6.0","0.5.0",old),"")                    # version bump only
+        self.assertEqual(want("refs/heads/feature","0.5.0","0.5.0",old),"")
+        self.assertEqual(want("refs/tags/v0.5.0","0.5.0","0.4.4",old),"0.5.0")
+        with self.assertRaises(ValueError):want("refs/tags/v0.6.0","0.5.0","0.5.0",old)
 
 if __name__=="__main__":unittest.main()
