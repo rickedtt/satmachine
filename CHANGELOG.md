@@ -13,6 +13,9 @@ Receive only: SATMACHINE never transmits.
 ### Changed
 - Releases can be published by merging a change to `packaging/RELEASE`; other merges publish nothing. (#24)
 
+### Fixed
+- When a new release's install files are still being built, the update window and `satmachine update` say so instead of "Automatic install is not available", and the daily check waits until they are ready before it notifies. (#25)
+
 ## [0.5.0] - 2026-12-23
 
 ### Added

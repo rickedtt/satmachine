@@ -21,6 +21,7 @@ RELEASES=f"https://github.com/{REPO}/releases"
 ALLOWED_HOSTS=("https://github.com/","https://api.github.com/","https://objects.githubusercontent.com/","https://release-assets.githubusercontent.com/")
 SUMS="SHA256SUMS.txt"
 CHECK_EVERY=24*3600
+RETRY_BUILDING=3600       # a release whose files are still being built is looked at again after this
 TIMEOUT=30
 
 class UpdateError(RuntimeError):pass
@@ -75,9 +76,18 @@ def wanted_asset(release,kind=None):
 def check(release=None):
     """Compare this copy with the latest release. Never raises for a plain 'no update'."""
     release=release or latest_release();cur=current_version();kind=install_kind()
-    newer=parse_version(release["version"])>parse_version(cur)
+    newer=parse_version(release["version"])>parse_version(cur);asset=wanted_asset(release,kind)
+    # CI attaches the files some minutes after the release page appears.
+    building=kind in ("windows","pip","pipx") and (not asset or SUMS not in release["assets"])
     return {"current":cur,"latest":release["version"],"newer":newer,"url":release["url"],"kind":kind,
-            "asset":wanted_asset(release,kind),"release":release}
+            "asset":asset,"building":building,"release":release}
+
+def cannot_install(info):
+    """Why this copy cannot install the release by itself right now, or '' when it can."""
+    if info["building"]:return f"Its install files are not attached yet; they usually appear within 20 minutes of a release. Check again shortly, or see {info['url']}"
+    if info["kind"]=="source":return "This is a source checkout: update it with `git pull` and reinstall."
+    if info["kind"]=="frozen":return f"Automatic install is not available for this build. Download it from {info['url']}"
+    return ""
 
 # ---- download and verify ----------------------------------------------------
 def read_sums(release):
@@ -135,11 +145,8 @@ def install(info,progress=None,log=print):
     """Download, verify and install the release described by check(). On Windows this starts
     the installer and the caller must exit at once so the installer can replace the files.
     Returns 'exit' (Windows: quit now) or 'restart' (Linux: reopen the window to load it)."""
-    kind=info["kind"];release=info["release"]
-    if kind=="source":raise UpdateError("This is a source checkout: update it with `git pull` and reinstall")
-    if kind=="frozen":raise UpdateError("Automatic update is not available for this build; download it from "+RELEASES)
-    name=info["asset"]
-    if not name:raise UpdateError("The latest release has no file for this kind of install; see "+info["url"])
+    kind=info["kind"];release=info["release"];name=info["asset"]
+    if reason:=cannot_install(info):raise UpdateError(reason)
     folder=Path(tempfile.mkdtemp(prefix="satmachine-update-"))
     log(f"Downloading {name}…");path=download(release,name,folder,progress)
     log("Checksum verified ("+SUMS+")")
@@ -179,25 +186,29 @@ def due(now=None):
     s=settings();now=time.time() if now is None else now
     return bool(s["auto_check"]) and now-float(s.get("last_check") or 0)>=CHECK_EVERY
 
+def mark_checked(info,now=None):
+    """Next daily check in a day, or in an hour while a newer release is still being built."""
+    now=time.time() if now is None else now
+    save_settings(last_check=now-CHECK_EVERY+RETRY_BUILDING if info["newer"] and info["building"] else now)
+
 def periodic_check(now=None):
-    """Check if due; returns the check() result when a newer, not-skipped release exists."""
+    """Check if due; returns the check() result when a newer, not-skipped release is ready."""
     if not due(now):return None
     save_settings(last_check=time.time() if now is None else now)
-    info=check()
-    if info["newer"] and info["latest"]!=settings().get("skip"):return info
+    info=check();mark_checked(info,now)
+    if info["newer"] and not info["building"] and info["latest"]!=settings().get("skip"):return info
     return None
 
 # ---- command line -----------------------------------------------------------
 def cli(check_only=False,yes=False):
     try:info=check()
     except UpdateError as e:print("Update check failed:",e);return 2
-    save_settings(last_check=time.time())
+    mark_checked(info)
     if not info["newer"]:print(f"SATMACHINE {info['current']} is up to date (latest release {info['latest']})");return 0
     print(f"SATMACHINE {info['latest']} is available (this copy is {info['current']}): {info['url']}")
     if info["release"].get("notes"):print("\nWhat's new:\n"+info["release"]["notes"][:4000]+"\n")
     if check_only:return 0
-    if info["kind"] in ("source","frozen") or not info["asset"]:
-        print("Automatic install is not available for this copy; download it from",info["url"]);return 1
+    if reason:=cannot_install(info):print(reason);return 1
     if not yes and input("Install it now? The station engine will be stopped. [y/N] ").strip().lower() not in ("y","yes"):return 0
     try:install(info)
     except UpdateError as e:print("Update failed:",e);return 1

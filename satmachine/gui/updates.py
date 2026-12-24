@@ -1,11 +1,11 @@
 """'Check for updates' for the desktop window (see satmachine/updater.py)."""
-import subprocess,sys,time
+import subprocess,sys
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication,QCheckBox,QHBoxLayout,QLabel,QMessageBox,QPushButton
 from satmachine import updater
 
 FIRST_CHECK_MS=30_000            # let the window settle before the daily check
-RECHECK_MS=6*3600*1000           # re-test whether a daily check is due while the window stays open
+RECHECK_MS=3600*1000           # re-test whether a daily check is due while the window stays open
 
 def add_controls(win,layout):
     """Station tab row: 'Check for updates' button and the daily-check switch."""
@@ -23,15 +23,14 @@ def start_periodic(win):
 def check_now(win):
     win.update_status.setText("Checking…")
     def done(info):
-        updater.save_settings(last_check=time.time())
+        updater.mark_checked(info)
         if info["newer"]:win.update_status.setText(f"{info['latest']} available");offer(win,info)
         else:win.update_status.setText(f"Up to date ({info['current']})")
     win.act(updater.check,then=done)
 
 def offer(win,info):
-    if info["kind"] in ("source","frozen") or not info["asset"]:
-        QMessageBox.information(win,"SATMACHINE update",f"SATMACHINE {info['latest']} is available (you have {info['current']}).\n\n"
-                                f"Automatic install is not available for this copy. Download it from:\n{info['url']}");return
+    if reason:=updater.cannot_install(info):
+        QMessageBox.information(win,"SATMACHINE update",f"SATMACHINE {info['latest']} is available (you have {info['current']}).\n\n{reason}");return
     box=QMessageBox(win);box.setWindowTitle("SATMACHINE update");box.setIcon(QMessageBox.Information)
     box.setText(f"SATMACHINE {info['latest']} is available (you have {info['current']}).")
     box.setInformativeText("Install it now? The download is checked against the release's SHA-256 list, the station engine is stopped "
