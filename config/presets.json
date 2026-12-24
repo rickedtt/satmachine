@@ -201,6 +201,22 @@
       "tracking_allowed": true
     },
     {
+      "name": "MARINA",
+      "norad_id": 69920,
+      "frequency_hz": 436680000,
+      "sstv_mode": "IMGDROP",
+      "aliases": [
+        "OM9MAR"
+      ],
+      "notes": "IMGDROP packet images (not SSTV): 9,600 baud GFSK, G3RUH, AX.25. Holiday card test winter-holidays-2026 repeats every 3-5 minutes, depending on power",
+      "modulation": "GFSK9600",
+      "bandwidth_hz": 16000,
+      "source_url": "https://marina.druzica.sk/?tx=winter-holidays-2026",
+      "report_url": "https://marina.druzica.sk/?tx=winter-holidays-2026",
+      "status": "Packet images / event dependent",
+      "tracking_allowed": true
+    },
+    {
       "name": "JAMX01",
       "norad_id": null,
       "frequency_hz": 435075000,

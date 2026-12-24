@@ -54,6 +54,9 @@ def _scan_archive(archive,final=False):
     mf=archive/"manifest.json"
     m=json.loads(mf.read_text(encoding="utf-8"));wav=pass_source(archive,m)
     if not wav.exists() or "actual_start_utc" not in m:return
+    if m.get("modulation")=="GFSK9600":
+        from imgdrop import scan
+        return scan(archive,final)
     expected=str(m.get("sstv_mode","")).replace("-","").upper()
     from platform_support import qsstv_available,tool_path
     if expected in ("PD120","PD180","PD240","BW24","ROBOT 24 B/W") and tool_path("sstv-decoder-bridge"):
@@ -198,13 +201,17 @@ def send_message(row,cfg):
     if os.name=="posix" and secret.stat().st_mode & 0o077:raise RuntimeError("SMTP password file must be mode 600")
     password=secret.read_text(encoding="utf-8").strip()
     if not password:raise RuntimeError("SMTP credential empty")
-    data=json.loads(row["payload"]);when=data.get("reception_utc",data.get("actual_start_utc",data.get("aos_utc",iso(utcnow()))));local=parse_time(when).astimezone(local_zone());call=station_identity()[0]
-    msg=EmailMessage();msg["From"]=cfg["sender"];msg["To"]=cfg["recipient"];msg["Subject"]=f"{call or 'SATMACHINE'} SSTV: {row['kind']} — {data.get('satellite','station')} — {local:%b %d %I:%M %p %Z}"
+    data=json.loads(row["payload"]);when=data.get("reception_utc",data.get("actual_start_utc",data.get("aos_utc",iso(utcnow()))));local=parse_time(when).astimezone(local_zone());call=station_identity()[0];packets=data.get("sstv_mode")=="IMGDROP"
+    msg=EmailMessage();msg["From"]=cfg["sender"];msg["To"]=cfg["recipient"];msg["Subject"]=f"{call or 'SATMACHINE'} {'IMGDROP' if packets else 'SSTV'}: {row['kind']} — {data.get('satellite','station')} — {local:%b %d %I:%M %p %Z}"
     msg["Message-ID"]="<"+hashlib.sha256(row["key"].encode()).hexdigest()+"@satmachine.local>"
-    lines=[f"Satellite: {data.get('satellite','unknown')}",f"NORAD ID: {data.get('norad_id','unknown')}",f"Reception local time: {local.isoformat()}",f"Frequency: {data.get('nominal_frequency_hz','unavailable')} Hz",f"SSTV mode: {data.get('sstv_mode','unavailable')}",f"Elevation: {data.get('elevation_degrees',data.get('current_elevation_degrees','unavailable'))}",f"Signal level RMS dBFS (not SNR): {data.get('signal_rms_dbfs','unavailable')}",f"Recording status: {data.get('recording_status',data.get('state',data.get('status','unavailable')))}",f"Archive: {data.get('archive',data.get('archive_path','see station archive'))}"]
+    lines=[f"Satellite: {data.get('satellite','unknown')}",f"NORAD ID: {data.get('norad_id','unknown')}",f"Reception local time: {local.isoformat()}",f"Frequency: {data.get('nominal_frequency_hz','unavailable')} Hz",f"{'Image' if packets else 'SSTV'} mode: {data.get('sstv_mode','unavailable')}",f"Elevation: {data.get('elevation_degrees',data.get('current_elevation_degrees','unavailable'))}",f"Signal level RMS dBFS (not SNR): {data.get('signal_rms_dbfs','unavailable')}",f"Recording status: {data.get('recording_status',data.get('state',data.get('status','unavailable')))}",f"Archive: {data.get('archive',data.get('archive_path','see station archive'))}"]
     if data.get("event_notes"):lines.append("Event caveats: "+data["event_notes"])
     if data.get("errors"):lines.append("Errors: "+str(data["errors"]))
     if data.get("reception_time_basis"):lines.append("Reception time basis: "+data["reception_time_basis"])
+    if packets and row["kind"]=="image":
+        lines.append(f"Reception time (UTC): {parse_time(when):%Y-%m-%d %H:%M:%S}")
+        lines.append(f"Image packets: {data.get('packets_received')} of {data.get('packets_total')}"+(" (partial picture)" if data.get("best_effort") else "")+(f"; gaps filled from {data['other_passes_used']} earlier pass(es)" if data.get("other_passes_used") else ""))
+        if data.get("report_url"):lines.append("Reception report and commemorative certificate (file it yourself): "+data["report_url"])
     msg.set_content("\n".join(lines))
     if row["attachment"]:
         img=Path(row["attachment"]);msg.add_attachment(img.read_bytes(),maintype="image",subtype="png",filename=img.name)

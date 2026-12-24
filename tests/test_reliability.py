@@ -3,6 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 import numpy as np
+import fixed_clock
 import station,reliability,receive,workers
 
 class TestConnection(sqlite3.Connection):

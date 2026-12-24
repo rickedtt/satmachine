@@ -2,6 +2,7 @@ import sys,json,tempfile,sqlite3,datetime as dt,unittest
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path.cwd()/"src"))
+import fixed_clock
 import station,features,discovery,continuous,reliability
 class Features(unittest.TestCase):
  def setUp(self):

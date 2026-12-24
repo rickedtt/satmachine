@@ -3,7 +3,7 @@
 import argparse,csv,datetime as dt,json,os,queue,shutil,signal,socket,struct,subprocess,sys,threading,time,wave
 from pathlib import Path
 import numpy as np
-from scipy.signal import butter,sosfilt,sosfilt_zi
+from scipy.signal import butter,firwin,lfilter,sosfilt,sosfilt_zi
 from skyfield.api import EarthSatellite,load,wgs84
 from station import ROOT,HOME,DB_PATH,config,iso,parse_time,utcnow
 from reliability import fresh
@@ -64,13 +64,34 @@ class FMDemodulator:
         self.phase_count=(self.phase_count+len(filtered))%self.ratio
         return np.clip(audio*100000,-32767,32767).astype("<i2")
 
+class GFSKDemodulator:
+    """Flat FM discriminator for 9,600 baud packets: linear phase, no voice band-pass or de-emphasis.
+
+    The audio keeps the bits (and the tuning offset) for g3ruh.decode; +/-12 kHz is full scale."""
+    def __init__(self,sr,arate,bandwidth):
+        if sr%arate:raise ValueError("nonintegral decimation")
+        if arate<38400:raise ValueError("9,600 baud needs audio_sample_rate of 38400 or more (48000 is the default)")
+        self.ratio=sr//arate;taps=int(sr/2500)|1
+        self.channel=firwin(taps,min(bandwidth/2,sr*.4),fs=sr);self.cz=np.zeros(taps-1,dtype=np.complex128)
+        self.low=firwin(taps,9000,fs=sr);self.lz=np.zeros(taps-1)
+        self.previous=np.complex64(1);self.phase_count=0;self.gain=sr/(2*np.pi)/12000*32767
+    def feed(self,iq):
+        iq,self.cz=lfilter(self.channel,1,iq,zi=self.cz)
+        extended=np.concatenate(([self.previous],iq));self.previous=iq[-1]
+        flat,self.lz=lfilter(self.low,1,np.angle(extended[1:]*np.conj(extended[:-1])),zi=self.lz)
+        audio=flat[(-self.phase_count)%self.ratio::self.ratio]
+        self.phase_count=(self.phase_count+len(flat))%self.ratio
+        return np.clip(audio*self.gain,-32767,32767).astype("<i2")
+
+DEMODULATORS={"NFM":FMDemodulator,"GFSK9600":GFSKDemodulator}
+
 def main(pass_id,simulate_seconds=None):
     cfg=config();shared=cfg["receiver"].get("shared_stream",False);c=sqlite3.connect(DB_PATH,timeout=15);c.row_factory=sqlite3.Row
     row=c.execute("SELECT p.*,e.satellite,e.norad_id,e.frequency_hz,e.modulation,e.bandwidth_hz,e.sstv_mode,e.cadence_seconds,e.source_url,e.source_title,e.notes,e.start_utc event_start_utc,e.end_utc event_end_utc FROM passes p JOIN events e ON e.id=p.event_id WHERE p.id=?",(pass_id,)).fetchone()
     if not row: raise RuntimeError("unknown pass")
     tle=c.execute("SELECT * FROM tle WHERE norad_id=?",(row["norad_id"],)).fetchone()
     if not fresh(tle): raise RuntimeError("missing or stale orbital epoch/download")
-    if row["modulation"]!="NFM": raise RuntimeError("unsupported modulation; refusing wrong demodulator")
+    if row["modulation"] not in DEMODULATORS: raise RuntimeError("unsupported modulation; refusing wrong demodulator")
     start=utcnow() if simulate_seconds else parse_time(row["record_start_utc"])
     end=start+dt.timedelta(seconds=simulate_seconds) if simulate_seconds else parse_time(row["record_end_utc"])
     if end<=utcnow(): raise RuntimeError("recording window ended")
@@ -85,6 +106,9 @@ def main(pass_id,simulate_seconds=None):
     archive.mkdir(parents=True,exist_ok=False);(archive/"images").mkdir()
     m={"state":"starting","archive":str(archive),"receive_only":True,"pass_id":pass_id,"satellite":row["satellite"],"norad_id":row["norad_id"],"nominal_frequency_hz":row["frequency_hz"],"sstv_mode":row["sstv_mode"],"image_interval_seconds":row["cadence_seconds"],"predicted_aos_utc":row["aos_utc"],"predicted_los_utc":row["los_utc"],"max_elevation_degrees":row["max_elevation_deg"],"recording_requested_start_utc":iso(start),"recording_requested_end_utc":iso(end),"receiver":cfg["receiver"],"station":cfg["station"],"event_notes":row["notes"],"event_sources":[{"url":row["source_url"],"title":row["source_title"]}],"errors":[],"test":bool(simulate_seconds or "TEST" in row["satellite"]),"audio_frames":0}
     m["save_pass_audio"]=save
+    if row["modulation"]!="NFM":
+        m["modulation"]=row["modulation"]
+        m["report_url"]=next((s.get("report_url") for s in cfg["satellites"] if int(s["norad_id"])==row["norad_id"]),None)
     if not save:
         m.update(original_audio_available=False,recording_status="Audio saving off · live decoding only")
     wavpath=source(archive,m)
@@ -139,7 +163,7 @@ def main(pass_id,simulate_seconds=None):
                 except queue.Full: stop.set()
         thread=threading.Thread(target=reader,daemon=True);thread.start()
         sr=cfg["receiver"]["iq_sample_rate"];arate=cfg["receiver"]["audio_sample_rate"]
-        demod=FMDemodulator(sr,arate,row["bandwidth_hz"])
+        demod=DEMODULATORS[row["modulation"]](sr,arate,row["bandwidth_hz"])
         pairs=IQPairs();last_tune=last_check=0;frames=0;started_mono=time.monotonic()
         tuning_file=(archive/"tuning.csv").open("w",newline="",encoding="utf-8");tuning=csv.writer(tuning_file);tuning.writerow(["utc","range_rate_km_s","doppler_hz","tuned_frequency_hz","elevation_deg","signal_rms_dbfs","gain_control_mode"])
         m.update(state="recording",actual_start_utc=iso(utcnow()));atomic_json(archive/"manifest.json",m)

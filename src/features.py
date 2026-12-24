@@ -18,6 +18,13 @@ def connection():
  """);return c
 def satellites():
  return [dict(s,mode=MODES.get(int(s["norad_id"]),s.get("sstv_mode",""))) for s in config()["satellites"]]
+def reception(norad,mode):
+ """(mode, modulation, bandwidth) for an event: packet-image satellites and SSTV do not mix."""
+ sat=next((s for s in satellites() if int(s["norad_id"])==int(norad)),{})
+ modulation=sat.get("modulation","NFM")
+ if modulation!="NFM":return sat["mode"],modulation,int(sat.get("bandwidth_hz",20000))
+ if str(mode).upper()=="IMGDROP":raise ValueError("IMGDROP is only for satellites that send packet images")
+ return mode,"NFM",20000
 def payload():
  c=connection()
  try:
@@ -67,10 +74,10 @@ def track(norad,preset_id=None,mode=None):
   aos,tca,los,el,begin,end=passes[0]
   aos,tca,los,begin,end=map(parse_time,(aos,tca,los,begin,end))
   covered=c.execute("SELECT p.id,e.frequency_hz,e.sstv_mode FROM passes p JOIN events e ON e.id=p.event_id WHERE e.status='active' AND e.norad_id=? AND p.status IN ('scheduled','retry') AND abs(julianday(p.aos_utc)-julianday(?))*86400<600 LIMIT 1",(int(norad),iso(aos))).fetchone()
-  frequency=sat["frequency_hz"];mode=sat["mode"]
+  frequency=sat["frequency_hz"];mode,modulation,bandwidth=reception(norad,sat["mode"])
   if covered:frequency=covered["frequency_hz"];mode=covered["sstv_mode"];pass_id=covered["id"]
   else:
-   cur=c.execute("INSERT INTO events(satellite,norad_id,start_utc,end_utc,frequency_hz,sstv_mode,source_url,source_title,source_checked_utc,notes) VALUES(?,?,?,?,?,?,?,?,?,?)",(sat["name"],norad,iso(aos),iso(los),frequency,mode,"manual://dashboard/quick-select/"+iso(now),"Operator requested one-pass listening",iso(now),"Manual listening only; no claim of announced SSTV activity."))
+   cur=c.execute("INSERT INTO events(satellite,norad_id,start_utc,end_utc,frequency_hz,sstv_mode,modulation,bandwidth_hz,source_url,source_title,source_checked_utc,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",(sat["name"],norad,iso(aos),iso(los),frequency,mode,modulation,bandwidth,"manual://dashboard/quick-select/"+iso(now),"Operator requested one-pass listening",iso(now),"Manual listening only; no claim of announced SSTV activity."))
    cur=c.execute("INSERT INTO passes(event_id,aos_utc,tca_utc,los_utc,max_elevation_deg,record_start_utc,record_end_utc) VALUES(?,?,?,?,?,?,?)",(cur.lastrowid,iso(aos),iso(tca),iso(los),el,iso(begin),iso(end)));pass_id=cur.lastrowid
   c.execute("INSERT OR REPLACE INTO receiver_control VALUES(1,?,?,?,?,?)",(norad,frequency,sat["name"],mode,iso(now)));c.commit()
   return {"message":sat["name"]+" tracking selected; next visible pass armed (transmission is not guaranteed)","pass_id":pass_id,"aos_utc":iso(aos),"frequency_hz":frequency,"mode":mode}
@@ -92,14 +99,14 @@ def review(candidate_id,action,values):
   frequency=int(values.get("frequency_hz") or row["frequency_hz"])
   if not 24000000<=frequency<=1766000000:raise ValueError("Frequency outside this receiver range")
   mode=values.get("mode") or row["mode"]
-  resolve_mode(mode)
+  resolve_mode(mode);mode,modulation,bandwidth=reception(row["norad_id"],mode)
   # Identical approved/manual entries are linked rather than duplicated.
   existing=c.execute("SELECT id FROM events WHERE norad_id=? AND start_utc<=? AND end_utc>=? AND frequency_hz=? AND status='active'",(row["norad_id"],iso(start),iso(end),frequency)).fetchone()
   if existing:event_id=existing["id"]
   else:
    conflict=c.execute("SELECT id FROM events WHERE norad_id=? AND status='active' AND start_utc<? AND end_utc>?",(row["norad_id"],iso(end),iso(start))).fetchone()
    if conflict:raise ValueError("This overlaps an existing approved event; review its window before adding another")
-   cur=c.execute("INSERT INTO events(satellite,norad_id,start_utc,end_utc,frequency_hz,sstv_mode,source_url,source_title,source_checked_utc,notes) VALUES(?,?,?,?,?,?,?,?,?,?)",(row["satellite"],row["norad_id"],iso(start),iso(end),frequency,mode,row["source_url"],row["source_title"],iso(now),"Dashboard-approved discovery. Original dates: "+str(row["date_text"])+". Warnings: "+str(row["warnings"])))
+   cur=c.execute("INSERT INTO events(satellite,norad_id,start_utc,end_utc,frequency_hz,sstv_mode,modulation,bandwidth_hz,source_url,source_title,source_checked_utc,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",(row["satellite"],row["norad_id"],iso(start),iso(end),frequency,mode,modulation,bandwidth,row["source_url"],row["source_title"],iso(now),"Dashboard-approved discovery. Original dates: "+str(row["date_text"])+". Warnings: "+str(row["warnings"])))
    event_id=cur.lastrowid
   c.execute("UPDATE event_candidates SET status='approved',approved_event_id=?,updated_utc=? WHERE id=?",(event_id,iso(now),row["id"]));c.commit()
  finally:c.close()
